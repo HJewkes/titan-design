@@ -2,8 +2,6 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { ScrollView, View } from 'react-native'
 import { WorkoutShell } from './WorkoutShell'
 import { workoutNavItems } from './workoutNavItems'
-import { PinnedLiveStrip } from './PinnedLiveStrip'
-import { LIVE_STRIP_SCENARIOS } from './pinnedLiveStrip-fixture'
 import { type SideNavItem } from '../SideNav'
 import { ScaleIcon, TargetIcon } from '../../icons'
 import { Surface } from '../../ui/surface'
@@ -77,9 +75,6 @@ const sessions = Array.from({ length: 14 }, (_, i) => ({
 function ReviewPage() {
   return (
     <View className="flex-1">
-      <View className="px-gutter-sm pt-gutter-sm">
-        <PinnedLiveStrip {...LIVE_STRIP_SCENARIOS.set} onPress={() => undefined} />
-      </View>
       <ScrollView testID="review-scroll" className="flex-1">
         <View className="gap-inset-md p-gutter-sm">
           <Typography variant="h4" color="primary">
@@ -90,12 +85,12 @@ function ReviewPage() {
               <Typography variant="subtitle2" color="primary">
                 {row.day} · {row.exercise}
               </Typography>
-              <Typography variant="body2" color="tertiary">
+              <Typography variant="body2" color="secondary">
                 {row.summary}
               </Typography>
             </View>
           ))}
-          <Typography testID="review-end" variant="caption" color="tertiary">
+          <Typography testID="review-end" variant="caption" color="secondary">
             End of history
           </Typography>
         </View>
@@ -104,7 +99,7 @@ function ReviewPage() {
   )
 }
 
-/** A page mounted in the content slot: six categories, the pinned live strip and a scrolling list. */
+/** A page mounted in the content slot: six categories and a scrolling list. */
 export const WithContent: Story = {
   args: { activeKey: 'review', state: 'live', liveKey: 'live', navItems: sixNavItems },
   render: (args) => (
