@@ -3,7 +3,7 @@ import { ScrollView, View, useWindowDimensions, type View as ViewHandle } from '
 import { EllipsisIcon } from '../icons'
 import { Drawer } from '../ui/drawer'
 import { NavItem } from './NavItem'
-import { type SideNavItem } from './SideNav'
+import { type SideNavItem } from './sideNavItem'
 import { overflowRows } from './navOverflow'
 
 /** The drawer never grows past this share of the window; more rows scroll inside it. */

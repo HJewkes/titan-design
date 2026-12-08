@@ -1,20 +1,12 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { View, useWindowDimensions } from 'react-native'
 import { cn } from '../../utils/cn'
 import { NavItem, type NavPlacement } from './NavItem'
 import { NavMore } from './NavMore'
 import { splitNavOverflow } from './navOverflow'
+import { type SideNavItem } from './sideNavItem'
 
-export interface SideNavItem {
-  /** Stable category key — matches `activeKey` / `liveKey`. */
-  key: string
-  /** Micro-label shown under the glyph. */
-  label: string
-  /** The glyph node (rendered ~20px via `currentColor`). */
-  icon: ReactNode
-  /** Keeps the item in the phone bottom bar whatever its position, when the rest overflow to More. */
-  pinned?: boolean
-}
+export type { SideNavItem } from './sideNavItem'
 
 export interface SideNavProps {
   /** Category items, top → bottom. The app owns its own categories. */
