@@ -12,7 +12,8 @@ import { API_FILE_CAP, fetchChangedPaths, firstRenderedPath } from './visual-pat
  * compose it one level up. Generated metadata that renders nothing is ignored, and a helper or
  * secondary story file selects the catalogued entries of its own directory (TP-6757). A global
  * (Tailwind, tokens, Storybook config, dependencies) could change any story, and so could a path
- * outside every catalogued directory, so either gives `broad` and the reason says which. Over the
+ * outside every catalogued directory, so either gives `broad` and the reason says which; a broad
+ * selection still captures the first stories, so the seat has pairs to read. Over the
  * cap, the first stories in a fixed order are captured and the truncation is recorded. A path is
  * classified by name, except the few `inertPaths` clears by reading the change (TP-6890).
  */
@@ -337,8 +338,35 @@ function attribute(rendered, entries, readSource) {
 }
 
 /**
+ * A change that cannot be narrowed captures the first `cap` stories rather than none, so the seat
+ * has pairs to look at: stories of the entries it did reach first, then every catalogued story by
+ * id. Truncation is recorded when the catalog is larger than the cap.
+ */
+function broadSelection({ attribution, unowned, entries, pipelinePaths, cap }) {
+  const reached = orderedStories(reachedEntries(attribution, entries), pipelinePaths)
+  const known = new Set(reached.map((item) => item.story))
+  const rest = entries
+    .flatMap((entry) => entry.storyIds)
+    .filter((id) => !known.has(id))
+    .sort(byCodeUnit)
+  const ordered = [...reached, ...[...new Set(rest)].map((story) => ({ story, paths: [] }))]
+  const selected = ordered.slice(0, cap).sort((a, b) => byCodeUnit(a.story, b.story))
+  const over = ordered.length > cap
+  const scope = over ? `the first ${cap} of ${ordered.length}` : `all ${ordered.length}`
+  const reason = `${broadReason(unowned)}; capturing ${scope} stories (changed entries first, then every story by id)`
+  return {
+    broad: true,
+    storyIds: selected.map((item) => item.story),
+    selected,
+    unowned,
+    ...(over && { truncated: { reached: ordered.length, cap } }),
+    reason,
+  }
+}
+
+/**
  * `{ storyIds, selected, reason, truncated? }` for the stories a change reaches, or
- * `{ broad: true, storyIds: [], unowned, reason }` when it cannot be narrowed. `catalog` is
+ * `{ broad: true, storyIds, selected, unowned, truncated, reason }` when it cannot be narrowed. `catalog` is
  * `src/arch/component-catalog.json`; `readSource(file)` returns a catalogued file's text, and
  * `inert` the paths `inertPaths` cleared.
  */
@@ -352,7 +380,7 @@ export function storiesFor(
   const rendered = changedPaths.filter((path) => rendersStory(path, inert))
   const { attribution, unowned } = attribute(rendered, entries, readSource)
   if (unowned.length > 0)
-    return { broad: true, storyIds: [], selected: [], unowned, reason: broadReason(unowned) }
+    return broadSelection({ attribution, unowned, entries, pipelinePaths, cap })
 
   const ordered = orderedStories(reachedEntries(attribution, entries), pipelinePaths)
   if (ordered.length === 0)
