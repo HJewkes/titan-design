@@ -60,6 +60,24 @@ export interface NavItemProps {
 }
 
 /**
+ * A category item marks the current page (`aria-current` on web, `selected` on native). An item
+ * with an expanded state opens more nav: a disclosure, which is never the page itself.
+ */
+function navItemRoleProps(active: boolean, isExpanded: boolean | undefined) {
+  if (isExpanded === undefined) {
+    return {
+      accessibilityState: { selected: active },
+      'aria-current': active ? ('page' as const) : undefined,
+    }
+  }
+  return {
+    accessibilityState: { expanded: isExpanded },
+    'aria-expanded': isExpanded,
+    'aria-haspopup': 'dialog' as const,
+  }
+}
+
+/**
  * Shell S2 · NavItem — one category button in the {@link SideNav}: a 20px glyph
  * over an uppercase micro-label in a 46×46 target. The button spans the full 60px
  * rail so the active **left accent bar** sits flush to the rail's edge. States:
@@ -93,18 +111,13 @@ export function NavItem({
 
   const accessibleName = live && !active ? `${label}, ${liveLabel}` : label
   const placed = placementClasses[placement]
-  const isDisclosure = isExpanded !== undefined
-  const isCurrentPage = active && !isDisclosure
 
   return (
     <Pressable
       ref={pressableRef}
       accessibilityRole="button"
       // Native reads accessibilityState but not aria-current; web is the reverse.
-      accessibilityState={isDisclosure ? { expanded: isExpanded } : { selected: isCurrentPage }}
-      aria-current={isCurrentPage ? 'page' : undefined}
-      aria-expanded={isExpanded}
-      aria-haspopup={isDisclosure ? 'dialog' : undefined}
+      {...navItemRoleProps(active, isExpanded)}
       accessibilityLabel={accessibleName}
       onPress={onPress}
       className={cn('relative h-[46px] items-center justify-center', placed.item, className)}

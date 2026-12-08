@@ -73,6 +73,33 @@ const placementStyles: Record<DrawerPlacement, string> = {
 }
 
 /**
+ * The scrim, stopping `bottomInset` short of the bottom edge, plus a clear closer over that inset
+ * so a press there still closes the drawer.
+ */
+function DrawerBackdrop({ onPress, bottomInset }: { onPress: () => void; bottomInset: number }) {
+  const closer = { onPress, focusable: false, tabIndex: -1, 'aria-hidden': true } as const
+  if (bottomInset <= 0) {
+    return <Pressable {...closer} testID="drawer-backdrop" className="absolute inset-0 bg-scrim" />
+  }
+  return (
+    <>
+      <Pressable
+        {...closer}
+        testID="drawer-backdrop"
+        className="absolute inset-0 bg-scrim"
+        style={{ bottom: bottomInset }}
+      />
+      <Pressable
+        {...closer}
+        testID="drawer-inset-backdrop"
+        className="absolute bottom-0 left-0 right-0"
+        style={{ height: bottomInset }}
+      />
+    </>
+  )
+}
+
+/**
  * Drawer component for side panel overlays.
  *
  * @example
@@ -126,27 +153,7 @@ export function Drawer({
       aria-labelledby={title ? titleId : undefined}
     >
       <View className="flex-1">
-        {/* Backdrop */}
-        <Pressable
-          onPress={handleOverlayPress}
-          focusable={false}
-          tabIndex={-1}
-          aria-hidden
-          testID="drawer-backdrop"
-          className="absolute inset-0 bg-scrim"
-          style={bottomInset > 0 ? { bottom: bottomInset } : undefined}
-        />
-        {bottomInset > 0 ? (
-          <Pressable
-            onPress={handleOverlayPress}
-            focusable={false}
-            tabIndex={-1}
-            aria-hidden
-            testID="drawer-inset-backdrop"
-            className="absolute bottom-0 left-0 right-0"
-            style={{ height: bottomInset }}
-          />
-        ) : null}
+        <DrawerBackdrop onPress={handleOverlayPress} bottomInset={bottomInset} />
 
         {/* Drawer Panel — floating: overlay plane + lift, no ring. */}
         <Surface

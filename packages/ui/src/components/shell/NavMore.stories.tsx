@@ -16,8 +16,6 @@ import { Typography } from '../ui/typography'
 import { type SideNavItem } from './SideNav'
 import { NavMore } from './NavMore'
 import { WorkoutShell } from './workout/WorkoutShell'
-import { PinnedLiveStrip } from './workout/PinnedLiveStrip'
-import { LIVE_STRIP_SCENARIOS } from './workout/pinnedLiveStrip-fixture'
 import { workoutNavItems } from './workout/workoutNavItems'
 
 const glyph = (Icon: (p: IconProps) => ReactNode) => <Icon size={20} color="currentColor" />
@@ -47,11 +45,10 @@ interface StoryArgs {
 function PhonePage({ title }: { title: string }) {
   return (
     <View className="flex-1 gap-inset-md p-gutter-sm">
-      <PinnedLiveStrip {...LIVE_STRIP_SCENARIOS.set} onPress={() => undefined} />
       <Typography variant="h4" color="primary">
         {title}
       </Typography>
-      <Typography variant="body2" color="tertiary">
+      <Typography variant="body2" color="secondary">
         Synthetic page body. Below 600px the nav is a bottom bar; More holds what does not fit.
       </Typography>
     </View>
