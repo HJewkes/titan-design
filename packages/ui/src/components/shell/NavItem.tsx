@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import type { ReactNode, Ref } from 'react'
+import { Pressable, View, type View as ViewHandle } from 'react-native'
 import { cn } from '../../utils/cn'
 import { Typography } from '../ui/typography'
 
@@ -43,8 +43,33 @@ export interface NavItemProps {
   accentBarClassName?: string
   /** Where the item sits: the left rail (default) or a bottom bar. */
   placement?: NavPlacement
+  /**
+   * Set on an item that opens more nav (the bar's More): it is then a disclosure button with
+   * this expanded state, and `active` only draws the accent, since More is never the page.
+   */
+  isExpanded?: boolean
+  /** Ref to the pressable, so a shell can move focus back onto the item. */
+  pressableRef?: Ref<ViewHandle>
   onPress?: () => void
   className?: string
+}
+
+/**
+ * A category item marks the current page (`aria-current` on web, `selected` on native). An item
+ * with an expanded state opens more nav: a disclosure, which is never the page itself.
+ */
+function navItemRoleProps(active: boolean, isExpanded: boolean | undefined) {
+  if (isExpanded === undefined) {
+    return {
+      accessibilityState: { selected: active },
+      'aria-current': active ? ('page' as const) : undefined,
+    }
+  }
+  return {
+    accessibilityState: { expanded: isExpanded },
+    'aria-expanded': isExpanded,
+    'aria-haspopup': 'dialog' as const,
+  }
 }
 
 /**
@@ -67,6 +92,8 @@ export function NavItem({
   accentClassName = 'text-brand-primary',
   accentBarClassName = 'bg-brand-primary',
   placement = 'rail',
+  isExpanded,
+  pressableRef,
   onPress,
   className,
 }: NavItemProps) {
@@ -82,10 +109,10 @@ export function NavItem({
 
   return (
     <Pressable
+      ref={pressableRef}
       accessibilityRole="button"
       // Native reads accessibilityState but not aria-current; web is the reverse.
-      accessibilityState={{ selected: active }}
-      aria-current={active ? 'page' : undefined}
+      {...navItemRoleProps(active, isExpanded)}
       accessibilityLabel={accessibleName}
       onPress={onPress}
       className={cn('relative h-[46px] items-center justify-center', placed.item, className)}

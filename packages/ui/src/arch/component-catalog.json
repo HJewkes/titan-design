@@ -10785,6 +10785,13 @@
         },
         {
           "default": null,
+          "description": "Set on an item that opens more nav (the bar's More): it is then a disclosure button with this expanded state, and `active` only draws the accent, since More is never the page.",
+          "name": "isExpanded",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
           "description": "Short label shown under the glyph (uppercased for display; used as the accessible name).",
           "name": "label",
           "required": true,
@@ -10817,6 +10824,13 @@
           "name": "placement",
           "required": false,
           "type": "NavPlacement"
+        },
+        {
+          "default": null,
+          "description": "Ref to the pressable, so a shell can move focus back onto the item.",
+          "name": "pressableRef",
+          "required": false,
+          "type": "Ref<View>"
         }
       ],
       "purpose": "Shell S2 · NavItem — one category button in the {@link SideNav }: a 20px glyph over an uppercase micro-label in a 46×46 target.",
@@ -10831,6 +10845,85 @@
         "shell-navitem--live-elsewhere"
       ],
       "tier": "molecule"
+    },
+    {
+      "composes": [
+        "Drawer",
+        "NavItem",
+        "SideNav",
+        "navIcons"
+      ],
+      "family": "shell",
+      "file": "packages/ui/src/components/shell/NavMore.tsx",
+      "name": "NavMore",
+      "props": [
+        {
+          "default": null,
+          "description": "Semantic `bg-*` token for the active bar.",
+          "name": "accentBarClassName",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Semantic `text-*` token for the active glyph.",
+          "name": "accentClassName",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Key of the active category; when it is in `items`, More carries the accent.",
+          "name": "activeKey",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": "0",
+          "description": "Height of the bar below, kept clear so the drawer reads as its second row.",
+          "name": "bottomInset",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "The items that did not fit the bar, in nav order.",
+          "name": "items",
+          "required": true,
+          "type": "SideNavItem[]"
+        },
+        {
+          "default": "More",
+          "description": "Visible label and the drawer's accessible name.",
+          "name": "label",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "null",
+          "description": "Key of a category with live activity while not active.",
+          "name": "liveKey",
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "default": null,
+          "description": "Called with the chosen item's key; the drawer has closed by then.",
+          "name": "onNavigate",
+          "required": false,
+          "type": "((key: string) => void)"
+        }
+      ],
+      "purpose": "Shell S2 · NavMore — the bottom bar's last cell when the nav has more categories than the bar holds.",
+      "sources": {
+        "props": "packages/ui/src/components/shell/NavMore.tsx",
+        "status": "packages/ui/src/components/shell/NavMore.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "shell-navmore--default"
+      ],
+      "tier": "organism"
     },
     {
       "composes": [
@@ -11503,7 +11596,7 @@
           "type": "string | null"
         },
         {
-          "default": "[\n  { key: 'live', label: 'Live', icon: <ActivityIcon size={20} color=\"currentColor\" /> },\n  { key: 'review', label: 'Review', icon: <HistoryIcon size={20} color=\"currentColor\" /> },\n  { key: 'program', label: 'Plan', icon: <LayersIcon size={20} color=\"currentColor\" /> },\n  { key: 'body', label: 'Body', icon: <PersonStandingIcon size={20} color=\"currentColor\" /> },\n]",
+          "default": "[\n  {\n    key: 'live',\n    label: 'Live',\n    icon: <ActivityIcon size={20} color=\"currentColor\" />,\n    pinned: true,\n  },\n  { key: 'review', label: 'Review', icon: <HistoryIcon size={20} color=\"currentColor\" /> },\n  { key: 'program', label: 'Plan', icon: <LayersIcon size={20} color=\"currentColor\" /> },\n  { key: 'body', label: 'Body', icon: <PersonStandingIcon size={20} color=\"currentColor\" /> },\n]",
           "description": "Nav categories, top → bottom.",
           "name": "navItems",
           "required": false,
@@ -14457,6 +14550,13 @@
       "name": "Drawer",
       "props": [
         {
+          "default": "0",
+          "description": "Pixels kept clear at the bottom edge (`placement=\"bottom\"`): the panel sits on them and the scrim stops above them, so a bar there stays readable.",
+          "name": "bottomInset",
+          "required": false,
+          "type": "number"
+        },
+        {
           "default": null,
           "description": "Additional className for the drawer content",
           "name": "className",
@@ -14483,6 +14583,13 @@
           "name": "onClose",
           "required": true,
           "type": "() => void"
+        },
+        {
+          "default": null,
+          "description": "Called once the drawer is shown (after its fade, or at once under reduced motion): the moment to move focus in.",
+          "name": "onShow",
+          "required": false,
+          "type": "(() => void)"
         },
         {
           "default": "right",
@@ -18746,6 +18853,10 @@
     },
     {
       "file": "packages/ui/src/components/icons/icons.tsx",
+      "reason": "not-pascal-case"
+    },
+    {
+      "file": "packages/ui/src/components/icons/navIcons.tsx",
       "reason": "not-pascal-case"
     },
     {
