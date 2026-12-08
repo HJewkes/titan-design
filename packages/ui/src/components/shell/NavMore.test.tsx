@@ -6,7 +6,17 @@ import { NavMore } from './NavMore'
 import { workoutNavItems } from './workout/workoutNavItems'
 import { setWindowWidth } from '../../test/window-width'
 
-const LABELS = ['Live', 'Review', 'Plan', 'Goals', 'Check-in', 'Body', 'Weight', 'Trends', 'Records']
+const LABELS = [
+  'Live',
+  'Review',
+  'Plan',
+  'Goals',
+  'Check-in',
+  'Body',
+  'Weight',
+  'Trends',
+  'Records',
+]
 
 const items = (count: number): SideNavItem[] =>
   LABELS.slice(0, count).map((label) => ({ key: label.toLowerCase(), label, icon: null }))
@@ -67,7 +77,9 @@ describe('NavMore in the phone bottom bar', () => {
     setWindowWidth(390)
     const liveLast = [...items(9).slice(1), { ...workoutNavItems[0], icon: null }]
     render(<SideNav items={liveLast} activeKey="review" placement="bar" />)
-    expect(within(screen.getByRole('navigation')).getByRole('button', { name: 'Live' })).toBeTruthy()
+    expect(
+      within(screen.getByRole('navigation')).getByRole('button', { name: 'Live' })
+    ).toBeTruthy()
   })
 
   // Mutation caught: More taking aria-current, or losing the accent, when the page is inside it.
