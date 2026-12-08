@@ -127,19 +127,21 @@ The prototype draws every reading in view: 2,000 in view cost 8.6 ms of script a
 are unusable at 6x. The proposal, built in the lab:
 
 - **Bins by period.** When the scene is prepared, readings are grouped into time bins sized so a
-  bin is about 2 px wide at that period's scale (a power-of-two multiple of the typical gap, so
+  bin is about 3 px wide at that period's scale (a power-of-two multiple of the typical gap, so
   bins nest). A bin keeps its outer envelope (lowest `low`, highest `high`), the mean of its inner
   bounds, and the mean of its readings.
 - **Trend and band only when crowded.** Each frame takes the coarsest level whose bins are at most
-  2 px wide at the current zoom and pose. Below one reading per 3 px the line is the bin means (a
+  3 px wide on screen, counting the zoom and the time axis swinging edge-on as the slab turns
+  (without that, a turning 2,000-reading slab drew 785,000 path characters in one frame). Below one reading per 3 px the line is the bin means (a
   trend) and no dots are drawn.
 - **Dots return as you zoom in.** Dot opacity follows the px gap between readings, fading in from
   3 px to 6 px, so going from All to 1Y to 3M brings them back during the zoom spring, not at a
   threshold.
 - **Readings outside their interval stay visible** at every level: a bin that holds one keeps it
   as a ring, so a spike is never averaged away.
-- **The cut and the single view always use the raw readings.** Bins only stand in for what is
-  smaller than a pixel.
+- **The cut and the single view always use the raw readings.** The last three readings stay raw
+  at every level, and the cut is found on the raw data; bins only stand in for what is smaller
+  than a few pixels.
 
 Measured cost is in section 10.
 
@@ -160,23 +162,28 @@ Measured cost is in section 10.
 All from existing tokens; no colour, hue or primitive is added. Values are resolved at render from
 the nearest `Surface`, as GoalTrajectoryChart does.
 
-| Mark                                   | One series                                                                                                   | Two series                                         |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
-| Outer zones (low and high, the 90%)    | `brand-secondary-muted`                                                                                      | Series hue (`dataviz-categorical-0`, `-1`) at 0.30 |
-| Inner zone (the 50%), or the only zone | `brand-secondary-strong`                                                                                     | Series hue at 0.50                                 |
-| Band edges while flat                  | none                                                                                                         | Series hue, 1 px                                   |
-| Line and dots                          | `text-primary`                                                                                               | Series hue                                         |
-| Reading outside its interval           | ring: `text-primary` on the plane                                                                            | ring in the series hue                             |
-| Focus marker                           | ring in the series hue, plate the plane, core `text-primary`                                                 | same, per series                                   |
-| Slab shading (front, walls, end, face) | `scrim-default`, scaled by its own alpha                                                                     | same                                               |
-| Track either side of the bar           | `border-prominent` (ZoneTrack's track)                                                                       | same                                               |
-| Time labels                            | `chartText.tick` (`text-tertiary`), the focus label `text-primary`                                           | same                                               |
-| Single-view numbers                    | bounds `text-secondary`, reading `text-primary`, names in the series hue's `text-*` partner where one exists | same                                               |
+| Mark                                   | One series                                                            | Two series                                         |
+| -------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------- |
+| Outer zones (low and high, the 90%)    | `brand-secondary` at 0.30                                             | Series hue (`dataviz-categorical-0`, `-1`) at 0.30 |
+| Inner zone (the 50%), or the only zone | `brand-secondary` at 0.50                                             | Series hue at 0.50                                 |
+| Band edges while flat                  | none                                                                  | Series hue, 1 px                                   |
+| Line and dots                          | `text-primary`                                                        | Series hue                                         |
+| Reading outside its interval           | ring: `text-primary` on the plane                                     | ring in the series hue                             |
+| Focus marker                           | ring in the series hue, plate the plane, core `text-primary`          | same, per series                                   |
+| Slab shading (front, walls, end, face) | `scrim-default`, scaled by its own alpha; halved in dark              | same                                               |
+| Track either side of the bar           | `border-prominent` (ZoneTrack's track)                                | same                                               |
+| Time labels                            | `chartText.tick` (`text-tertiary`), the focus label `text-primary`    | same                                               |
+| Single-view numbers                    | bounds `text-secondary`, reading `text-primary`, names `text-primary` | same                                               |
 
 - **Why washes, not three hues.** The prototype's three greens (bright low, dark high) came from the
   recording's artwork. A nested interval is symmetric: the outer zones mean the same thing either
-  side, so they share a weight, and the inner zone is stronger. The wash rungs are the library's
-  weight ramp for exactly this. The faithful three-tone look is shown beside it for comparison.
+  side, so they share a weight, and the inner zone is stronger. The faithful three-tone look is
+  shown beside it for comparison.
+- **Why the hue at alphas, not the `-muted` and `-strong` rungs.** The rungs were the first choice,
+  but in light `brand-secondary-muted` is brighter than `-strong`, which turns the nesting inside
+  out (section 10). The same hue at the rungs' dark alphas (0.30, 0.50) nests the right way in
+  both modes.
+- **Names in ink.** The hue as text fails AA on the card in light for one of the two series.
 - **Why `brand-secondary` for one series.** It is the bodyweight card's band and the goal chart's
   band: the single view lands on what the goals page already shows.
 - **Opaque slabs.** A slab must not show its own walls through its front, so each wash is
@@ -198,7 +205,7 @@ What does not carry over, and what replaces it:
 | CSS custom properties for colour                    | Resolved hex from tokens (done in the lab)                            |
 | `calc()` group opacity                              | A number from the frame (done)                                        |
 | CSS keyframe fade for reduced motion                | `Animated` opacity on the wrapper                                     |
-| Pointer events and `setPointerCapture` for the drag | `PanResponder` or Gesture Handler                                     |
+| Pointer events and `setPointerCapture` for the drag | Responder props (done in the lab), or Gesture Handler                 |
 | Arrow keys, Home, End                               | `accessibilityRole="adjustable"` with increment and decrement actions |
 | `aria-live` region                                  | `AccessibilityInfo.announceForAccessibility` on a settled view        |
 | `useElementWidth`                                   | `width` prop, as every titan chart                                    |
@@ -229,7 +236,58 @@ size with a sentence label, as LineChart. **Error** does not apply: the page sho
 
 ## 10. Measurements and problems
 
-Filled in from the lab's own runs; see `MEASUREMENTS.md` beside this note.
+All on one shared 48-core Linux machine, load average 46 to 94 throughout (well above the brief's
+35), so read these as ratios between columns run interleaved, not absolute numbers.
+
+**Geometry parity.** For the same data and width (412 px), the lab's `frameAt` matches the
+prototype's to a relative 1e-6 over 38 turn and zoom states, for one series and for two (a
+scratch test that imports the prototype; not committed, as it reads a path outside the repo).
+Ticks and dot opacity are excluded; they differ on purpose (below).
+
+**Frame time.** One scrub frame through the component (geometry, React render, commit with
+`flushSync`), 40 frames, median of 3 batches, then the median of 5 interleaved runs; the
+prototype's own timing page against `html/perf.tsx`, which measures the same way. Milliseconds.
+
+| Data                           | Prototype 1x | Lab 1x | Prototype 6x CPU | Lab 6x CPU |
+| ------------------------------ | -----------: | -----: | ---------------: | ---------: |
+| One series, 60 days            |         0.55 |   1.02 |              4.1 |        7.8 |
+| Two series                     |         1.03 |   2.06 |              7.6 |       13.5 |
+| 2,000 readings, All, full turn |         14.4 |    2.6 |               81 |         17 |
+
+- The lab's geometry is no slower (0.07 against 0.09 ms for one series); the extra is
+  react-native-svg's web layer. The same lab build with react-native-svg swapped for plain DOM
+  elements ran one series at 5.4 ms and two at 10.2 ms at 6x, against 7.8 and 15.8 through
+  react-native-svg: about 1.5x for the component layer.
+- At 6x, two series take 13.5 ms of a 16.7 ms frame. A low-end phone is the risk; see section 8
+  for the worklet route.
+- Long data is 5x cheaper than the prototype because of the bins.
+
+**Deliberate differences from the prototype**
+
+- Calendar ticks (`scaleUtc`), thinned by the kit's `thinLabels`, with labels that repeat dropped
+  and labels fading at the left edge; the prototype used a fixed day or week step.
+- A tick label stagger clamped so a fuller axis is never invisible at rest.
+- Bins, dot fade and outlier rings for long periods (section 5).
+- Titan washes, with the prototype's graded tones selectable (`tone="faithful"`).
+- Slab shading halved in dark: at full strength the shaded slab fell to the card's own colour and
+  vanished mid-turn.
+- Series names in ink; `x`/`y` fields; a list of periods instead of `short`/`long`;
+  `'reading'` for the single view.
+
+**Token problems, left for the owner** (contrast against the raised card plane)
+
+| Fill                               | Dark        | Light                   |
+| ---------------------------------- | ----------- | ----------------------- |
+| `brand-secondary` at 0.30          | 1.49        | 1.49                    |
+| `brand-secondary` at 0.50          | 1.99        | 2.00                    |
+| `brand-secondary-muted` (light)    |             | brighter than `-strong` |
+| categorical-0 at 0.50 / -1 at 0.50 | 2.06 / 1.78 | 1.74 / 2.29             |
+
+1. In light, `brand-secondary-muted` (cyan 200) is brighter than `brand-secondary-strong`, so the
+   rungs cannot express "outer weaker than inner". The lab works around it with alphas.
+2. Every wash is under 3:1 against the card in both modes. That is normal for a fill behind a line
+   (the line and dots carry the data, at 3.9:1 and up), but the inner and outer zones are only
+   about 1.3:1 apart, so the nesting is subtle in dark.
 
 ## Accessibility (API note)
 
