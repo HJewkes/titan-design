@@ -42,7 +42,10 @@ export function monotoneCubics(xs: readonly number[], ys: readonly number[]): Cu
   })
 }
 
-const mix = (a: Pt, b: Pt, t: number): Pt => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
+const mix = (a: Pt, b: Pt, t: number): Pt => ({
+  x: a.x + (b.x - a.x) * t,
+  y: a.y + (b.y - a.y) * t,
+})
 
 /** De Casteljau split at parameter `t`. */
 export function splitCubic(c: Cubic, t: number): [Cubic, Cubic] {
@@ -58,13 +61,21 @@ export function splitCubic(c: Cubic, t: number): [Cubic, Cubic] {
   ]
 }
 
-const flat = (from: Pt, to: Pt): Cubic => ({ p0: from, c1: mix(from, to, 1 / 3), c2: mix(from, to, 2 / 3), p1: to })
+const flat = (from: Pt, to: Pt): Cubic => ({
+  p0: from,
+  c1: mix(from, to, 1 / 3),
+  c2: mix(from, to, 2 / 3),
+  p1: to,
+})
 
 /**
  * Split a monotone-x curve at `x`. Beyond either end the curve continues level, so both halves
  * always meet at `x` exactly.
  */
-export function splitCurveAtX(curve: readonly Cubic[], x: number): { before: Cubic[]; after: Cubic[]; at: Pt } {
+export function splitCurveAtX(
+  curve: readonly Cubic[],
+  x: number
+): { before: Cubic[]; after: Cubic[]; at: Pt } {
   const first = curve[0]
   const last = curve[curve.length - 1]
   if (!first || !last) return { before: [], after: [], at: { x, y: 0 } }
@@ -73,7 +84,11 @@ export function splitCurveAtX(curve: readonly Cubic[], x: number): { before: Cub
   const index = curve.findIndex((c) => x < c.p1.x)
   const hit = curve[index]!
   const [head, tail] = splitCubic(hit, (x - hit.p0.x) / (hit.p1.x - hit.p0.x))
-  return { before: [...curve.slice(0, index), head], after: [tail, ...curve.slice(index + 1)], at: head.p1 }
+  return {
+    before: [...curve.slice(0, index), head],
+    after: [tail, ...curve.slice(index + 1)],
+    at: head.p1,
+  }
 }
 
 function splitOutside(curve: readonly Cubic[], at: Pt, side: 'left' | 'right') {
@@ -102,7 +117,9 @@ export function evalMonotone(xs: readonly number[], ys: readonly number[], x: nu
 }
 
 /** An easing curve through measured (progress, value) samples. */
-export function sampledEase(samples: readonly (readonly [number, number])[]): (t: number) => number {
+export function sampledEase(
+  samples: readonly (readonly [number, number])[]
+): (t: number) => number {
   const xs = samples.map((s) => s[0])
   const ys = samples.map((s) => s[1])
   return (t) => evalMonotone(xs, ys, t)

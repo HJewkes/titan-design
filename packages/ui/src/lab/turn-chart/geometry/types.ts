@@ -1,9 +1,9 @@
 import type { Pt } from './math'
 
-/** One reading with its interval. `value: null` means no observation, for example a projection. */
+/** One reading with its interval. `y: null` means no observation, for example a projection. */
 export interface IntervalPoint {
-  t: number | Date
-  value: number | null
+  x: number | Date
+  y: number | null
   low: number
   high: number
   /** Optional nested interval, for example 50% inside 90%. Both or neither. */
@@ -11,12 +11,18 @@ export interface IntervalPoint {
   innerHigh?: number
 }
 
-export type TurnView = 'short' | 'long' | 'slice'
+/** A period id, or `'reading'` for the single view. */
+export type TurnView = string
 
-/** Width of each history view, in the unit of `t` (milliseconds when `t` is a Date). */
-export interface TurnSpans {
-  short: number
-  long: number
+export const READING_VIEW = 'reading'
+
+/** One history view: how far back from the focus it shows. */
+export interface TurnPeriod {
+  id: string
+  /** Read out in the summary. */
+  label: string
+  /** In the unit of `x` (ms for dates); `'all'` runs from the first reading to the focus. */
+  span: number | 'all'
 }
 
 export type ZoneKey = 'lower' | 'inner' | 'upper'
@@ -30,11 +36,10 @@ export interface ModelPoint {
 
 /** One named series of readings. Several can share a chart; the first is drawn in front and ends as the top bar. */
 export interface TurnSeries {
-  /** Stable id, also written to the series' elements as `data-series` for styling. */
-  key: string
-  /** Name shown beside its slice and read out in the summary. */
+  id: string
+  /** Name shown beside its bar and read out in the summary. */
   label: string
-  data: readonly IntervalPoint[]
+  points: readonly IntervalPoint[]
 }
 
 export interface FocusReading {
@@ -82,7 +87,7 @@ export interface TurnLayout {
 export interface TurnState {
   /** 0 is history, 1 is the slice. */
   turn: number
-  /** 0 is the short span, 1 is the long span. */
+  /** Position along the period list: 0 is the first (shortest) period, 1 the next, and so on. */
   zoom: number
 }
 
@@ -156,7 +161,12 @@ export interface SeriesFrame {
     radius: number
     shade: number
   }
-  line: { path: PathData; dots: { x: number; y: number; r: number; outside: boolean }[] }
+  /** `dotOpacity` fades the dots out where readings are closer than a few px. */
+  line: {
+    path: PathData
+    dots: { x: number; y: number; r: number; outside: boolean }[]
+    dotOpacity: number
+  }
   /** `grow` runs from the reading's dot (0) to the slice marker (1); `halo` is the dot's soft ring. */
   marker: { x: number; y: number; r: number; grow: number; halo: number }
   sliceLabels: { opacity: number; items: SliceLabel[] }

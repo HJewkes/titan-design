@@ -21,11 +21,11 @@ likely page is a bodyweight trend (estimate with its interval), but the chart kn
 
 ## 2. Considered existing
 
-| Nearest | Verdict | Why |
-| ------- | ------- | --- |
-| `ui/charts/line-chart` (`LineChart`) | **Not suitable as a mode; share the band model** | See section 3. |
-| `custom/Workout/ZoneTrack` (the bodyweight card's track) | **The target look of the single view** | The single view is the same object: a pill track, the interval as a band on it, a marker at the reading. The lab slice uses ZoneTrack's track token (`border-prominent`) and its band hue. It cannot be the component that draws it, because the bar must be the turned slab's own face, drawn in the same SVG. |
-| `custom/Workout/GoalTrajectoryChart` | **Prior art for the band and palette** | Its band is `brand-secondary` washed; its palette resolves from the nearest `Surface` and shades with `scrim-default`. The lab follows that, not the prototype's custom properties. |
+| Nearest                                                  | Verdict                                          | Why                                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui/charts/line-chart` (`LineChart`)                     | **Not suitable as a mode; share the band model** | See section 3.                                                                                                                                                                                                                                                                                                  |
+| `custom/Workout/ZoneTrack` (the bodyweight card's track) | **The target look of the single view**           | The single view is the same object: a pill track, the interval as a band on it, a marker at the reading. The lab slice uses ZoneTrack's track token (`border-prominent`) and its band hue. It cannot be the component that draws it, because the bar must be the turned slab's own face, drawn in the same SVG. |
+| `custom/Workout/GoalTrajectoryChart`                     | **Prior art for the band and palette**           | Its band is `brand-secondary` washed; its palette resolves from the nearest `Surface` and shades with `scrim-default`. The lab follows that, not the prototype's custom properties.                                                                                                                             |
 
 `ui/charts/kit` is reused, not rebuilt (section 6).
 
@@ -34,15 +34,15 @@ likely page is a bodyweight trend (estimate with its interval), but the chart kn
 **Recommendation: a separate chart, `ui/charts/turn-chart/`, that shares its band geometry and
 band palette with LineChart's area bands (TD-1000) through the kit.**
 
-| | Shared | Duplicated if separate | Risk as a LineChart mode | Risk as a separate chart |
-| - | ------ | ---------------------- | ------------------------ | ------------------------ |
-| Flat band and line | The interval band (nested zones, monotone edges), the series palette, dots, value domain | Nothing, if the band model moves to the kit when TD-1000 lands (the kit's own rule: move a helper when a second chart needs it) | Low | The two band looks drift. Pinned by sharing one band palette function and a test that both resolve the same fills |
-| Time axis | Calendar ticks and `thinLabels` | Nothing | Medium: LineChart's x scale is the data's extent with gutters; this one is anchored on the focus reading with a fixed inset and moves every frame | None |
-| Interaction | Nothing | | **High.** LineChart's arrow keys step through points with `aria-activedescendant` (API note, Accessibility). This chart's arrow keys step through views. One tab stop cannot mean both | None |
-| State | Nothing | | High: LineChart is data in, picture out, with no zoom, pan or brush in v1 (API note, Controlled versus uncontrolled). This chart is a controlled `view` with motion | None |
-| Rendering | Nothing | | High: every LineChart path is a d3-shape string. The turn transforms Bézier control points through a 3D pose every frame, splits curves at the cut, and draws walls, faces and fades that LineChart has no use for | None |
-| Bundle | | | `line-chart` is a subpath export kept out of the root barrel for size (TD-1087); the turn would add about 13 kB gzip to every LineChart page | None |
-| Facets, legend, end labels, readout | | | LineChart has all four; the turn chart has none of them in the history view | None |
+|                                     | Shared                                                                                   | Duplicated if separate                                                                                                          | Risk as a LineChart mode                                                                                                                                                                                           | Risk as a separate chart                                                                                          |
+| ----------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Flat band and line                  | The interval band (nested zones, monotone edges), the series palette, dots, value domain | Nothing, if the band model moves to the kit when TD-1000 lands (the kit's own rule: move a helper when a second chart needs it) | Low                                                                                                                                                                                                                | The two band looks drift. Pinned by sharing one band palette function and a test that both resolve the same fills |
+| Time axis                           | Calendar ticks and `thinLabels`                                                          | Nothing                                                                                                                         | Medium: LineChart's x scale is the data's extent with gutters; this one is anchored on the focus reading with a fixed inset and moves every frame                                                                  | None                                                                                                              |
+| Interaction                         | Nothing                                                                                  |                                                                                                                                 | **High.** LineChart's arrow keys step through points with `aria-activedescendant` (API note, Accessibility). This chart's arrow keys step through views. One tab stop cannot mean both                             | None                                                                                                              |
+| State                               | Nothing                                                                                  |                                                                                                                                 | High: LineChart is data in, picture out, with no zoom, pan or brush in v1 (API note, Controlled versus uncontrolled). This chart is a controlled `view` with motion                                                | None                                                                                                              |
+| Rendering                           | Nothing                                                                                  |                                                                                                                                 | High: every LineChart path is a d3-shape string. The turn transforms Bézier control points through a 3D pose every frame, splits curves at the cut, and draws walls, faces and fades that LineChart has no use for | None                                                                                                              |
+| Bundle                              |                                                                                          |                                                                                                                                 | `line-chart` is a subpath export kept out of the root barrel for size (TD-1087); the turn would add about 13 kB gzip to every LineChart page                                                                       | None                                                                                                              |
+| Facets, legend, end labels, readout |                                                                                          |                                                                                                                                 | LineChart has all four; the turn chart has none of them in the history view                                                                                                                                        | None                                                                                                              |
 
 The overlap is real but sits in the flat picture only: band, line, dots, palette, ticks. Those are
 model functions, and the kit is where model functions are shared. Everything that makes this
@@ -64,45 +64,45 @@ and LineChart's API note (`series`, `points`, `x`, `y`, `label`, `metricLabel`, 
 ```ts
 interface IntervalPoint {
   x: number | Date
-  y: number | null            // null: no reading, band only (a projection)
+  y: number | null // null: no reading, band only (a projection)
   low: number
   high: number
-  innerLow?: number           // both or neither, on every point, for the nested zones
+  innerLow?: number // both or neither, on every point, for the nested zones
   innerHigh?: number
 }
 
 interface TurnSeries {
   id: string
-  label: string               // read out, and named beside its bar when there are several
+  label: string // read out, and named beside its bar when there are several
   points: IntervalPoint[]
-  color?: ColorToken          // default: brand-secondary for one series, the categorical palette for several
+  color?: ColorToken // default: brand-secondary for one series, the categorical palette for several
 }
 
 interface TurnPeriod {
-  id: string                  // '3m' | '1y' | 'all', the page's own
-  label: string               // read out; the page draws its own period control
-  span: number | 'all'        // in ms; 'all' runs from the first reading to the focus
+  id: string // '3m' | '1y' | 'all', the page's own
+  label: string // read out; the page draws its own period control
+  span: number | 'all' // in ms; 'all' runs from the first reading to the focus
 }
 
-type TurnView = string        // a period id, or 'reading' for the single view
+type TurnView = string // a period id, or 'reading' for the single view
 
 interface TurnChartProps extends ViewProps {
   series: TurnSeries[]
-  periods: TurnPeriod[]       // longest last; the keyboard steps through them, then to 'reading'
-  view?: TurnView             // controlled: view + onViewChange
-  defaultView?: TurnView      // uncontrolled
+  periods: TurnPeriod[] // longest last; the keyboard steps through them, then to 'reading'
+  view?: TurnView // controlled: view + onViewChange
+  defaultView?: TurnView // uncontrolled
   onViewChange?: (view: TurnView) => void
   width: number
   metricLabel: string
   // Optional
-  height?: number             // history height; the single view's height follows from its rows
-  focus?: number | Date       // pin the single view to a reading; default the newest
-  maxGap?: number             // break the band and line across a longer gap
+  height?: number // history height; the single view's height follows from its rows
+  focus?: number | Date // pin the single view to a reading; default the newest
+  maxGap?: number // break the band and line across a longer gap
   formatY?: (y: number) => string
   formatX?: (x: number, periodId: string) => string
   summarize?: (series: TurnSeries[], view: TurnView) => string
-  animate?: boolean           // false: every change cuts, for visual baselines
-  onTurnEnd?: (view: TurnView) => void   // the chart came to rest on a view
+  animate?: boolean // false: every change cuts, for visual baselines
+  onTurnEnd?: (view: TurnView) => void // the chart came to rest on a view
   isLoading?: boolean
   emptyState?: ReactNode
 }
@@ -145,33 +145,33 @@ Measured cost is in section 10.
 
 ## 6. What comes from the kit, and what stays its own
 
-| From the kit or the library | Stays its own |
-| --------------------------- | ------------- |
-| `thinLabels` for the time labels (keeps the first and the focus) | The focus-anchored x scale: three lines, interpolated between periods every frame; a d3 scale per frame adds nothing |
-| Calendar tick times from `d3-scale`'s time scale (months for 3M, quarters for 1Y, years for All), replacing `tickStep` | The monotone curve with split-at-x and evaluate-at-x (d3 has neither; see section 3 on matching TD-1000) |
-| `chartText.tick` for the time labels' face, size and colour | The slab projection, the pose, the timeline and every measured number |
-| `usePrefersReducedMotion` from `src/hooks` | The zoom spring and the turn driver (`useTurnMotion`) |
-| `resolveColor`, `useSurface`, `compositeOver` from the theme | The value domain: the prototype pads 8% of the range; `linearDomain` pads in px. Kept at 8% in the lab so the geometry check holds; production should take `linearDomain` and accept the small shift |
-| `seededRandom` for the fixtures | |
-| The entrance: not used. Its line draws left to right on mount; this chart's line retracts newest-ward during the turn, and drawing it the other way on mount reads as the turn played backwards. Recommended: the band and line fade in over `CHART_ENTRANCE.fade` and nothing draws | |
+| From the kit or the library                                                                                                                                                                                                                                                          | Stays its own                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `thinLabels` for the time labels (keeps the first and the focus)                                                                                                                                                                                                                     | The focus-anchored x scale: three lines, interpolated between periods every frame; a d3 scale per frame adds nothing                                                                                 |
+| Calendar tick times from `d3-scale`'s time scale (months for 3M, quarters for 1Y, years for All), replacing `tickStep`                                                                                                                                                               | The monotone curve with split-at-x and evaluate-at-x (d3 has neither; see section 3 on matching TD-1000)                                                                                             |
+| `chartText.tick` for the time labels' face, size and colour                                                                                                                                                                                                                          | The slab projection, the pose, the timeline and every measured number                                                                                                                                |
+| `usePrefersReducedMotion` from `src/hooks`                                                                                                                                                                                                                                           | The zoom spring and the turn driver (`useTurnMotion`)                                                                                                                                                |
+| `resolveColor`, `useSurface`, `compositeOver` from the theme                                                                                                                                                                                                                         | The value domain: the prototype pads 8% of the range; `linearDomain` pads in px. Kept at 8% in the lab so the geometry check holds; production should take `linearDomain` and accept the small shift |
+| `seededRandom` for the fixtures                                                                                                                                                                                                                                                      |                                                                                                                                                                                                      |
+| The entrance: not used. Its line draws left to right on mount; this chart's line retracts newest-ward during the turn, and drawing it the other way on mount reads as the turn played backwards. Recommended: the band and line fade in over `CHART_ENTRANCE.fade` and nothing draws |                                                                                                                                                                                                      |
 
 ## 7. Colour
 
 All from existing tokens; no colour, hue or primitive is added. Values are resolved at render from
 the nearest `Surface`, as GoalTrajectoryChart does.
 
-| Mark | One series | Two series |
-| ---- | ---------- | ---------- |
-| Outer zones (low and high, the 90%) | `brand-secondary-muted` | Series hue (`dataviz-categorical-0`, `-1`) at 0.30 |
-| Inner zone (the 50%), or the only zone | `brand-secondary-strong` | Series hue at 0.50 |
-| Band edges while flat | none | Series hue, 1 px |
-| Line and dots | `text-primary` | Series hue |
-| Reading outside its interval | ring: `text-primary` on the plane | ring in the series hue |
-| Focus marker | ring in the series hue, plate the plane, core `text-primary` | same, per series |
-| Slab shading (front, walls, end, face) | `scrim-default`, scaled by its own alpha | same |
-| Track either side of the bar | `border-prominent` (ZoneTrack's track) | same |
-| Time labels | `chartText.tick` (`text-tertiary`), the focus label `text-primary` | same |
-| Single-view numbers | bounds `text-secondary`, reading `text-primary`, names in the series hue's `text-*` partner where one exists | same |
+| Mark                                   | One series                                                                                                   | Two series                                         |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Outer zones (low and high, the 90%)    | `brand-secondary-muted`                                                                                      | Series hue (`dataviz-categorical-0`, `-1`) at 0.30 |
+| Inner zone (the 50%), or the only zone | `brand-secondary-strong`                                                                                     | Series hue at 0.50                                 |
+| Band edges while flat                  | none                                                                                                         | Series hue, 1 px                                   |
+| Line and dots                          | `text-primary`                                                                                               | Series hue                                         |
+| Reading outside its interval           | ring: `text-primary` on the plane                                                                            | ring in the series hue                             |
+| Focus marker                           | ring in the series hue, plate the plane, core `text-primary`                                                 | same, per series                                   |
+| Slab shading (front, walls, end, face) | `scrim-default`, scaled by its own alpha                                                                     | same                                               |
+| Track either side of the bar           | `border-prominent` (ZoneTrack's track)                                                                       | same                                               |
+| Time labels                            | `chartText.tick` (`text-tertiary`), the focus label `text-primary`                                           | same                                               |
+| Single-view numbers                    | bounds `text-secondary`, reading `text-primary`, names in the series hue's `text-*` partner where one exists | same                                               |
 
 - **Why washes, not three hues.** The prototype's three greens (bright low, dark high) came from the
   recording's artwork. A nested interval is symmetric: the outer zones mean the same thing either
@@ -193,15 +193,15 @@ prototype's marks have a react-native-svg equivalent, including the gradient fad
 
 What does not carry over, and what replaces it:
 
-| Prototype (DOM) | Native |
-| --------------- | ------ |
-| CSS custom properties for colour | Resolved hex from tokens (done in the lab) |
-| `calc()` group opacity | A number from the frame (done) |
-| CSS keyframe fade for reduced motion | `Animated` opacity on the wrapper |
-| Pointer events and `setPointerCapture` for the drag | `PanResponder` or Gesture Handler |
-| Arrow keys, Home, End | `accessibilityRole="adjustable"` with increment and decrement actions |
-| `aria-live` region | `AccessibilityInfo.announceForAccessibility` on a settled view |
-| `useElementWidth` | `width` prop, as every titan chart |
+| Prototype (DOM)                                     | Native                                                                |
+| --------------------------------------------------- | --------------------------------------------------------------------- |
+| CSS custom properties for colour                    | Resolved hex from tokens (done in the lab)                            |
+| `calc()` group opacity                              | A number from the frame (done)                                        |
+| CSS keyframe fade for reduced motion                | `Animated` opacity on the wrapper                                     |
+| Pointer events and `setPointerCapture` for the drag | `PanResponder` or Gesture Handler                                     |
+| Arrow keys, Home, End                               | `accessibilityRole="adjustable"` with increment and decrement actions |
+| `aria-live` region                                  | `AccessibilityInfo.announceForAccessibility` on a settled view        |
+| `useElementWidth`                                   | `width` prop, as every titan chart                                    |
 
 Per-frame cost on native is the open risk. Every frame re-renders about 20 to 40 SVG elements
 through React, then each changed `d` string is parsed again on the native side. The web cost of
@@ -214,14 +214,14 @@ Reanimated worklet driving `animatedProps` on the paths, which skips React for t
 Synthetic only: the repo is public. `turn-chart-fixtures.ts` builds every series with
 `seededRandom`; none comes from anyone's real readings.
 
-| Fixture | Shows |
-| ------- | ----- |
-| One series, nested bands, 60 days | The default; the prototype's demo shape |
-| Two series, crossing | Shared axes, two bars |
-| Bodyweight-shaped, 2,000 daily readings, 3M, 1Y, All | Long periods (section 5) |
-| One reading | Turns into its bar |
-| Empty | Placeholder |
-| Projection (no readings after the focus) | Band only past the focus |
+| Fixture                                              | Shows                                   |
+| ---------------------------------------------------- | --------------------------------------- |
+| One series, nested bands, 60 days                    | The default; the prototype's demo shape |
+| Two series, crossing                                 | Shared axes, two bars                   |
+| Bodyweight-shaped, 2,000 daily readings, 3M, 1Y, All | Long periods (section 5)                |
+| One reading                                          | Turns into its bar                      |
+| Empty                                                | Placeholder                             |
+| Projection (no readings after the focus)             | Band only past the focus                |
 
 States: **loading** is a `Skeleton` of the history size. **Empty** is a placeholder of the same
 size with a sentence label, as LineChart. **Error** does not apply: the page shows `Alert`.

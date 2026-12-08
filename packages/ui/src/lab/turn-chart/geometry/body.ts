@@ -30,22 +30,40 @@ function endFace(zones: ZoneKey[], curves: Curves, front: Mapper, back: Mapper):
     const [low, high] = [ends[j], ends[j + 1]]
     if (!low || !high) return []
     const [a, b, c, d] = [front(low), front(high), back(high), back(low)]
-    const path: PathData = [['M', a.x, a.y], ['L', b.x, b.y], ['L', c.x, c.y], ['L', d.x, d.y], ['Z']]
+    const path: PathData = [
+      ['M', a.x, a.y],
+      ['L', b.x, b.y],
+      ['L', c.x, c.y],
+      ['L', d.x, d.y],
+      ['Z'],
+    ]
     return [{ zone, path }]
   })
 }
 
-function bodyRun(zones: ZoneKey[], { curves, open }: Stretch, front: Mapper, back: Mapper, turned: boolean): BodyRun {
+function bodyRun(
+  zones: ZoneKey[],
+  { curves, open }: Stretch,
+  front: Mapper,
+  back: Mapper,
+  turned: boolean
+): BodyRun {
   const edges = [curves[0]!, curves[curves.length - 1]!]
   return {
     zones: zoneShapes(zones, curves, front),
-    walls: turned ? edges.map((edge) => ribbon(edge, edge, front, back)).filter((wall) => wall.length > 0) : [],
+    walls: turned
+      ? edges.map((edge) => ribbon(edge, edge, front, back)).filter((wall) => wall.length > 0)
+      : [],
     end: turned && open ? endFace(zones, curves, front, back) : [],
   }
 }
 
 /** The slab left of the cut: its front, and once it turns, the walls along its low and high edges. */
-export function buildBody(band: Band, cut: BandCut, { pose, tracks, scene }: FrameContext): SeriesFrame['body'] {
+export function buildBody(
+  band: Band,
+  cut: BandCut,
+  { pose, tracks, scene }: FrameContext
+): SeriesFrame['body'] {
   const front: Mapper = (p) => slabPoint(pose, p, band.depth + pose.halfDepth)
   const back: Mapper = (p) => slabPoint(pose, p, band.depth - pose.halfDepth)
   const turned = tracks.pitch > 0
@@ -72,7 +90,10 @@ const tailDrift = ({ tracks, scene }: FrameContext): Mapper => {
 /** The band right of the cut, which stays flat, drifts and fades. */
 export function buildTail(band: Band, cut: BandCut, ctx: FrameContext): SeriesFrame['tail'] {
   const drifted = tailDrift(ctx)
-  return { zones: cut.after.flatMap((curves) => zoneShapes(band.zones, curves, drifted)), opacity: 1 - ctx.tracks.tailFade }
+  return {
+    zones: cut.after.flatMap((curves) => zoneShapes(band.zones, curves, drifted)),
+    opacity: 1 - ctx.tracks.tailFade,
+  }
 }
 
 const outerPair = (curves: Curves): Cubic[][] => [curves[0]!, curves[curves.length - 1]!]
@@ -87,7 +108,11 @@ export function buildEdges(band: Band, cut: BandCut, ctx: FrameContext): SeriesF
   if (opacity <= 0) return { paths: [], opacity: 0 }
   const front: Mapper = (p) => slabPoint(ctx.pose, p, band.depth + ctx.pose.halfDepth)
   const drifted = tailDrift(ctx)
-  const before = cut.before.flatMap(({ curves }) => outerPair(curves).map((edge) => strand(edge, front)))
-  const after = cut.after.flatMap((curves) => outerPair(curves).map((edge) => strand(edge, drifted)))
+  const before = cut.before.flatMap(({ curves }) =>
+    outerPair(curves).map((edge) => strand(edge, front))
+  )
+  const after = cut.after.flatMap((curves) =>
+    outerPair(curves).map((edge) => strand(edge, drifted))
+  )
   return { paths: [...before, ...after].filter((path) => path.length > 0), opacity }
 }

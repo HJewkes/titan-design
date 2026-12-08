@@ -18,7 +18,12 @@ const curveBack = (c: Cubic, map: Mapper): PathCommand => {
  * Closed region between two curves that share their x extent: out along `near` under `mapNear`,
  * back along `far` under `mapFar`. With one curve and two mappers it is a wall of the slab.
  */
-export function ribbon(near: readonly Cubic[], far: readonly Cubic[], mapNear: Mapper, mapFar: Mapper): PathData {
+export function ribbon(
+  near: readonly Cubic[],
+  far: readonly Cubic[],
+  mapNear: Mapper,
+  mapFar: Mapper
+): PathData {
   const first = near[0]
   const last = far[far.length - 1]
   if (!first || !last) return []

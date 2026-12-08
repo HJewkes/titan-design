@@ -27,8 +27,10 @@ export interface BandCut {
 
 type ScreenX = (index: number) => number
 
-const screenX = (band: Band, scales: HistoryScales, pan: number): ScreenX => (index) =>
-  scales.xOf(band.points[index]!.t) - pan
+const screenX =
+  (band: Band, scales: HistoryScales, pan: number): ScreenX =>
+  (index) =>
+    scales.xOf(band.points[index]!.t) - pan
 
 /** Index of the first point for which `isPast` holds, or `count` when none does. Points are in time order. */
 function firstIndex(count: number, isPast: (index: number) => boolean): number {
@@ -48,14 +50,22 @@ const still = (p: Pt): Cubic => ({ p0: p, c1: p, c2: p, p1: p })
  * run would give there: one extra point each side supplies the end tangents. A run of a single
  * reading has no curve, so it gets a zero-length one that the cut can extend level.
  */
-function curvesBetween(band: Band, run: IndexRange, scales: HistoryScales, pan: number, [from, to]: IndexRange): Curves {
+function curvesBetween(
+  band: Band,
+  run: IndexRange,
+  scales: HistoryScales,
+  pan: number,
+  [from, to]: IndexRange
+): Curves {
   const start = Math.max(run[0], from - 1)
   const points = band.points.slice(start, Math.min(run[1], to + 1) + 1)
   const xs = points.map((p) => scales.xOf(p.t) - pan)
   const count = points[0]?.bounds.length ?? 0
   return Array.from({ length: count }, (_, j) => {
     const ys = points.map((p) => scales.yOf(p.bounds[j]!))
-    return run[0] === run[1] ? [still({ x: xs[0]!, y: ys[0]! })] : monotoneCubics(xs, ys).slice(from - start, to - start)
+    return run[0] === run[1]
+      ? [still({ x: xs[0]!, y: ys[0]! })]
+      : monotoneCubics(xs, ys).slice(from - start, to - start)
   })
 }
 
@@ -67,7 +77,12 @@ function cutStep(band: Band, run: IndexRange, x: ScreenX, cutX: number): IndexRa
 }
 
 /** Where each boundary crosses the cut. Needs only the one step of the band the cut falls in. */
-export function boundsAtCut(band: Band, scales: HistoryScales, pan: number, cutX: number): Pt[] | null {
+export function boundsAtCut(
+  band: Band,
+  scales: HistoryScales,
+  pan: number,
+  cutX: number
+): Pt[] | null {
   const run = band.runs[band.cutRun]
   if (!run) return null
   const step = cutStep(band, run, screenX(band, scales, pan), cutX)
@@ -82,8 +97,15 @@ function leftmostVisible(band: Band, { pose, scales }: FrameContext): number {
   const perPx = pose.scale * pose.axes.time.x
   if (perPx <= 0) return -Infinity
   const [lowest, highest] = band.valueExtent
-  const tallest = Math.max(Math.abs(pose.pivot.y - scales.yOf(lowest)), Math.abs(pose.pivot.y - scales.yOf(highest)))
-  const sideways = tallest * pose.scale * Math.abs(pose.axes.value.x) + Math.abs(band.depth) + pose.halfDepth + SCREEN_MARGIN
+  const tallest = Math.max(
+    Math.abs(pose.pivot.y - scales.yOf(lowest)),
+    Math.abs(pose.pivot.y - scales.yOf(highest))
+  )
+  const sideways =
+    tallest * pose.scale * Math.abs(pose.axes.value.x) +
+    Math.abs(band.depth) +
+    pose.halfDepth +
+    SCREEN_MARGIN
   return pose.pivot.x - (pose.centre.x + sideways) / perPx
 }
 
@@ -92,11 +114,18 @@ function visibleRange(band: Band, ctx: FrameContext, body: boolean, tail: boolea
   const x = screenX(band, ctx.scales, ctx.pan)
   const count = band.points.length
   const cutRun = band.runs[band.cutRun]
-  const [cutFrom, cutTo] = cutRun ? cutStep(band, cutRun, x, ctx.cutX) : [band.lastIndex + 1, band.lastIndex]
+  const [cutFrom, cutTo] = cutRun
+    ? cutStep(band, cutRun, x, ctx.cutX)
+    : [band.lastIndex + 1, band.lastIndex]
   const left = leftmostVisible(band, ctx)
   const right = ctx.scene.layout.width + SCREEN_MARGIN
   const from = body ? Math.max(0, firstIndex(count, (i) => x(i) >= left) - 1) : cutFrom
-  const to = tail ? Math.min(count - 1, firstIndex(count, (i) => x(i) > right)) : cutTo
+  const to = tail
+    ? Math.min(
+        count - 1,
+        firstIndex(count, (i) => x(i) > right)
+      )
+    : cutTo
   return cutRun ? [Math.min(from, cutFrom), Math.max(to, cutTo)] : [from, to]
 }
 

@@ -12,7 +12,10 @@ export interface TurnSizes {
 }
 
 /** The fixed geometry of a chart `width` px wide. */
-export function layoutFor(width: number, { historyHeight = 220, sliceHeight = 88, barThickness = 18, sliceRowGap = 66 }: TurnSizes = {}): TurnLayout {
+export function layoutFor(
+  width: number,
+  { historyHeight = 220, sliceHeight = 88, barThickness = 18, sliceRowGap = 66 }: TurnSizes = {}
+): TurnLayout {
   return {
     width,
     historyHeight,

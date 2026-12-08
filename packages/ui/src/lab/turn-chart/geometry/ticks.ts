@@ -1,9 +1,14 @@
+import { scaleUtc } from 'd3-scale'
+
+import { thinLabels } from '../../../components/ui/charts/kit/thinMath'
 import { pxPerUnitFor } from './scales'
 import type { FrameContext, FrameOptions } from './scene'
 import { tickFade, ZOOM_LABELS_IN, ZOOM_LABELS_OUT } from './timeline'
 import type { Frame, TurnLayout, TurnModel, TurnState } from './types'
 
 const TICK_LABEL_OFFSET = 16
+/** Roughly one calendar tick per this many px before thinning. */
+const TICK_SPACING_PX = 64
 
 /** The tick labels of one history view. They do not change as the chart moves; only their places do. */
 export interface TickSet {
@@ -12,32 +17,45 @@ export interface TickSet {
   focusT: number
 }
 
-/** Every reading time of any series, newest first. */
-const readingTimes = (model: TurnModel): number[] =>
-  [...new Set(model.series.flatMap((s) => s.points.map((p) => p.t)))].sort((a, b) => b - a)
-
-/** Tick times for one span: a fixed step back from the focus, or every reading thinned to keep a gap. */
-function tickTimes(model: TurnModel, layout: TurnLayout, view: 'short' | 'long', options: FrameOptions): number[] {
+/**
+ * Calendar tick times for one period (days, weeks, months or years, whichever d3's UTC scale picks
+ * for the span), ending on the focus. Thinned with the kit's rule, which keeps the first and the
+ * last, so the focus is always labelled and the tick nearest it drops out instead.
+ */
+function tickTimes(
+  model: TurnModel,
+  layout: TurnLayout,
+  span: number,
+  options: FrameOptions
+): number[] {
   const { focusT } = model
-  const span = options.spans[view]
-  const step = options.tickStep?.[view]
-  if (step) return Array.from({ length: Math.floor(span / step) + 1 }, (_, n) => focusT - n * step).reverse()
   const pxPerUnit = pxPerUnitFor(layout, span)
-  const kept: number[] = []
-  for (const t of readingTimes(model)) {
-    if (t > focusT || t < focusT - span) continue
-    const last = kept[kept.length - 1]
-    if (last === undefined || (last - t) * pxPerUnit >= options.minTickGap) kept.push(t)
-  }
-  return kept.reverse()
+  const count = Math.max(2, Math.round((span * pxPerUnit) / TICK_SPACING_PX))
+  const calendar = scaleUtc()
+    .domain([focusT - span, focusT])
+    .ticks(count)
+    .map((d) => d.getTime())
+    .filter((t) => t < focusT)
+  return thinLabels([...calendar, focusT], (t) => t * pxPerUnit, options.minTickGap)
 }
 
-export function tickSet(model: TurnModel, layout: TurnLayout, view: 'short' | 'long', options: FrameOptions): TickSet {
-  const times = tickTimes(model, layout, view, options)
-  return { times, labels: times.map((t) => options.formatTick(t, view)), focusT: model.focusT }
+export function tickSet(
+  model: TurnModel,
+  layout: TurnLayout,
+  index: number,
+  span: number,
+  options: FrameOptions
+): TickSet {
+  const times = tickTimes(model, layout, span, options)
+  return { times, labels: times.map((t) => options.formatTick(t, index)), focusT: model.focusT }
 }
 
-function placeTicks(set: TickSet, opacity: number, { scales, pan }: FrameContext, turn: number): Frame['ticks'] {
+function placeTicks(
+  set: TickSet,
+  opacity: number,
+  { scales, pan }: FrameContext,
+  turn: number
+): Frame['ticks'] {
   return set.times.map((t, index) => ({
     x: scales.xOf(t) - pan,
     y: scales.plotBottom + TICK_LABEL_OFFSET,
@@ -47,12 +65,20 @@ function placeTicks(set: TickSet, opacity: number, { scales, pan }: FrameContext
   }))
 }
 
-/** Both views' labels cross-fade during the period zoom and fade out one by one during the turn. */
+/** How much of each period's labels shows at `zoom`: neighbours cross-fade during the zoom. */
+function periodOpacity(index: number, zoom: number): number {
+  const from = Math.floor(zoom)
+  const along = zoom - from
+  if (index === from) return 1 - Math.min(1, along / ZOOM_LABELS_OUT)
+  if (index === from + 1) return Math.max(0, (along - ZOOM_LABELS_IN) / (1 - ZOOM_LABELS_IN))
+  return 0
+}
+
+/** Every period's labels at its opacity; they fade out one by one during the turn. */
 export function buildTicks(ctx: FrameContext, state: TurnState): Frame['ticks'] {
-  const { short, long } = ctx.scene.ticks
-  const shortOpacity = 1 - Math.min(1, state.zoom / ZOOM_LABELS_OUT)
-  const longOpacity = Math.max(0, (state.zoom - ZOOM_LABELS_IN) / (1 - ZOOM_LABELS_IN))
-  return [...placeTicks(short, shortOpacity, ctx, state.turn), ...placeTicks(long, longOpacity, ctx, state.turn)].filter(
-    (tick) => tick.opacity > 0
-  )
+  const sets = ctx.scene.ticks
+  const zoom = Math.min(Math.max(0, state.zoom), Math.max(0, sets.length - 1))
+  return sets
+    .flatMap((set, index) => placeTicks(set, periodOpacity(index, zoom), ctx, state.turn))
+    .filter((tick) => tick.opacity > 0)
 }
