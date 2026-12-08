@@ -11596,7 +11596,7 @@
           "type": "string | null"
         },
         {
-          "default": "[\n  { key: 'live', label: 'Live', icon: <ActivityIcon size={20} color=\"currentColor\" />, pinned: true },\n  { key: 'review', label: 'Review', icon: <HistoryIcon size={20} color=\"currentColor\" /> },\n  { key: 'program', label: 'Plan', icon: <LayersIcon size={20} color=\"currentColor\" /> },\n  { key: 'body', label: 'Body', icon: <PersonStandingIcon size={20} color=\"currentColor\" /> },\n]",
+          "default": "[\n  {\n    key: 'live',\n    label: 'Live',\n    icon: <ActivityIcon size={20} color=\"currentColor\" />,\n    pinned: true,\n  },\n  { key: 'review', label: 'Review', icon: <HistoryIcon size={20} color=\"currentColor\" /> },\n  { key: 'program', label: 'Plan', icon: <LayersIcon size={20} color=\"currentColor\" /> },\n  { key: 'body', label: 'Body', icon: <PersonStandingIcon size={20} color=\"currentColor\" /> },\n]",
           "description": "Nav categories, top → bottom.",
           "name": "navItems",
           "required": false,
