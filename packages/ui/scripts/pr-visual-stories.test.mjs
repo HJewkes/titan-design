@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildManifest, seatFailure } from './pr-visual-manifest.mjs'
 import {
   changesStories,
+  DEFAULT_CAP,
   inertPaths,
   pathRole,
   PIPELINE_CANARY,
@@ -45,7 +46,8 @@ describe('pr-visual story selection (TP-1697)', () => {
 
   it('goes broad on a rendered path no entry owns', () => {
     const selection = storiesFor(['packages/ui/src/theme/tokens/semantic.ts'], catalog)
-    expect(selection).toMatchObject({ broad: true, storyIds: [] })
+    expect(selection).toMatchObject({ broad: true })
+    expect(selection.storyIds.length).toBeGreaterThan(0)
     expect(selection.reason).toContain('semantic.ts')
   })
 
@@ -83,9 +85,15 @@ describe('pr-visual selected paths (TP-4774)', () => {
     ])
   })
 
-  it('selects nothing and names no story when the change is broad', () => {
+  it('captures every catalogued story by id when a broad change is under the cap', () => {
     const selection = storiesFor(['packages/ui/src/theme/tokens/semantic.ts'], catalog)
-    expect(selection.selected).toEqual([])
+    expect(selection.storyIds).toEqual([
+      'button--default',
+      'card--default',
+      'card--empty',
+      'page--default',
+      'pill--default',
+    ])
   })
 })
 
@@ -141,16 +149,34 @@ describe('pr-visual paths beside a catalogued component (TP-6757)', () => {
   it('goes broad on a helper outside every catalogued directory and logs each such path', () => {
     const paths = ['packages/ui/src/hooks/useThing.ts', 'packages/ui/src/utils/format.ts']
     const selection = storiesFor(paths, catalog)
-    expect(selection).toMatchObject({ broad: true, storyIds: [], unowned: paths })
-    expect(selection.reason).toBe('packages/ui/src/hooks/useThing.ts maps to no catalog entry')
+    expect(selection).toMatchObject({ broad: true, unowned: paths })
+    expect(selection.storyIds.length).toBeGreaterThan(0)
+    expect(selection.reason).toMatch(
+      /^packages\/ui\/src\/hooks\/useThing\.ts maps to no catalog entry;/
+    )
   })
 
   it('goes broad on a global and says it can change any story', () => {
     const selection = storiesFor([pill, 'packages/ui/tailwind.config.js'], catalog)
-    expect(selection).toMatchObject({ broad: true, storyIds: [] })
+    expect(selection).toMatchObject({ broad: true })
+    expect(selection.storyIds[0]).toBeDefined()
     expect(selection.reason).toMatch(
       /^packages\/ui\/tailwind\.config\.js is a global .* can change any story/
     )
+  })
+
+  it('captures the first cap stories in fixed order for a dependency bump and records the truncation', () => {
+    const many = {
+      entries: Array.from({ length: DEFAULT_CAP + 5 }, (_, i) =>
+        entry(`Item${String(i).padStart(3, '0')}`)
+      ),
+    }
+    const selection = storiesFor(['package.json', 'pnpm-lock.yaml'], many)
+    const expected = many.entries.map((e) => e.storyIds[0]).slice(0, DEFAULT_CAP)
+    expect(selection.broad).toBe(true)
+    expect(selection.storyIds).toEqual(expected)
+    expect(selection.truncated).toEqual({ reached: DEFAULT_CAP + 5, cap: DEFAULT_CAP })
+    expect(selection.reason).toMatch(/^package\.json is a global .* can change any story/)
   })
 
   it('over the cap captures the changed entry first, then composers, and records the truncation', () => {
