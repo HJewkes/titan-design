@@ -56,7 +56,7 @@ interface FrameParts {
 
 /**
  * The cut is found on the raw readings, then the frame draws the coarsest bin level whose bins
- * are at most a couple of px wide, counting the slab's own zoom as it turns.
+ * are at most a couple of px wide on screen, counting the slab's zoom and its turn.
  */
 function contextAt(scene: Scene, state: TurnState): FrameParts {
   const tracks = turnTracks(state.turn)
@@ -67,7 +67,9 @@ function contextAt(scene: Scene, state: TurnState): FrameParts {
   const ats = scene.bands.map((band) => boundsAtCut(band, scales, pan, cutX))
   const pose = slabPose(ats, cutX, scene, tracks)
   const ctx: FrameContext = { scene, tracks, scales, pan, focusX, cutX, pose }
-  const level = levelFor(scene.basis.gap, scales.pxPerUnit * pose.scale, scene.levels.length)
+  // Px per unit of time on screen: the slab's zoom, foreshortened as its time axis swings edge-on.
+  const onScreen = scales.pxPerUnit * pose.scale * pose.axes.time.x
+  const level = levelFor(scene.basis.gap, onScreen, scene.levels.length)
   const bands = scene.levels[level] ?? scene.bands
   return { ctx, bands, cuts: bands.map((band, k) => cutBand(band, ats[k]!, ctx)) }
 }

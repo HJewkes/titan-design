@@ -140,10 +140,10 @@ function TurnChartBody(props: TurnChartProps & { series: LabTurnSeries[]; period
     [surface.mode, surface.level, colors.join('|'), tone]
   )
   const span = view === READING_VIEW ? null : (spans[shownPeriod] ?? null)
-  const summary = summarizeTurnChart(model, span, {
-    formatValue: format.value,
-    formatTime: format.time,
-  })
+  const summary = useMemo(
+    () => summarizeTurnChart(model, span, { formatValue: format.value, formatTime: format.time }),
+    [model, span, format.value, format.time]
+  )
   useTurnEnd(props.onTurnEnd, view, state, goal)
   const onKeyDown = useTurnKeys(viewOrder(ids), view, interactive ? request : undefined)
   const drag = useTurnDrag({

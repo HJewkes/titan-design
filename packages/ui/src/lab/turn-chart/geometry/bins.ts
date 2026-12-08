@@ -6,9 +6,9 @@ import type { ModelPoint, SeriesModel } from './types'
  * grouped into time bins instead: level k's bins are 2^k typical gaps wide, so a level nests in the
  * next. A frame draws the coarsest level whose bins are at most `BIN_PX` wide on screen.
  */
-export const BIN_PX = 2
-/** The newest readings stay raw over this many bins, so the cut and the slab's near end are exact. */
-const RAW_BINS = 4
+export const BIN_PX = 3
+/** The newest readings stay raw over this many typical gaps, so the cut and its tangents are exact. */
+const RAW_GAPS = 3
 /** Px between readings over which their dots fade in as the chart zooms in. */
 const DOTS_FROM_PX = 3
 const DOTS_FULL_PX = 6
@@ -32,9 +32,8 @@ function binPoint(points: ModelPoint[]): ModelPoint {
   }
 }
 
-/** Points older than the raw stretch grouped into bins `width` wide, counted back from `focusT`. */
-function binnedPoints(points: ModelPoint[], width: number, focusT: number): ModelPoint[] {
-  const rawFrom = focusT - RAW_BINS * width
+/** Points older than the raw stretch grouped into bins `width` wide, counted back from it. */
+function binnedPoints(points: ModelPoint[], width: number, rawFrom: number): ModelPoint[] {
   const bins = new Map<number, ModelPoint[]>()
   const out: ModelPoint[] = []
   for (const p of points) {
@@ -42,7 +41,7 @@ function binnedPoints(points: ModelPoint[], width: number, focusT: number): Mode
       out.push(p)
       continue
     }
-    const key = Math.floor((focusT - p.t) / width)
+    const key = Math.floor((rawFrom - p.t) / width)
     const bin = bins.get(key)
     if (bin) bin.push(p)
     else bins.set(key, [p])
@@ -67,7 +66,7 @@ export function binSeries(
 ): SeriesModel {
   if (level === 0 || gap <= 0) return series
   const width = gap * 2 ** level
-  const points = binnedPoints(series.points, width, focusT)
+  const points = binnedPoints(series.points, width, focusT - RAW_GAPS * gap)
   return { ...series, points, runs: splitRuns(points, Math.max(maxGap, 2 * width)) }
 }
 

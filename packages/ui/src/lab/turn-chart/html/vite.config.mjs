@@ -33,6 +33,8 @@ export default defineConfig({
   css: { postcss: ui },
   define: { 'process.env.NODE_ENV': '"production"', __DEV__: 'false' },
   build: {
+    // TURN_HTML_ENTRY=perf.html builds the timing page instead of the review page.
+    rollupOptions: { input: resolve(here, process.env.TURN_HTML_ENTRY ?? 'index.html') },
     outDir: process.env.TURN_HTML_OUT ?? resolve(ui, 'node_modules/.cache/turn-chart-html'),
     emptyOutDir: true,
     assetsInlineLimit: 100_000_000,
