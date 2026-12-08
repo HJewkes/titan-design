@@ -5,11 +5,14 @@ import { cn } from '../../utils/cn'
 import {
   ActivityIcon,
   AwardIcon,
+  BotIcon,
+  BrainIcon,
   DumbbellIcon,
   HistoryIcon,
   LayersIcon,
   PersonStandingIcon,
   ScaleIcon,
+  StarIcon,
   SvgIcon,
   TargetIcon,
   TrendingUpIcon,
@@ -20,11 +23,19 @@ import { Typography } from '../ui/typography'
 import { NavItem } from './NavItem'
 import { type SideNavItem } from './SideNav'
 import { TopBar } from './TopBar'
-import { splitNavOverflow } from './navOverflow'
+import { barCapacity, splitNavOverflow } from './navOverflow'
 import { PinnedLiveStrip } from './workout/PinnedLiveStrip'
 import { LIVE_STRIP_SCENARIOS } from './workout/pinnedLiveStrip-fixture'
 
-type Design = 'A' | 'B' | 'C'
+/** A: the first-round sheet. A1: bar rows. A2: two columns of rows. A3: wrapping chips. */
+type Variant = 'A' | 'A1' | 'A2' | 'A3'
+
+const VARIANT_NAMES: Record<Variant, string> = {
+  A: 'A · present grid',
+  A1: 'A1 · bar rows',
+  A2: 'A2 · two columns',
+  A3: 'A3 · chips',
+}
 
 function MoreIcon(props: IconProps) {
   return (
@@ -48,90 +59,70 @@ const ALL: SideNavItem[] = [
   { key: 'weight', label: 'Weight', icon: glyph(DumbbellIcon) },
   { key: 'trends', label: 'Trends', icon: glyph(TrendingUpIcon) },
   { key: 'records', label: 'Records', icon: glyph(AwardIcon) },
+  { key: 'coach', label: 'Coach', icon: glyph(BotIcon) },
+  { key: 'insights', label: 'Insights', icon: glyph(BrainIcon) },
+  { key: 'favourites', label: 'Favourites', icon: glyph(StarIcon) },
 ]
 
-/** Live moved to the end, so the attention case can put it behind More. */
-const LIVE_LAST = [...ALL.slice(1, 7), ALL[0]]
+/** Synthetic stress label: the longest a category name is likely to get. */
+const LONGEST: SideNavItem = { key: 'measurements', label: 'Measurements', icon: glyph(StarIcon) }
 
 interface FrameSpec {
-  design: Design
+  variant: Variant
   width: number
   items: SideNavItem[]
   activeKey: string
-  liveKey?: string
-  open?: boolean
-  pinned?: string[]
-  minItemWidth?: number
+  open: boolean
+  safeArea?: boolean
   caption: string
 }
 
-function LiveDot() {
-  return <View className="absolute right-[-3px] top-[-2px] h-2 w-2 rounded-full bg-status-live" />
+function split(spec: FrameSpec) {
+  return splitNavOverflow(spec.items, spec.width)
 }
 
-function MoreCell({
-  spec,
-  inMore,
-}: {
-  spec: FrameSpec
-  inMore: SideNavItem[]
-}) {
-  const current = inMore.find((i) => i.key === spec.activeKey)
-  const hasLive = inMore.some((i) => i.key === spec.liveKey)
-  const wearsPage = spec.design === 'C' ? current : undefined
-  const icon = (
-    <View className="relative">
-      {wearsPage ? current.icon : glyph(MoreIcon)}
-      {hasLive ? <LiveDot /> : null}
-    </View>
-  )
+function MoreCell({ spec, inMore }: { spec: FrameSpec; inMore: SideNavItem[] }) {
+  const current = inMore.some((i) => i.key === spec.activeKey)
   return (
     <View className={cn('flex-1', spec.open && 'bg-interactive-selected')}>
-      <NavItem
-        icon={icon}
-        label={wearsPage ? `${current.label} ▴` : 'More'}
-        active={Boolean(current)}
-        live={hasLive ? !current : false}
-        placement="bar"
-      />
+      <NavItem icon={glyph(MoreIcon)} label="More" active={current} placement="bar" />
     </View>
   )
 }
 
 function Bar({ spec }: { spec: FrameSpec }) {
-  const pinned = new Set(spec.pinned ?? [])
-  const { inBar, inMore } = splitNavOverflow(
-    spec.items,
-    spec.width,
-    (i) => pinned.has(i.key),
-    spec.minItemWidth
-  )
+  const { inBar, inMore } = split(spec)
   return (
-    <View className="w-full flex-row border-t border-hairline bg-background-base">
+    <View
+      className={cn(
+        'relative w-full flex-row border-t border-hairline bg-background-base',
+        spec.safeArea && 'pb-[34px]'
+      )}
+    >
       {inBar.map((item) => (
         <NavItem
           key={item.key}
           icon={item.icon}
           label={item.label}
           active={item.key === spec.activeKey}
-          live={item.key === spec.liveKey && item.key !== spec.activeKey}
           placement="bar"
         />
       ))}
       {inMore.length > 0 ? <MoreCell spec={spec} inMore={inMore} /> : null}
+      {spec.safeArea ? (
+        <View className="absolute bottom-2 left-0 right-0 mx-auto h-[5px] w-[134px] rounded-full bg-hairline-strong" />
+      ) : null}
     </View>
   )
 }
 
-function overflowOf(spec: FrameSpec) {
-  const pinned = new Set(spec.pinned ?? [])
-  return splitNavOverflow(spec.items, spec.width, (i) => pinned.has(i.key), spec.minItemWidth)
-    .inMore
+interface DrawerProps {
+  items: SideNavItem[]
+  activeKey: string
+  width: number
 }
 
-function SheetTile({ item, spec }: { item: SideNavItem; spec: FrameSpec }) {
-  const active = item.key === spec.activeKey
-  const live = item.key === spec.liveKey && !active
+function GridTile({ item, active }: { item: SideNavItem; active: boolean }) {
   return (
     <View
       className={cn(
@@ -139,86 +130,140 @@ function SheetTile({ item, spec }: { item: SideNavItem; spec: FrameSpec }) {
         active ? 'bg-interactive-selected text-brand-primary' : 'text-text-secondary'
       )}
     >
-      <View className="relative">
-        {item.icon}
-        {live ? <LiveDot /> : null}
-      </View>
-      <Typography
-        variant="caption"
-        className={cn(
-          active ? 'text-text-primary' : live ? 'text-status-live-muted' : 'text-text-secondary'
-        )}
-      >
+      {item.icon}
+      <Typography variant="caption" className={active ? 'text-text-primary' : 'text-text-secondary'}>
         {item.label}
       </Typography>
     </View>
   )
 }
 
-function Sheet({ spec }: { spec: FrameSpec }) {
+/** The first-round A, unchanged: a handle and a three-column grid of 72px tiles. */
+function PresentGrid({ items, activeKey }: DrawerProps) {
   return (
-    <Surface elevation={4} rounded={false} className="rounded-t-2xl px-inset-md pb-inset-md">
+    <>
       <View className="items-center py-inset-sm">
         <View className="h-1 w-9 rounded-full bg-hairline-strong" />
       </View>
-      <View className="flex-row flex-wrap">
-        {overflowOf(spec).map((item) => (
-          <SheetTile key={item.key} item={item} spec={spec} />
+      <View className="flex-row flex-wrap px-inset-md pb-inset-md">
+        {items.map((item) => (
+          <GridTile key={item.key} item={item} active={item.key === activeKey} />
         ))}
       </View>
-    </Surface>
+    </>
   )
 }
 
-function MenuRow({ item, spec }: { item: SideNavItem; spec: FrameSpec }) {
-  const active = item.key === spec.activeKey
-  const live = item.key === spec.liveKey && !active
+/** Rows balanced so no row is a lone orphan: 7 at six-a-row is 4 + 3, not 6 + 1. */
+function balancedRows<T>(items: T[], perRowMax: number): T[][] {
+  const rows = Math.ceil(items.length / perRowMax)
+  const perRow = Math.ceil(items.length / rows)
+  return Array.from({ length: rows }, (_, r) => items.slice(r * perRow, (r + 1) * perRow))
+}
+
+/** A1: the overflow as a second bar, cells in the bar's own 46px icon-over-label rhythm. */
+function BarRows({ items, activeKey, width }: DrawerProps) {
+  const rows = balancedRows(items, barCapacity(width))
+  const perRow = rows[0]?.length ?? 1
   return (
-    <View
-      className={cn(
-        'relative h-11 flex-row items-center gap-3 px-inset-lg',
-        active && 'bg-interactive-selected'
-      )}
-    >
-      {active ? (
-        <View className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r bg-brand-primary" />
-      ) : null}
-      <View className={active ? 'text-brand-primary' : 'text-text-secondary'}>{item.icon}</View>
-      <Typography
-        variant="body2"
-        className={cn('flex-1', live ? 'text-status-live-muted' : 'text-text-primary')}
-      >
-        {item.label}
-      </Typography>
-      {live ? <View className="h-2 w-2 rounded-full bg-status-live" /> : null}
+    <View className="py-inset-xs">
+      {rows.map((row, r) => (
+        <View key={r} className="flex-row">
+          {row.map((item) => (
+            <View key={item.key} style={{ width: `${100 / perRow}%` }}>
+              <NavItem
+                icon={item.icon}
+                label={item.label}
+                active={item.key === activeKey}
+                placement="bar"
+              />
+            </View>
+          ))}
+        </View>
+      ))}
     </View>
   )
 }
 
-function MenuPanel({ spec }: { spec: FrameSpec }) {
+/** A2: two columns of 44px rows, icon left of label. */
+function TwoColumns({ items, activeKey }: DrawerProps) {
   return (
-    <Surface
-      elevation={4}
-      rounded={false}
-      className="absolute bottom-1 right-1 min-w-[180px] rounded-lg py-inset-xs"
-    >
-      {overflowOf(spec).map((item) => (
-        <MenuRow key={item.key} item={item} spec={spec} />
-      ))}
-    </Surface>
+    <View className="flex-row flex-wrap p-inset-xs">
+      {items.map((item) => {
+        const active = item.key === activeKey
+        return (
+          <View
+            key={item.key}
+            className={cn(
+              'h-11 w-1/2 flex-row items-center gap-3 rounded-md px-inset-md',
+              active ? 'bg-interactive-selected text-brand-primary' : 'text-text-secondary'
+            )}
+          >
+            {item.icon}
+            <Typography
+              variant="body2"
+              numberOfLines={1}
+              className={cn('flex-1', active ? 'text-text-primary' : 'text-text-secondary')}
+            >
+              {item.label}
+            </Typography>
+          </View>
+        )
+      })}
+    </View>
   )
 }
 
+/** A3: content-width 44px chips that wrap, so a short list is one line and nothing is orphaned. */
+function Chips({ items, activeKey }: DrawerProps) {
+  return (
+    <View className="flex-row flex-wrap gap-2 p-inset-sm">
+      {items.map((item) => {
+        const active = item.key === activeKey
+        return (
+          <View
+            key={item.key}
+            className={cn(
+              'h-11 flex-row items-center gap-2 rounded-full border px-inset-md',
+              active
+                ? 'border-brand-primary bg-interactive-selected text-brand-primary'
+                : 'border-hairline text-text-secondary'
+            )}
+          >
+            {item.icon}
+            <Typography variant="body2" className={active ? 'text-text-primary' : 'text-text-secondary'}>
+              {item.label}
+            </Typography>
+          </View>
+        )
+      })}
+    </View>
+  )
+}
+
+const DRAWERS: Record<Variant, (p: DrawerProps) => ReactNode> = {
+  A: PresentGrid,
+  A1: BarRows,
+  A2: TwoColumns,
+  A3: Chips,
+}
+
 function Overflow({ spec }: { spec: FrameSpec }) {
-  if (!spec.open || overflowOf(spec).length === 0) return null
+  const { inMore } = split(spec)
+  if (!spec.open || inMore.length === 0) return null
+  const Drawer = DRAWERS[spec.variant]
+  const radius = spec.variant === 'A' ? 'rounded-t-2xl' : 'rounded-t-xl'
   return (
     <View className="absolute inset-0 justify-end">
-      {spec.design === 'B' ? (
-        <View className="absolute inset-0 bg-scrim-subtle" />
-      ) : (
-        <View className="absolute inset-0 bg-scrim" />
-      )}
-      {spec.design === 'B' ? <MenuPanel spec={spec} /> : <Sheet spec={spec} />}
+      <View className="absolute inset-0 bg-scrim" />
+      <Surface
+        elevation={4}
+        rounded={false}
+        className={radius}
+        testID={`drawer-${spec.variant}-${inMore.length}-${spec.width}`}
+      >
+        <Drawer items={inMore} activeKey={spec.activeKey} width={spec.width} />
+      </Surface>
     </View>
   )
 }
@@ -242,6 +287,8 @@ function PageBody({ title }: { title: string }) {
   )
 }
 
+const FRAME_HEIGHT = 560
+
 function PhoneFrame({ spec }: { spec: FrameSpec }) {
   const title = spec.items.find((i) => i.key === spec.activeKey)?.label ?? ''
   return (
@@ -252,7 +299,7 @@ function PhoneFrame({ spec }: { spec: FrameSpec }) {
       <Surface
         level="base"
         className="overflow-hidden border border-hairline"
-        style={{ width: spec.width, height: 600 }}
+        style={{ width: spec.width, height: FRAME_HEIGHT + (spec.safeArea ? 34 : 0) }}
       >
         <TopBar brand="voltras" />
         <View className="relative flex-1">
@@ -267,12 +314,12 @@ function PhoneFrame({ spec }: { spec: FrameSpec }) {
 
 function Board({ title, frames }: { title: string; frames: FrameSpec[][] }) {
   return (
-    <View className="gap-section-sm bg-background-base p-gutter-md">
+    <View testID="board" className="gap-section-sm self-start bg-background-base p-gutter-sm">
       <Typography variant="h4" color="primary">
         {title}
       </Typography>
       {frames.map((row, r) => (
-        <View key={r} className="flex-row items-end gap-6">
+        <View key={r} className="flex-row items-end gap-4">
           {row.map((spec) => (
             <PhoneFrame key={spec.caption} spec={spec} />
           ))}
@@ -282,57 +329,28 @@ function Board({ title, frames }: { title: string; frames: FrameSpec[][] }) {
   )
 }
 
-const n = (count: number) => ALL.slice(0, count)
+const VARIANTS: Variant[] = ['A', 'A1', 'A2', 'A3']
 
-function designFrames(design: Design): FrameSpec[][] {
-  const f = (s: Omit<FrameSpec, 'design'>): FrameSpec => ({ design, ...s })
-  return [
-    [
-      f({ width: 360, items: n(6), activeKey: 'review', caption: '360 · 6 items · all fit, no More' }),
-      f({ width: 360, items: n(7), activeKey: 'review', caption: '360 · 7 items · closed' }),
-      f({ width: 360, items: n(9), activeKey: 'review', caption: '360 · 9 items · closed' }),
-      f({ width: 320, items: n(7), activeKey: 'review', caption: '320 · 7 items · 4 + More' }),
-      f({ width: 320, items: n(7), activeKey: 'review', open: true, caption: '320 · 7 · open' }),
-    ],
-    [
-      f({ width: 390, items: n(6), activeKey: 'review', caption: '390 · 6 items · all fit' }),
-      f({ width: 390, items: n(7), activeKey: 'review', open: true, caption: '390 · 7 · open' }),
-      f({ width: 390, items: n(9), activeKey: 'review', open: true, caption: '390 · 9 · open' }),
-      f({ width: 390, items: n(9), activeKey: 'weight', caption: '390 · 9 · on Weight (in More)' }),
-      f({
-        width: 390,
-        items: n(9),
-        activeKey: 'weight',
-        open: true,
-        caption: '390 · 9 · on Weight, open',
-      }),
-    ],
-    [
-      f({
-        width: 360,
-        items: LIVE_LAST,
-        activeKey: 'review',
-        liveKey: 'live',
-        caption: '360 · Live last, set running, in More',
-      }),
-      f({
-        width: 360,
-        items: LIVE_LAST,
-        activeKey: 'review',
-        liveKey: 'live',
-        open: true,
-        caption: '360 · same, open',
-      }),
-      f({
-        width: 360,
-        items: LIVE_LAST,
-        activeKey: 'review',
-        liveKey: 'live',
-        pinned: ['live'],
-        caption: '360 · Live pinned: stays in bar',
-      }),
-    ],
-  ]
+/** Nav items whose overflow at `width` holds `count`, Weight always among them. */
+function itemsWithOverflow(count: number, width: number, items = ALL): SideNavItem[] {
+  return items.slice(0, barCapacity(width) - 1 + count)
+}
+
+function openFrame(
+  variant: Variant,
+  count: number,
+  width = 390,
+  extra?: Partial<FrameSpec>
+): FrameSpec {
+  return {
+    variant,
+    width,
+    items: itemsWithOverflow(count, width),
+    activeKey: 'weight',
+    open: true,
+    caption: `${VARIANT_NAMES[variant]} · ${count} in More · ${width}px`,
+    ...extra,
+  }
 }
 
 const meta: Meta = {
@@ -342,70 +360,40 @@ const meta: Meta = {
 }
 export default meta
 
-/** A: More opens a sheet of large tiles from the bottom, above the bar. */
-export const DesignA: StoryObj = {
-  render: () => <Board title="A · bottom sheet grid" frames={designFrames('A')} />,
-}
-
-/** B: More opens a small menu anchored to the button. */
-export const DesignB: StoryObj = {
-  render: () => <Board title="B · anchored menu" frames={designFrames('B')} />,
-}
-
-/** C: A's sheet, but when the current page lives in More, the More cell wears that page. */
-export const DesignC: StoryObj = {
-  render: () => <Board title="C · More wears the current page" frames={designFrames('C')} />,
-}
-
-const compare = (design: Design, label: string, open: boolean): FrameSpec => ({
-  design,
-  width: 390,
-  items: n(9),
-  activeKey: 'weight',
-  liveKey: 'live',
-  open,
-  caption: `${label} · ${open ? 'open' : 'closed'}`,
-})
-
-/** A, B and C side by side at 390, nine items, on Weight (inside More). */
-export const Comparison390: StoryObj = {
+/** The present A beside the denser A1–A3 at 390, open, four in More, on Weight. */
+export const DenseComparison: StoryObj = {
   render: () => (
     <Board
-      title="390 px · 9 items · current page (Weight) inside More"
-      frames={[
-        [compare('A', 'A sheet', false), compare('B', 'B menu', false), compare('C', 'C wears page', false)],
-        [compare('A', 'A sheet', true), compare('B', 'B menu', true), compare('C', 'C wears page', true)],
-      ]}
+      title="390 px · More open · 4 items in More · on Weight"
+      frames={[VARIANTS.map((v) => openFrame(v, 4))]}
     />
   ),
 }
 
-/** Six squeezed at 60 px against four plus More at a 72 px minimum, at 360. */
-export const SixVsFivePlusMore: StoryObj = {
+/** Each variant with 2, 3, 5 and 7 in More, where an orphan row shows. */
+export const DenseCounts: StoryObj = {
   render: () => (
     <Board
-      title="360 px · six items: six cells of 60 vs five cells of 72 (4 + More)"
+      title="390 px · More open · 2, 3, 5 and 7 items in More"
+      frames={VARIANTS.map((v) => [2, 3, 5, 7].map((n) => openFrame(v, n)))}
+    />
+  ),
+}
+
+const withLongest = [...ALL.slice(0, 8), LONGEST]
+
+/** 320 with the longest label in More, and 390 over an iPhone home-indicator inset. */
+export const DenseEdges: StoryObj = {
+  render: () => (
+    <Board
+      title="320 px with the longest label · 390 px over the iPhone safe area"
       frames={[
-        [
-          { design: 'A', width: 360, items: n(6), activeKey: 'review', caption: 'six squeezed (60 px)' },
-          {
-            design: 'A',
-            width: 360,
-            items: n(6),
-            activeKey: 'review',
-            minItemWidth: 72,
-            caption: '4 + More (72 px min)',
-          },
-          {
-            design: 'A',
-            width: 360,
-            items: n(6),
-            activeKey: 'review',
-            minItemWidth: 72,
-            open: true,
-            caption: '4 + More, open',
-          },
-        ],
+        VARIANTS.map((v) =>
+          openFrame(v, 5, 320, { items: withLongest, caption: `${VARIANT_NAMES[v]} · 320px` })
+        ),
+        VARIANTS.map((v) =>
+          openFrame(v, 4, 390, { safeArea: true, caption: `${VARIANT_NAMES[v]} · safe area` })
+        ),
       ]}
     />
   ),
