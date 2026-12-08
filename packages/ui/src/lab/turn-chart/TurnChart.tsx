@@ -95,7 +95,7 @@ function useTurnScene(props: TurnChartProps, series: LabTurnSeries[], periods: T
       prepareScene(model, layout, {
         spans,
         maxGap: maxGap ?? Infinity,
-        minTickGap: 34,
+        minTickGap: 48,
         formatTick: String,
         formatValue: String,
       }),

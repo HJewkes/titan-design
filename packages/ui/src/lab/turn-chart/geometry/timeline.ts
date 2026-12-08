@@ -128,11 +128,20 @@ export function turnTracks(p: number): TurnTracks {
 }
 
 /**
+ * Earliest a tick label may start to fade. The measured stagger (fitted to 5 and 10 labels) would
+ * start a fuller axis's oldest labels before the turn does, leaving them invisible at rest; with
+ * more than about ten labels the step shrinks instead. Not measured: the recording has at most ten.
+ */
+const FIRST_LABEL_FADE = 0.08
+
+/**
  * Opacity of tick label `index` of `count` (0 is the oldest). They fade oldest first and the last
  * goes just after the cut; a fuller axis starts earlier (measured with 5 and with 10 labels).
  */
 export function tickFade(p: number, index: number, count: number): number {
-  const step = Math.min(0.06, Math.max(0.02, 0.013 + 0.004 * count))
+  const measured = Math.min(0.06, Math.max(0.02, 0.013 + 0.004 * count))
+  const step =
+    count > 1 ? Math.min(measured, (LAST_LABEL_FADE - FIRST_LABEL_FADE) / (count - 1)) : measured
   const start = LAST_LABEL_FADE - (count - 1 - index) * step
   return 1 - windowed(p, start, start + LABEL_FADE_LENGTH)
 }

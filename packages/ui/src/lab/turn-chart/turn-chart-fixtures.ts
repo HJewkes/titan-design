@@ -33,7 +33,13 @@ function reading(shape: SeriesShape, d: number, drift: number): IntervalPoint {
     shape.inner > 0
       ? { innerLow: centre - half * shape.inner, innerHigh: centre + half * shape.inner }
       : {}
-  return { x: FOCUS_DAY + d * DAY_MS, y: d > 0 ? null : y, low: centre - half, high: centre + half, ...nested }
+  return {
+    x: FOCUS_DAY + d * DAY_MS,
+    y: d > 0 ? null : y,
+    low: centre - half,
+    high: centre + half,
+    ...nested,
+  }
 }
 
 function makeSeries(shape: SeriesShape): IntervalPoint[] {
@@ -52,8 +58,7 @@ export const zonedPoints = makeSeries({
   seed: 11,
   days: 44,
   ahead: 5,
-  centre: (d) =>
-    62 + 9 * Math.cos((d + 31) / 9.5) - d * 0.12 + 5 * Math.exp(-(((d + 6) / 5) ** 2)),
+  centre: (d) => 62 + 9 * Math.cos((d + 31) / 9.5) - d * 0.12 + 5 * Math.exp(-(((d + 6) / 5) ** 2)),
   halfWidth: (d) => 11 + 2.5 * Math.sin(d / 7) + (d > 0 ? d * 0.5 : 0),
   inner: 0.52,
   noise: 0.5,
@@ -74,8 +79,18 @@ const pairShape = (seed: number, centre: (d: number) => number, half: number, bi
     outliers: {},
   })
 
-export const crossA = pairShape(41, (d) => 29 + 6 * Math.tanh((d + 16) / 9) + 0.8 * Math.sin(d / 4), 4, 0.1)
-export const crossB = pairShape(43, (d) => 30 - 5 * Math.tanh((d + 16) / 11) + 0.8 * Math.cos(d / 5), 4.5, -0.15)
+export const crossA = pairShape(
+  41,
+  (d) => 29 + 6 * Math.tanh((d + 16) / 9) + 0.8 * Math.sin(d / 4),
+  4,
+  0.1
+)
+export const crossB = pairShape(
+  43,
+  (d) => 30 - 5 * Math.tanh((d + 16) / 11) + 0.8 * Math.cos(d / 5),
+  4.5,
+  -0.15
+)
 
 /**
  * About five and a half years of daily readings with a slow drift, seasonal swing and a few

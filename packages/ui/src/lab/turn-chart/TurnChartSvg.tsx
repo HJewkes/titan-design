@@ -89,6 +89,8 @@ function Run({ run, id, shaded }: { run: BodyRun; id: string; shaded: boolean })
 interface PaintedProps {
   paint: SeriesPaint
   shade: string
+  /** Share of the geometry's shading painted. */
+  dim: number
   id: string
 }
 
@@ -97,6 +99,7 @@ function Body({
   zones,
   paint,
   shade,
+  dim,
   id,
 }: PaintedProps & { body: SeriesFrame['body']; zones: ZoneKey[] }) {
   if (body.fade.near <= 0 && body.fade.far <= 0) return null
@@ -106,14 +109,19 @@ function Body({
         {zones.map((zone) => (
           <FadeFill key={zone} id={`${id}-${zone}`} colour={paint.zones[zone]} fade={body.fade} />
         ))}
-        <FadeFill id={`${id}-shade`} colour={shade} fade={body.fade} strength={body.shade} />
+        <FadeFill id={`${id}-shade`} colour={shade} fade={body.fade} strength={body.shade * dim} />
         <FadeFill
           id={`${id}-wall-shade`}
           colour={shade}
           fade={body.fade}
-          strength={body.wallShade}
+          strength={body.wallShade * dim}
         />
-        <FadeFill id={`${id}-end-shade`} colour={shade} fade={body.fade} strength={body.endShade} />
+        <FadeFill
+          id={`${id}-end-shade`}
+          colour={shade}
+          fade={body.fade}
+          strength={body.endShade * dim}
+        />
       </Defs>
       {body.runs.map((run, i) => (
         <Run key={i} run={run} id={id} shaded={body.shade > 0} />
@@ -154,6 +162,7 @@ function Face({
   face,
   paint,
   shade,
+  dim,
   track,
   id,
 }: PaintedProps & { face: SeriesFrame['face']; track: string }) {
@@ -206,7 +215,7 @@ function Face({
             width={Math.max(0, to - from)}
             height={height}
             fill={shade}
-            opacity={face.shade}
+            opacity={face.shade * dim}
           />
         )}
       </G>
@@ -299,7 +308,7 @@ function labelInk(
   palette: TurnPalette
 ) {
   if (role === 'value') return { ...VALUE_FONT, fill: palette.labelStrong }
-  if (role === 'name') return { ...VALUE_FONT, fill: paint.name }
+  if (role === 'name') return { ...VALUE_FONT, fill: palette.labelStrong }
   return { ...LABEL_FONT, fill: palette.label }
 }
 
@@ -348,7 +357,7 @@ interface SlabProps {
 }
 
 function Slab({ series, paint, palette, id, opacity, withMarker }: SlabProps) {
-  const painted = { paint, shade: palette.shade, id }
+  const painted = { paint, shade: palette.shade, dim: palette.shadeStrength, id }
   return (
     <>
       <G opacity={opacity}>

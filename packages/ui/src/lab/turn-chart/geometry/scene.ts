@@ -9,7 +9,7 @@ import {
   type SliceScale,
 } from './scales'
 import type { SlabPose } from './slab'
-import { tickSet, type TickSet } from './ticks'
+import { labelTicks, tickSet, type TickSet } from './ticks'
 import type { TurnTracks } from './timeline'
 import type {
   FocusReading,
@@ -194,7 +194,7 @@ const relabel = (
   formatTick: FrameOptions['formatTick']
 ): TickSet => ({
   ...ticks,
-  labels: ticks.times.map((t) => formatTick(t, index)),
+  ...labelTicks(ticks.allTimes, (t) => formatTick(t, index)),
 })
 
 /** The same scene with other words. Only the tick labels are made again; nothing is recomputed from the data. */
