@@ -6,22 +6,17 @@ import { Typography } from '../ui/typography'
 /** `rail`: a 60px column item with a left accent bar. `bar`: a bottom-bar cell sharing the row, accent bar on top. */
 export type NavPlacement = 'rail' | 'bar'
 
-const placementClasses: Record<
-  NavPlacement,
-  { item: string; accent: string; mark: string; label: string }
-> = {
+const placementClasses: Record<NavPlacement, { item: string; accent: string; mark: string }> = {
   rail: {
     item: 'w-[60px]',
     accent: 'left-0 top-[13px] bottom-[13px] w-[3px] rounded-r-[3px]',
     mark: 'w-[46px]',
-    label: '',
   },
   // The bar centres a 20px accent over the glyph, the rail bar's length turned on its side.
   bar: {
     item: 'min-w-[44px] flex-1',
     accent: 'left-0 right-0 top-0 mx-auto h-[3px] w-[20px] rounded-b-[3px]',
     mark: 'w-full',
-    label: 'max-w-full',
   },
 }
 
@@ -147,10 +142,7 @@ export function NavItem({
           // Tailwind build resolved the wrong way (labels rendered ~14px on the wall). Inline
           // size wins unambiguously; className keeps weight/case/tracking.
           style={{ fontSize: 8.5, lineHeight: 11 }}
-          // A bar cell can be narrower than its label; it ends in an ellipsis on one line and
-          // the full label stays the accessible name. The rail keeps its wrap.
-          numberOfLines={placement === 'bar' ? 1 : undefined}
-          className={cn('font-bold uppercase tracking-[0.4px]', placed.label, labelColor)}
+          className={cn('font-bold uppercase tracking-[0.4px]', labelColor)}
         >
           {label}
         </Typography>

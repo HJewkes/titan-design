@@ -1,9 +1,1 @@
-[
-  {
-    "file": "src/components/shell/NavItem.tsx",
-    "value": "numberOfLines",
-    "kind": "nav-label",
-    "affordance": "press",
-    "evidence": "src/components/shell/NavItem.tsx:109"
-  }
-]
+[]

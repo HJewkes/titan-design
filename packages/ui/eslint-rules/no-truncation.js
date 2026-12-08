@@ -47,9 +47,7 @@ const NON_CLASS_PARENTS = new Set([
 ])
 const COMPARISONS = new Set(['===', '!==', '==', '!='])
 const AFFORDANCES = new Set(['tooltip', 'press'])
-// nav-label: a bottom-bar label the owner chose to end in an ellipsis, the full label being the
-// button's accessible name and the title of the page it opens (VW-1077).
-const KINDS = new Set(['user-name', 'path', 'id', 'breadcrumb', 'nav-label'])
+const KINDS = new Set(['user-name', 'path', 'id', 'breadcrumb'])
 const EVIDENCE = /^\S+:\d+$/
 
 const BASELINE_FILE = 'no-truncation-baseline.json'
