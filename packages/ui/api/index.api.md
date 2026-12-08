@@ -3999,7 +3999,11 @@ export interface NavItemProps {
     liveLabel?: string;
     // (undocumented)
     onPress?: () => void;
+    placement?: NavPlacement;
 }
+
+// @public
+export type NavPlacement = 'rail' | 'bar';
 
 // @public
 export function NetworkGraph(input: NetworkGraphProps): react_jsx_runtime.JSX.Element;
@@ -5793,6 +5797,7 @@ export interface SideNavProps {
     items: SideNavItem[];
     liveKey?: string | null;
     onNavigate?: (key: string) => void;
+    placement?: NavPlacement;
 }
 
 // @public

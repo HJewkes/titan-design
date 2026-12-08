@@ -3,6 +3,23 @@ import { Pressable, View } from 'react-native'
 import { cn } from '../../utils/cn'
 import { Typography } from '../ui/typography'
 
+/** `rail`: a 60px column item with a left accent bar. `bar`: a bottom-bar cell sharing the row, accent bar on top. */
+export type NavPlacement = 'rail' | 'bar'
+
+const placementClasses: Record<NavPlacement, { item: string; accent: string; mark: string }> = {
+  rail: {
+    item: 'w-[60px]',
+    accent: 'left-0 top-[13px] bottom-[13px] w-[3px] rounded-r-[3px]',
+    mark: 'w-[46px]',
+  },
+  // The bar centres a 20px accent over the glyph, the rail bar's length turned on its side.
+  bar: {
+    item: 'min-w-[44px] flex-1',
+    accent: 'left-0 right-0 top-0 mx-auto h-[3px] w-[20px] rounded-b-[3px]',
+    mark: 'w-full',
+  },
+}
+
 export interface NavItemProps {
   /** The nav glyph (an icon from `components/icons`, rendered ~20px via `currentColor`). */
   icon: ReactNode
@@ -24,6 +41,8 @@ export interface NavItemProps {
   accentClassName?: string
   /** Semantic `bg-*` token for the active bar. Pair it with `accentClassName`. */
   accentBarClassName?: string
+  /** Where the item sits: the left rail (default) or a bottom bar. */
+  placement?: NavPlacement
   onPress?: () => void
   className?: string
 }
@@ -47,6 +66,7 @@ export function NavItem({
   liveLabel = 'live',
   accentClassName = 'text-brand-primary',
   accentBarClassName = 'bg-brand-primary',
+  placement = 'rail',
   onPress,
   className,
 }: NavItemProps) {
@@ -58,6 +78,7 @@ export function NavItem({
       : 'text-text-tertiary'
 
   const accessibleName = live && !active ? `${label}, ${liveLabel}` : label
+  const placed = placementClasses[placement]
 
   return (
     <Pressable
@@ -67,15 +88,12 @@ export function NavItem({
       aria-current={active ? 'page' : undefined}
       accessibilityLabel={accessibleName}
       onPress={onPress}
-      className={cn('relative h-[46px] w-[60px] items-center justify-center', className)}
+      className={cn('relative h-[46px] items-center justify-center', placed.item, className)}
     >
       {active ? (
         <View
           testID="nav-item-accent"
-          className={cn(
-            'absolute left-0 top-[13px] bottom-[13px] w-[3px] rounded-r-[3px]',
-            accentBarClassName
-          )}
+          className={cn('absolute', placed.accent, accentBarClassName)}
         />
       ) : null}
       <View
@@ -83,7 +101,8 @@ export function NavItem({
         // 8.5px label is one stacked mark, not two siblings; 4px opens it into two. Held
         // to the specimen's `.btn { gap: 3px }` — `.storybook/lab-archive/shell/S2-sidenav/`.
         className={cn(
-          'h-[46px] w-[46px] items-center justify-center gap-[3px] rounded-[11px]',
+          'h-[46px] items-center justify-center gap-[3px] rounded-[11px]',
+          placed.mark,
           glyphColor
         )}
       >

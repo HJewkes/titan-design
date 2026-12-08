@@ -10810,6 +10810,13 @@
           "name": "onPress",
           "required": false,
           "type": "(() => void)"
+        },
+        {
+          "default": "rail",
+          "description": "Where the item sits: the left rail (default) or a bottom bar.",
+          "name": "placement",
+          "required": false,
+          "type": "NavPlacement"
         }
       ],
       "purpose": "Shell S2 · NavItem — one category button in the {@link SideNav }: a 20px glyph over an uppercase micro-label in a 46×46 target.",
@@ -10888,6 +10895,13 @@
           "name": "onNavigate",
           "required": false,
           "type": "((key: string) => void)"
+        },
+        {
+          "default": "rail",
+          "description": "`rail` (default): the 60px left column.",
+          "name": "placement",
+          "required": false,
+          "type": "NavPlacement"
         }
       ],
       "purpose": "Shell S2 · SideNav — the persistent 60px left rail that switches the main viewport between an app's categories.",

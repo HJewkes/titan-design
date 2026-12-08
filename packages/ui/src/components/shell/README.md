@@ -34,6 +34,10 @@ No second mechanism was introduced.
 `p-gutter-md` from `md`. A `Page` child owns its gutter already, so pass `none` with a `Page` or any
 full-bleed view; `WorkoutShell` forwards the prop.
 
+Below titan's `sm` breakpoint (600px, a phone) `AppShell` lays the same `navItems` out as a bottom
+bar (`SideNav placement="bar"`) after the content, so the page takes the full width; from 600 up
+nothing changes. A replaced `nav` slot stays a left rail at every width.
+
 `AppShell.children` is normally a `Page` (`ui/page`), which owns the gutter, the width cap and the scroll.
 
 `TopBar.trailing` takes an array as well as a node. **The bar interleaves its own vertical dividers
