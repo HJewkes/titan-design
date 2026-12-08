@@ -38,6 +38,12 @@ Below titan's `sm` breakpoint (600px, a phone) `AppShell` lays the same `navItem
 bar (`SideNav placement="bar"`) after the content, so the page takes the full width; from 600 up
 nothing changes. A replaced `nav` slot stays a left rail at every width.
 
+When the items do not fit the bar at 60px each, the bar keeps that many less one and `NavMore`
+holds the rest: a full-width drawer just above the bar, laid out as further rows of the bar
+(split evenly, at most the bar's own count a row, scrolling past half the window). More carries
+the accent while the current page is inside it. An item with `pinned` stays in the bar whatever
+its position; `workoutNavItems` pins Live.
+
 `AppShell.children` is normally a `Page` (`ui/page`), which owns the gutter, the width cap and the scroll.
 
 `TopBar.trailing` takes an array as well as a node. **The bar interleaves its own vertical dividers

@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react'
-import { View } from 'react-native'
+import { useState, type ReactNode } from 'react'
+import { View, useWindowDimensions } from 'react-native'
 import { cn } from '../../utils/cn'
 import { NavItem, type NavPlacement } from './NavItem'
+import { NavMore } from './NavMore'
+import { splitNavOverflow } from './navOverflow'
 
 export interface SideNavItem {
   /** Stable category key — matches `activeKey` / `liveKey`. */
@@ -10,6 +12,8 @@ export interface SideNavItem {
   label: string
   /** The glyph node (rendered ~20px via `currentColor`). */
   icon: ReactNode
+  /** Keeps the item in the phone bottom bar whatever its position, when the rest overflow to More. */
+  pinned?: boolean
 }
 
 export interface SideNavProps {
@@ -44,6 +48,15 @@ const placementClasses: Record<NavPlacement, string> = {
   bar: 'w-full flex-row border-t pb-[env(safe-area-inset-bottom)]',
 }
 
+const isPinned = (item: SideNavItem) => item.pinned === true
+
+/** The bar's split for the window width; an unmeasured window (0) keeps every item in the bar. */
+function useBarSplit(items: SideNavItem[], placement: NavPlacement) {
+  const { width } = useWindowDimensions()
+  if (placement !== 'bar' || width === 0) return { inBar: items, inMore: [] }
+  return splitNavOverflow(items, width, isPinned)
+}
+
 /**
  * Shell S2 · SideNav — the persistent 60px left rail that switches the main
  * viewport between an app's categories. Presentational: it renders `items` and
@@ -64,13 +77,16 @@ export function SideNav({
   accessibilityLabel = 'Primary',
   className,
 }: SideNavProps) {
+  const { inBar, inMore } = useBarSplit(items, placement)
+  const [barHeight, setBarHeight] = useState(0)
   return (
     <View
       role="navigation"
       accessibilityLabel={accessibilityLabel}
       className={cn('border-hairline bg-background-base', placementClasses[placement], className)}
+      onLayout={inMore.length > 0 ? (e) => setBarHeight(e.nativeEvent.layout.height) : undefined}
     >
-      {items.map((item) => (
+      {inBar.map((item) => (
         <NavItem
           key={item.key}
           icon={item.icon}
@@ -83,6 +99,17 @@ export function SideNav({
           onPress={() => onNavigate?.(item.key)}
         />
       ))}
+      {inMore.length > 0 ? (
+        <NavMore
+          items={inMore}
+          activeKey={activeKey}
+          liveKey={liveKey}
+          accentClassName={accentClassName}
+          accentBarClassName={accentBarClassName}
+          bottomInset={barHeight}
+          onNavigate={onNavigate}
+        />
+      ) : null}
     </View>
   )
 }

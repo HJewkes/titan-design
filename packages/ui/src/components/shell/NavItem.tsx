@@ -1,22 +1,27 @@
-import type { ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import type { ReactNode, Ref } from 'react'
+import { Pressable, View, type View as ViewHandle } from 'react-native'
 import { cn } from '../../utils/cn'
 import { Typography } from '../ui/typography'
 
 /** `rail`: a 60px column item with a left accent bar. `bar`: a bottom-bar cell sharing the row, accent bar on top. */
 export type NavPlacement = 'rail' | 'bar'
 
-const placementClasses: Record<NavPlacement, { item: string; accent: string; mark: string }> = {
+const placementClasses: Record<
+  NavPlacement,
+  { item: string; accent: string; mark: string; label: string }
+> = {
   rail: {
     item: 'w-[60px]',
     accent: 'left-0 top-[13px] bottom-[13px] w-[3px] rounded-r-[3px]',
     mark: 'w-[46px]',
+    label: '',
   },
   // The bar centres a 20px accent over the glyph, the rail bar's length turned on its side.
   bar: {
     item: 'min-w-[44px] flex-1',
     accent: 'left-0 right-0 top-0 mx-auto h-[3px] w-[20px] rounded-b-[3px]',
     mark: 'w-full',
+    label: 'max-w-full',
   },
 }
 
@@ -43,6 +48,13 @@ export interface NavItemProps {
   accentBarClassName?: string
   /** Where the item sits: the left rail (default) or a bottom bar. */
   placement?: NavPlacement
+  /**
+   * Set on an item that opens more nav (the bar's More): it is then a disclosure button with
+   * this expanded state, and `active` only draws the accent, since More is never the page.
+   */
+  isExpanded?: boolean
+  /** Ref to the pressable, so a shell can move focus back onto the item. */
+  pressableRef?: Ref<ViewHandle>
   onPress?: () => void
   className?: string
 }
@@ -67,6 +79,8 @@ export function NavItem({
   accentClassName = 'text-brand-primary',
   accentBarClassName = 'bg-brand-primary',
   placement = 'rail',
+  isExpanded,
+  pressableRef,
   onPress,
   className,
 }: NavItemProps) {
@@ -79,13 +93,18 @@ export function NavItem({
 
   const accessibleName = live && !active ? `${label}, ${liveLabel}` : label
   const placed = placementClasses[placement]
+  const isDisclosure = isExpanded !== undefined
+  const isCurrentPage = active && !isDisclosure
 
   return (
     <Pressable
+      ref={pressableRef}
       accessibilityRole="button"
       // Native reads accessibilityState but not aria-current; web is the reverse.
-      accessibilityState={{ selected: active }}
-      aria-current={active ? 'page' : undefined}
+      accessibilityState={isDisclosure ? { expanded: isExpanded } : { selected: isCurrentPage }}
+      aria-current={isCurrentPage ? 'page' : undefined}
+      aria-expanded={isExpanded}
+      aria-haspopup={isDisclosure ? 'dialog' : undefined}
       accessibilityLabel={accessibleName}
       onPress={onPress}
       className={cn('relative h-[46px] items-center justify-center', placed.item, className)}
@@ -115,7 +134,10 @@ export function NavItem({
           // Tailwind build resolved the wrong way (labels rendered ~14px on the wall). Inline
           // size wins unambiguously; className keeps weight/case/tracking.
           style={{ fontSize: 8.5, lineHeight: 11 }}
-          className={cn('font-bold uppercase tracking-[0.4px]', labelColor)}
+          // A bar cell can be narrower than its label; it ends in an ellipsis on one line and
+          // the full label stays the accessible name. The rail keeps its wrap.
+          numberOfLines={placement === 'bar' ? 1 : undefined}
+          className={cn('font-bold uppercase tracking-[0.4px]', placed.label, labelColor)}
         >
           {label}
         </Typography>

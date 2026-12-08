@@ -1,6 +1,7 @@
 import React, { useId } from 'react'
 import { View, Text, Pressable, Modal, ScrollView, type ViewProps } from 'react-native'
 import { cn } from '../../../utils/cn'
+import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion'
 import { Surface } from '../surface'
 
 export type DrawerPlacement = 'left' | 'right' | 'top' | 'bottom'
@@ -21,6 +22,13 @@ export interface DrawerProps extends ViewProps {
   showCloseButton?: boolean
   /** Title for the drawer header */
   title?: string
+  /**
+   * Pixels kept clear at the bottom edge (`placement="bottom"`): the panel sits on them and the
+   * scrim stops above them, so a bar there stays readable. A press there still closes the drawer.
+   */
+  bottomInset?: number
+  /** Called once the drawer is shown (after its fade, or at once under reduced motion): the moment to move focus in. */
+  onShow?: () => void
   /** Additional className for the drawer content */
   className?: string
   children?: React.ReactNode
@@ -87,13 +95,17 @@ export function Drawer({
   closeOnOverlayClick = true,
   showCloseButton = true,
   title,
+  bottomInset = 0,
+  onShow,
   className,
   children,
+  style,
   accessibilityLabel,
   'aria-label': ariaLabel,
   ...props
 }: DrawerProps) {
   const titleId = useId()
+  const isMotionReduced = usePrefersReducedMotion()
 
   if (!isOpen) return null
 
@@ -107,8 +119,9 @@ export function Drawer({
     <Modal
       visible={isOpen}
       transparent
-      animationType="fade"
+      animationType={isMotionReduced ? 'none' : 'fade'}
       onRequestClose={onClose}
+      onShow={onShow}
       aria-label={ariaLabel ?? accessibilityLabel}
       aria-labelledby={title ? titleId : undefined}
     >
@@ -119,8 +132,21 @@ export function Drawer({
           focusable={false}
           tabIndex={-1}
           aria-hidden
+          testID="drawer-backdrop"
           className="absolute inset-0 bg-scrim"
+          style={bottomInset > 0 ? { bottom: bottomInset } : undefined}
         />
+        {bottomInset > 0 ? (
+          <Pressable
+            onPress={handleOverlayPress}
+            focusable={false}
+            tabIndex={-1}
+            aria-hidden
+            testID="drawer-inset-backdrop"
+            className="absolute bottom-0 left-0 right-0"
+            style={{ height: bottomInset }}
+          />
+        ) : null}
 
         {/* Drawer Panel — floating: overlay plane + lift, no ring. */}
         <Surface
@@ -132,6 +158,7 @@ export function Drawer({
             sizeStyles[placement][size],
             className
           )}
+          style={bottomInset > 0 ? [{ bottom: bottomInset }, style] : style}
           {...props}
         >
           {/* Header */}

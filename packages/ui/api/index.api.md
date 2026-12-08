@@ -18,6 +18,7 @@ import * as React$1 from 'react';
 import React__default from 'react';
 import * as react_jsx_runtime from 'react/jsx-runtime';
 import { ReactNode } from 'react';
+import { Ref } from 'react';
 import { RefObject } from 'react';
 import { StyleProp } from 'react-native';
 import { TextInput } from 'react-native';
@@ -1748,12 +1749,14 @@ export type DrawerPlacement = 'left' | 'right' | 'top' | 'bottom';
 
 // @public (undocumented)
 export interface DrawerProps extends ViewProps {
+    bottomInset?: number;
     // (undocumented)
     children?: React__default.ReactNode;
     className?: string;
     closeOnOverlayClick?: boolean;
     isOpen: boolean;
     onClose: () => void;
+    onShow?: () => void;
     placement?: DrawerPlacement;
     showCloseButton?: boolean;
     size?: DrawerSize;
@@ -1804,6 +1807,9 @@ export const ELEVATION_PLANE: Record<ElevationLevel, SurfaceLevel>;
 
 // @public
 export type ElevationLevel = -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5;
+
+// @public
+export function EllipsisIcon(props: IconProps): react_jsx_runtime.JSX.Element;
 
 // @public
 export const EMPTY_KNOWLEDGE_FILTERS: KnowledgeFilters;
@@ -3994,12 +4000,29 @@ export interface NavItemProps {
     // (undocumented)
     className?: string;
     icon: ReactNode;
+    isExpanded?: boolean;
     label: string;
     live?: boolean;
     liveLabel?: string;
     // (undocumented)
     onPress?: () => void;
     placement?: NavPlacement;
+    pressableRef?: Ref<View>;
+}
+
+// @public
+export function NavMore(input: NavMoreProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface NavMoreProps {
+    accentBarClassName?: string;
+    accentClassName?: string;
+    activeKey: string;
+    bottomInset?: number;
+    items: SideNavItem[];
+    label?: string;
+    liveKey?: string | null;
+    onNavigate?: (key: string) => void;
 }
 
 // @public
@@ -5784,6 +5807,7 @@ export interface SideNavItem {
     icon: ReactNode;
     key: string;
     label: string;
+    pinned?: boolean;
 }
 
 // @public (undocumented)
