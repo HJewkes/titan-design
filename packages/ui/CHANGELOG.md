@@ -39,6 +39,8 @@ changelog:compile` folds them into `[Unreleased]` at release.
   holds a single item. `SideNavItem.pinned` keeps an item in the bar whatever its position, and
   `workoutNavItems` pins Live. `Drawer` takes `bottomInset` and `onShow` and honours reduced
   motion; `NavItem` takes `isExpanded` and `pressableRef`. Adds `EllipsisIcon` (VW-1077).
+- `LineChart` and `LineChartPlaceholder` also export from the new `@titan-design/react-ui/line-chart` subpath (TD-1087).
+- `Chip` takes `tone` (`PillTone`), as `Pill` does; it wins over `color` when both are set, and `tone="neutral"` gets the selected-neutral fill (TD-274).
 
 ### Changed
 
@@ -49,6 +51,14 @@ changelog:compile` folds them into `[Unreleased]` at release.
   below the `sm` breakpoint (600px), so a phone's content takes the full width. The wall and
   every width from 600 up are unchanged, and a replaced `nav` slot stays a rail. `SideNav` and
   `NavItem` take `placement: 'rail' | 'bar'` (VW-438).
+- `Progress` and `CircularProgress` are named "Progress" when no `accessibilityLabel` or `label` is given. `Spinner` and a loading `Button` hide their inner indicator from assistive tech, so each shows one named progressbar, and a loading `Button` sets `aria-busy`. No visual change (TD-258).
+- The open `Select` dropdown is a `listbox` with `option` rows and `aria-selected`, and the trigger carries `aria-controls` while open. A multi Select's rows are `option`s instead of `checkbox`es, with `aria-multiselectable` on the list; the checkbox square stays as the visual (TD-144).
+- An external `Link` is described as "Opens in a new window" on web, and its ↗ glyph is hidden from assistive tech, so its name is its label (TD-1069).
+- `tailwind.config.js` takes its `tracking-*` scale from the letter-spacing tokens, and `primitiveTypography.letterSpacing.widest` is `0.1em` (was `0.5px`). `tracking-widest` already rendered `0.1em`, so classes render as before; only code reading the primitive sees the new value (TD-7).
+
+### Deprecated
+
+- `ChipProps.color`; use `tone`. It keeps working through `colorToTone`. `ChipGroup`'s `color` is unchanged (TD-274).
 
 ### Removed
 
@@ -68,6 +78,8 @@ changelog:compile` folds them into `[Unreleased]` at release.
 - `TaskStagePill` renders a stage missing from the stage table as a neutral pill with the raw stage text, instead of throwing (TD-1085).
 - `Autocomplete` now marks its input `aria-invalid` when `errorMessage` is set and links the error or helper text to the input with `aria-describedby`, so screen readers announce the message with the field (TD-247).
 - The `Menu` backdrop is out of the tab order and hidden from assistive tech (`tabindex="-1"`, `aria-hidden`), matching `Popover`, `Select` and `Drawer`; pressing it still closes the menu (TD-1063).
+- Table rows without an `id` get distinct default ids, kept per row object through sorting, filtering and paging, instead of all sharing the id `'undefined'` (TD-832).
+- `BodyMap`, `IntensityBar` and `PrBadge` honour reduced motion: the first two set their value with no 250 ms animation, and `PrBadge` fades in over 150 ms without scaling (TD-227, TD-1065).
 
 ### Internal
 
