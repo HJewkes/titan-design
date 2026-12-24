@@ -9,7 +9,15 @@ import type { MatrixFlag } from './types'
 
 /** The one hue every intensity step paints; the step sets only the fill layer's opacity. */
 export const INTENSITY_TOKEN: ColorToken = 'brand-primary'
-export const STEP_OPACITY: Record<MatrixStep, number> = { 1: 0.2, 2: 0.4, 3: 0.65, 4: 0.9 }
+export const STEP_OPACITY: Record<MatrixStep, number> = { 1: 0.2, 2: 0.4, 3: 0.7, 4: 0.9 }
+
+// Dark theme's light ink falls below 4.5:1 from step 3 up, so the stronger fills take the dark data ink.
+const STEP_INK: Record<MatrixStep, string> = {
+  1: 'text-text-primary',
+  2: 'text-text-primary',
+  3: 'text-on-data-strong',
+  4: 'text-on-data-strong',
+}
 
 const FLAG_RING: Record<MatrixFlag, string> = {
   cycle: 'border-2 border-status-warning',
@@ -96,7 +104,13 @@ function MatrixCellView(props: MatrixCellViewProps) {
       {step !== null && <MatrixFill step={step} />}
       {!!flag && <MatrixFlagMark flag={flag} className="absolute right-0.5 top-0.5" />}
       {valueText !== undefined && (
-        <Typography variant="caption" numberOfLines={1}>
+        <Typography
+          testID="matrix-value"
+          variant="caption"
+          color="inherit"
+          numberOfLines={1}
+          className={STEP_INK[step ?? 1]}
+        >
           {valueText}
         </Typography>
       )}

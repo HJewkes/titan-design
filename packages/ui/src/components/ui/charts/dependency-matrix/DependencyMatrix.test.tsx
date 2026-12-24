@@ -3,9 +3,14 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { Text } from 'react-native'
 
+import { compositeOver, contrast } from '../../../../theme/color-checks'
+import { capturedClassNames } from '../../../../test/classname-capture'
+import { getSemanticColors, type ThemeMode } from '../../../../theme/tokens/semantic'
 import { DependencyMatrix } from './DependencyMatrix'
+import { MatrixCell } from './MatrixCell'
 import { CELL_SIZE, COLUMN_HEADER_HEIGHT, OVERSCAN, ROW_HEADER_WIDTH } from './matrix-layout'
 import { matrixFixtures, type MatrixFixture } from './fixtures'
+import type { MatrixStep } from './matrix-model'
 import type { DependencyMatrixProps, MatrixDirection } from './types'
 
 expect.extend(toHaveNoViolations)
@@ -282,7 +287,7 @@ describe('DependencyMatrix colour', () => {
 
     const steps = fillsOf(screen.getByTestId('matrix-legend')).map((fill) => fill.style.opacity)
 
-    expect(steps).toEqual(['0.2', '0.4', '0.65', '0.9'])
+    expect(steps).toEqual(['0.2', '0.4', '0.7', '0.9'])
   })
 
   it('marks a cycle with a shape and the word, not colour alone', () => {
@@ -437,4 +442,64 @@ describe('DependencyMatrix accessibility', () => {
 
     expect(await axe(container)).toHaveNoViolations()
   })
+})
+
+const THEMES: ThemeMode[] = ['dark', 'light']
+const STEPS: MatrixStep[] = [1, 2, 3, 4]
+const CONTRAST_CASES = THEMES.flatMap((mode) =>
+  STEPS.flatMap((step) => [
+    { mode, step, place: 'off the diagonal', col: 1 },
+    { mode, step, place: 'on the diagonal', col: 0 },
+  ])
+)
+
+function renderValueCell(step: MatrixStep, col: number) {
+  render(
+    <MatrixCell
+      row={0}
+      col={col}
+      size={32}
+      left={0}
+      content={{ label: 'a depends on b', step, flag: undefined, valueText: '12' }}
+      isActive={false}
+      isDisabled={false}
+      bandTop={false}
+      bandLeft={false}
+      onPress={vi.fn()}
+      onFocus={vi.fn()}
+    />
+  )
+}
+
+/** The painted fill, read from the DOM: token and opacity over the cell's own plane. */
+function paintedFill(colors: Record<string, string>, isDiagonal: boolean): string {
+  const { backgroundColor, opacity } = screen.getByTestId('matrix-fill').style
+  const token = backgroundColor.replace(/^var\(--color-|\)$/g, '')
+  const channels = [1, 3, 5].map((i) => parseInt(colors[token].slice(i, i + 2), 16))
+  const base = colors['surface-base']
+  const plane = isDiagonal ? compositeOver(colors['hairline-subtle'], base) : base
+  return compositeOver(`rgba(${channels.join(', ')}, ${opacity})`, plane)
+}
+
+function valueInk(colors: Record<string, string>): string {
+  const inks = (capturedClassNames.get('matrix-value') ?? '')
+    .split(' ')
+    .map((name) => name.replace(/^text-/, ''))
+    .filter((name) => name in colors)
+  expect(inks).toHaveLength(1)
+  return colors[inks[0]]
+}
+
+describe('DependencyMatrix value contrast', () => {
+  it.each(CONTRAST_CASES)(
+    'clears 4.5:1 at step $step in the $mode theme $place',
+    ({ mode, step, col }) => {
+      const colors: Record<string, string> = getSemanticColors(mode)
+
+      renderValueCell(step, col)
+
+      const ratio = contrast(valueInk(colors), paintedFill(colors, col === 0))
+      expect(ratio).toBeGreaterThanOrEqual(4.5)
+    }
+  )
 })
