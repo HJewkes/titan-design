@@ -47,6 +47,7 @@ Generated from `src/arch/component-catalog.json` by `pnpm catalog`. Do not edit 
 | DataRow | stable | ui/data-row | A label-and-value row: the dense rung of the row ladder. | — | components-molecules-datarow--custom-class-name |
 | DateSeparator | candidate | custom/Chat | — | DateTime, Divider, Typography | custom-chat-messagelist-dateseparator--older |
 | DateTime | candidate | ui/date-time | DateTime component for displaying formatted dates and times. | Typography | components-molecules-datetime--all-formats |
+| DependencyGraph | candidate | ui/charts | A system's units boxed by tier, with their dependencies as routed edges, on a layout computed before render. | DependencyFocusPanel, NetworkGraph | components-organisms-dependencygraph--default |
 | DeviationBar | candidate | custom/Workout | — | — | custom-workout-dataviz-deviationbar--full-range |
 | DeviceIndicator | candidate | shell | The device/BLE connection glyph — a color-coded bluetooth mark, no label. | icons | shell-workout-deviceindicator--default |
 | DeviceMenu | candidate | shell | The device glyph + its dropdown of individual devices (availability, slot binding, id, connection state). | DeviceIndicator, DeviceRow, Popover, Typography | shell-workout-devicemenu--default |
@@ -100,13 +101,15 @@ Generated from `src/arch/component-catalog.json` by `pnpm catalog`. Do not edit 
 | InputBar | candidate | custom/Workout | — | — | custom-workout-inputbar--default |
 | IntensityBar | candidate | custom/Workout | — | — | custom-workout-dataviz-intensitybar--all-zones |
 | Kbd | candidate | ui/kbd | Kbd — a display-only keyboard shortcut hint, one keycap per key. | Typography | components-atoms-kbd--default |
+| KnowledgeClassLabel | candidate | custom/ActiveWork | KnowledgeClassLabel — a record class as a categorical dot plus its name. | Indicator, Typography | custom-activework-knowledgeclasslabel--default |
+| KnowledgeList | candidate | custom/ActiveWork | KnowledgeList — every note and source across initiatives in one filterable, sortable, paged table. | Alert, Button, EmptyState, Eyebrow, KnowledgeFilterBar, KnowledgeRow, KnowledgeTable | custom-activework-knowledgelist--default |
 | Link | stable | ui/link | Link component for navigation. | — | components-atoms-link--all-colors |
 | ListItem | stable | ui/list-item | — | — | components-molecules-listitem--basic |
 | LiveAuraFrame | candidate | custom/Workout | Full-surface color-flood frame tied to a coaching category. | — | custom-workout-liveauraframe--all-states |
 | LiveFatigueCard | candidate | custom/Fatigue | — | FatigueLights, GhostSpark, RomProgressionChart, Surface, VerdictHero | custom-fatigue-live-fatigue-card--default |
 | LiveFatiguePanel | candidate | custom/Fatigue | — | LiveAuraFrame, LiveFatigueCard, VelocityHero | custom-fatigue-live-fatigue-panel--live-panel-v-2 |
 | MapCard | candidate | ui/map-card | MapCard: a pop-out card beside a point on a map, joined to it by a leader line. | Surface, Typography | components-molecules-mapcard--default |
-| MarkdownProse | candidate | custom/Prose | MarkdownProse — renders a small, predictable markdown subset as themed prose and auto-links references the caller describes. | Typography | custom-prose-markdownprose--code-blocks |
+| MarkdownProse | candidate | custom/Prose | MarkdownProse — renders a predictable markdown subset as themed prose and auto-links references the caller describes. | Typography | custom-prose-markdownprose--callouts |
 | MediaThumb | candidate | ui/media-thumb | A media poster frame at a fixed aspect ratio, with three corner badge slots. | Skeleton, mediaIcons | components-molecules-mediathumb--default |
 | MediaThumbBadge | candidate | ui/media-thumb | A small dark badge for a `MediaThumb` corner. | SvgIcon | components-atoms-mediathumbbadge--default |
 | Menu | candidate | ui/menu | Menu component for dropdown menus. | Surface, TriggerSurface | components-molecules-menu--controlled |
@@ -124,6 +127,7 @@ Generated from `src/arch/component-catalog.json` by `pnpm catalog`. Do not edit 
 | MuscleGroupChip | candidate | custom/Workout | MuscleGroupChip — a `Pill` preset that labels a muscle group with a volume-status dot. | Pill | custom-workout-musclegroupchip--all-statuses |
 | MuscleStrip | candidate | custom/Workout | MuscleStrip — all 15 `MuscleGroupChip`s in one wrapping row, each labeled with its weekly sets against target. | MuscleGroupChip | custom-workout-musclestrip--default |
 | NavItem | candidate | shell | Shell S2 · NavItem — one category button in the {@link SideNav }: a 20px glyph over an uppercase micro-label in a 46×46 target. | Typography | shell-navitem--active |
+| NavMore | candidate | shell | Shell S2 · NavMore — the bottom bar's last cell when the nav has more categories than the bar holds. | Drawer, NavItem, SideNav, navIcons | shell-navmore--default |
 | NetworkGraph | candidate | ui/charts | A directed graph of things and the relations between them, on a layout the caller picks. | EmptyState, NetworkGraphCanvas, NetworkGraphParts, Skeleton | components-organisms-networkgraph--default |
 | OpenLoops | candidate | custom/ActiveWork | OpenLoops — the initiative's hanging threads from the session ledger: each loop's kind, age and auto-linked text. | Divider, Eyebrow, MarkdownProse, Pill, Typography | custom-activework-openloops--default |
 | Page | candidate | ui/page | A page container for a view's content region: a gutter, an optional width cap, a header slot and a scroller. | Typography | components-molecules-page--default |
@@ -151,6 +155,7 @@ Generated from `src/arch/component-catalog.json` by `pnpm catalog`. Do not edit 
 | ScatterPointMark | review | ui/charts | One pressable bubble, ringed when selected, labelled when large or selected. | — | — |
 | ScheduleTiles | candidate | custom/Workout | ScheduleTiles — Date / Time / Until row for an upcoming session. | DateTime, Stack, Tile | custom-workout-scheduletiles--soon-under-a-day |
 | SchemaCard | candidate | ui/charts | SchemaCard: tables, their fields and the relations between them, laid out from data with no measuring. | EmptyState, SchemaConnectors, Skeleton, Surface, Typography | components-organisms-schemacard--default |
+| SchemaForm | candidate | ui/schema-form | A form rendered from a JSON Schema: strings (with a `maxLength` counter), string enums as a select, numbers, booleans, nested objects and arrays whose rows add, remove and reorder inside `minItems` / `maxItems`. | EmptyState, SchemaFormNodes, Stack | components-organisms-schemaform--default |
 | Section | stable | ui/section | — | — | components-atoms-section--default |
 | SegmentedBar | candidate | custom/Workout | A horizontal track split into weighted, individually-fillable segments — the presentational atom the per-set strips are built from. | — | custom-workout-segmentedbar--equal-segments |
 | SegmentedProgressBar | candidate | custom/Workout | A progress bar segmented by weighted slots (one chunk per exercise, width ∝ its set count): `value` fills the chunks left-to-right, and a single pace colour spans them all — green when at/ahead of the `target` pace, amber when behind, steel when there is no target. | SegmentedBar | custom-workout-segmentedprogressbar--ahead |
@@ -198,7 +203,7 @@ Generated from `src/arch/component-catalog.json` by `pnpm catalog`. Do not edit 
 | TableHeaderCell | review | ui/table | Table header cell with optional sorting. | Tooltip | — |
 | TablePagination | review | ui/table | Pagination controls for table. | — | — |
 | Tabs | stable | ui/tabs | Tabs component for tabbed navigation. | — | components-molecules-tabs--all-variants |
-| TaskRow | candidate | custom/ActiveWork | TaskRow — one task as a dense grid row: initiative, id, title, severity, priority, estimate, tags and age. | DateTime, Pill, SeverityLabel, Table, TableCell, Tooltip, Typography | custom-activework-taskrow--critical-with-overflowing-tags |
+| TaskRow | candidate | custom/ActiveWork | TaskRow — one task as a dense grid row: initiative, id, title, severity, priority, estimate, tags and age. | DateTime, Indicator, Pill, SeverityLabel, Table, TableCell, TagPills, Tooltip, Typography | custom-activework-taskrow--critical-with-overflowing-tags |
 | TaskStagePill | candidate | custom/ActiveWork | The one renderer of a stage outside the board columns; label and tone come from the stage table. | Pill | custom-activework-taskstagepill--default |
 | TaskTable | candidate | custom/ActiveWork | TaskTable — every open task across initiatives in one dense, sortable grid. | Eyebrow, SeverityLabel, Table, TableHeaderCell, TaskRow, Typography | custom-activework-tasktable--default |
 | TempoDisplay | candidate | custom/Workout | — | metricText | custom-workout-tempodisplay--active-tempo-conditions |

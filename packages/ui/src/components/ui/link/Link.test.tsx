@@ -22,6 +22,39 @@ describe('Link', () => {
     expect(onPress).toHaveBeenCalledTimes(1)
   })
 
+  it('fires onPress once on Enter, as a native link would', () => {
+    const onPress = vi.fn()
+    render(<Link onPress={onPress}>Press me</Link>)
+    const link = screen.getByRole('link')
+    fireEvent.keyDown(link, { key: 'Enter' })
+    fireEvent.keyUp(link, { key: 'Enter' })
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves Enter to the browser when the link has an href', () => {
+    const onPress = vi.fn()
+    render(
+      <Link href="/page" onPress={onPress}>
+        Press me
+      </Link>
+    )
+    fireEvent.keyDown(screen.getByRole('link'), { key: 'Enter' })
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
+  it('ignores keys other than Enter, and Enter when disabled', () => {
+    const onPress = vi.fn()
+    const { rerender } = render(<Link onPress={onPress}>Press me</Link>)
+    fireEvent.keyDown(screen.getByRole('link'), { key: ' ' })
+    rerender(
+      <Link onPress={onPress} isDisabled>
+        Press me
+      </Link>
+    )
+    fireEvent.keyDown(screen.getByRole('link'), { key: 'Enter' })
+    expect(onPress).not.toHaveBeenCalled()
+  })
+
   it('does not fire onPress when disabled', () => {
     const onPress = vi.fn()
     render(
@@ -39,15 +72,19 @@ describe('Link', () => {
     expect(screen.getByText(/\u2197/)).toBeInTheDocument()
   })
 
-  it('provides accessibility hint for external links', () => {
-    render(<Link isExternal>External</Link>)
-    // react-native-web does not map accessibilityHint to aria-description
-    expect(screen.getByRole('link')).toBeInTheDocument()
+  it('announces that an external link opens in a new window, without the arrow in its name', () => {
+    render(
+      <Link href="https://example.com" isExternal>
+        Example
+      </Link>
+    )
+    const link = screen.getByRole('link', { name: 'Example' })
+    expect(link).toHaveAccessibleDescription('Opens in a new window')
   })
 
-  it('does not have external hint for internal links', () => {
-    render(<Link>Internal</Link>)
-    expect(screen.getByRole('link')).not.toHaveAttribute('aria-description')
+  it('gives an internal link no accessible description', () => {
+    render(<Link href="/page">Internal</Link>)
+    expect(screen.getByRole('link', { name: 'Internal' })).not.toHaveAccessibleDescription()
   })
 
   it('renders with all color options', () => {

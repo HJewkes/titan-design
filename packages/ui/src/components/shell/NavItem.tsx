@@ -1,7 +1,24 @@
-import type { ReactNode } from 'react'
-import { Pressable, View } from 'react-native'
+import type { ReactNode, Ref } from 'react'
+import { Pressable, View, type View as ViewHandle } from 'react-native'
 import { cn } from '../../utils/cn'
 import { Typography } from '../ui/typography'
+
+/** `rail`: a 60px column item with a left accent bar. `bar`: a bottom-bar cell sharing the row, accent bar on top. */
+export type NavPlacement = 'rail' | 'bar'
+
+const placementClasses: Record<NavPlacement, { item: string; accent: string; mark: string }> = {
+  rail: {
+    item: 'w-[60px]',
+    accent: 'left-0 top-[13px] bottom-[13px] w-[3px] rounded-r-[3px]',
+    mark: 'w-[46px]',
+  },
+  // The bar centres a 20px accent over the glyph, the rail bar's length turned on its side.
+  bar: {
+    item: 'min-w-[44px] flex-1',
+    accent: 'left-0 right-0 top-0 mx-auto h-[3px] w-[20px] rounded-b-[3px]',
+    mark: 'w-full',
+  },
+}
 
 export interface NavItemProps {
   /** The nav glyph (an icon from `components/icons`, rendered ~20px via `currentColor`). */
@@ -24,8 +41,35 @@ export interface NavItemProps {
   accentClassName?: string
   /** Semantic `bg-*` token for the active bar. Pair it with `accentClassName`. */
   accentBarClassName?: string
+  /** Where the item sits: the left rail (default) or a bottom bar. */
+  placement?: NavPlacement
+  /**
+   * Set on an item that opens more nav (the bar's More): it is then a disclosure button with
+   * this expanded state, and `active` only draws the accent, since More is never the page.
+   */
+  isExpanded?: boolean
+  /** Ref to the pressable, so a shell can move focus back onto the item. */
+  pressableRef?: Ref<ViewHandle>
   onPress?: () => void
   className?: string
+}
+
+/**
+ * A category item marks the current page (`aria-current` on web, `selected` on native). An item
+ * with an expanded state opens more nav: a disclosure, which is never the page itself.
+ */
+function navItemRoleProps(active: boolean, isExpanded: boolean | undefined) {
+  if (isExpanded === undefined) {
+    return {
+      accessibilityState: { selected: active },
+      'aria-current': active ? ('page' as const) : undefined,
+    }
+  }
+  return {
+    accessibilityState: { expanded: isExpanded },
+    'aria-expanded': isExpanded,
+    'aria-haspopup': 'dialog' as const,
+  }
 }
 
 /**
@@ -47,6 +91,9 @@ export function NavItem({
   liveLabel = 'live',
   accentClassName = 'text-brand-primary',
   accentBarClassName = 'bg-brand-primary',
+  placement = 'rail',
+  isExpanded,
+  pressableRef,
   onPress,
   className,
 }: NavItemProps) {
@@ -58,24 +105,22 @@ export function NavItem({
       : 'text-text-tertiary'
 
   const accessibleName = live && !active ? `${label}, ${liveLabel}` : label
+  const placed = placementClasses[placement]
 
   return (
     <Pressable
+      ref={pressableRef}
       accessibilityRole="button"
       // Native reads accessibilityState but not aria-current; web is the reverse.
-      accessibilityState={{ selected: active }}
-      aria-current={active ? 'page' : undefined}
+      {...navItemRoleProps(active, isExpanded)}
       accessibilityLabel={accessibleName}
       onPress={onPress}
-      className={cn('relative h-[46px] w-[60px] items-center justify-center', className)}
+      className={cn('relative h-[46px] items-center justify-center', placed.item, className)}
     >
       {active ? (
         <View
           testID="nav-item-accent"
-          className={cn(
-            'absolute left-0 top-[13px] bottom-[13px] w-[3px] rounded-r-[3px]',
-            accentBarClassName
-          )}
+          className={cn('absolute', placed.accent, accentBarClassName)}
         />
       ) : null}
       <View
@@ -83,7 +128,8 @@ export function NavItem({
         // 8.5px label is one stacked mark, not two siblings; 4px opens it into two. Held
         // to the specimen's `.btn { gap: 3px }` — `.storybook/lab-archive/shell/S2-sidenav/`.
         className={cn(
-          'h-[46px] w-[46px] items-center justify-center gap-[3px] rounded-[11px]',
+          'h-[46px] items-center justify-center gap-[3px] rounded-[11px]',
+          placed.mark,
           glyphColor
         )}
       >

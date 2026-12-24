@@ -482,6 +482,174 @@
     },
     {
       "composes": [
+        "Indicator",
+        "Typography"
+      ],
+      "family": "custom/ActiveWork",
+      "file": "packages/ui/src/components/custom/ActiveWork/KnowledgeClassLabel.tsx",
+      "name": "KnowledgeClassLabel",
+      "props": [
+        {
+          "default": null,
+          "description": "Tailwind overrides for the row.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "false",
+          "description": "Hides the text, leaving only the dot.",
+          "name": "dotOnly",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "false",
+          "description": "Reads `Notes` rather than `Note`, for a legend or a count.",
+          "name": "isPlural",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "description": "A {@link KnowledgeClass} or any wire name for one (`notes`, `nested_sources`).",
+          "name": "knowledgeClass",
+          "required": true,
+          "type": "KnowledgeClass | (string & {})"
+        }
+      ],
+      "purpose": "KnowledgeClassLabel — a record class as a categorical dot plus its name.",
+      "sources": {
+        "props": "packages/ui/src/components/custom/ActiveWork/KnowledgeClassLabel.tsx",
+        "status": "packages/ui/src/components/custom/ActiveWork/KnowledgeClassLabel.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "custom-activework-knowledgeclasslabel--default"
+      ],
+      "tier": "molecule"
+    },
+    {
+      "composes": [
+        "Alert",
+        "Button",
+        "EmptyState",
+        "Eyebrow",
+        "KnowledgeFilterBar",
+        "KnowledgeRow",
+        "KnowledgeTable"
+      ],
+      "family": "custom/ActiveWork",
+      "file": "packages/ui/src/components/custom/ActiveWork/KnowledgeList.tsx",
+      "name": "KnowledgeList",
+      "props": [
+        {
+          "default": null,
+          "description": "Tailwind overrides for the root.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Starting filters when uncontrolled.",
+          "name": "defaultFilters",
+          "required": false,
+          "type": "KnowledgeFilters"
+        },
+        {
+          "default": null,
+          "description": "Starting selection when uncontrolled.",
+          "name": "defaultSelectedId",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Controlled filter state.",
+          "name": "filters",
+          "required": false,
+          "type": "KnowledgeFilters"
+        },
+        {
+          "default": null,
+          "description": "Fills the rows with skeleton cells; the header and the filter row stay, inert.",
+          "name": "isLoading",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "description": "Every note and source to list.",
+          "name": "items",
+          "required": true,
+          "type": "KnowledgeItem[]"
+        },
+        {
+          "default": null,
+          "description": "Reference time for the date range.",
+          "name": "now",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "Called with the next filters on any filter change.",
+          "name": "onFiltersChange",
+          "required": false,
+          "type": "((filters: KnowledgeFilters) => void)"
+        },
+        {
+          "default": null,
+          "description": "Called when a title is pressed.",
+          "name": "onSelectedIdChange",
+          "required": false,
+          "type": "((id: string | undefined) => void)"
+        },
+        {
+          "default": null,
+          "description": "Files the source could not read.",
+          "name": "problems",
+          "required": false,
+          "type": "KnowledgeProblem[]"
+        },
+        {
+          "default": null,
+          "description": "The open item, marked `aria-current`.",
+          "name": "selectedId",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Consumer parts that replace the built-in filter row and empty states.",
+          "name": "slots",
+          "required": false,
+          "type": "KnowledgeListSlots"
+        },
+        {
+          "default": null,
+          "description": "Paging and columns.",
+          "name": "table",
+          "required": false,
+          "type": "KnowledgeListTable"
+        }
+      ],
+      "purpose": "KnowledgeList — every note and source across initiatives in one filterable, sortable, paged table.",
+      "sources": {
+        "props": "packages/ui/src/components/custom/ActiveWork/KnowledgeList.tsx",
+        "status": "packages/ui/src/components/custom/ActiveWork/KnowledgeList.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "custom-activework-knowledgelist--default",
+        "custom-activework-knowledgelist-interactions--enter-on-a-header-cycles-the-sort",
+        "custom-activework-knowledgelist-interactions--enter-on-a-title-selects-its-row"
+      ],
+      "tier": "organism"
+    },
+    {
+      "composes": [
         "Divider",
         "Eyebrow",
         "MarkdownProse",
@@ -1030,10 +1198,12 @@
     {
       "composes": [
         "DateTime",
+        "Indicator",
         "Pill",
         "SeverityLabel",
         "Table",
         "TableCell",
+        "TagPills",
         "Tooltip",
         "Typography"
       ],
@@ -3243,11 +3413,32 @@
           "type": "string"
         },
         {
+          "default": null,
+          "description": "Highlights fenced code.",
+          "name": "highlight",
+          "required": false,
+          "type": "ProseHighlighter"
+        },
+        {
+          "default": "false",
+          "description": "Renders the spans of `body` with no block wrapper and no type style of its own, for a line inside the caller's own `Text`.",
+          "name": "inline",
+          "required": false,
+          "type": "boolean"
+        },
+        {
           "default": "[]",
           "description": "Reference patterns to auto-link, tried in order.",
           "name": "linkers",
           "required": false,
           "type": "ProseLinker[]"
+        },
+        {
+          "default": "(link: ProseLink) => <ProseAnchor {...link} />",
+          "description": "Renders a `[text](url)` link whose target passed the URL policy (http(s), mailto, relative); any other target shows its text and links nowhere.",
+          "name": "renderLink",
+          "required": false,
+          "type": "((link: ProseLink) => ReactNode)"
         },
         {
           "default": "sm",
@@ -3264,15 +3455,21 @@
           "type": "string"
         }
       ],
-      "purpose": "MarkdownProse — renders a small, predictable markdown subset as themed prose and auto-links references the caller describes.",
+      "purpose": "MarkdownProse — renders a predictable markdown subset as themed prose and auto-links references the caller describes.",
       "sources": {
         "props": "packages/ui/src/components/custom/Prose/MarkdownProse.tsx",
         "status": "packages/ui/src/components/custom/Prose/MarkdownProse.stories.tsx"
       },
       "status": "candidate",
       "storyIds": [
+        "custom-prose-markdownprose--callouts",
         "custom-prose-markdownprose--code-blocks",
         "custom-prose-markdownprose--default",
+        "custom-prose-markdownprose--docs-page",
+        "custom-prose-markdownprose--highlighted",
+        "custom-prose-markdownprose--inline",
+        "custom-prose-markdownprose--links",
+        "custom-prose-markdownprose--nested-lists",
         "custom-prose-markdownprose--no-linkers",
         "custom-prose-markdownprose--on-every-plane",
         "custom-prose-markdownprose--pressable",
@@ -10588,6 +10785,13 @@
         },
         {
           "default": null,
+          "description": "Set on an item that opens more nav (the bar's More): it is then a disclosure button with this expanded state, and `active` only draws the accent, since More is never the page.",
+          "name": "isExpanded",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
           "description": "Short label shown under the glyph (uppercased for display; used as the accessible name).",
           "name": "label",
           "required": true,
@@ -10613,6 +10817,20 @@
           "name": "onPress",
           "required": false,
           "type": "(() => void)"
+        },
+        {
+          "default": "rail",
+          "description": "Where the item sits: the left rail (default) or a bottom bar.",
+          "name": "placement",
+          "required": false,
+          "type": "NavPlacement"
+        },
+        {
+          "default": null,
+          "description": "Ref to the pressable, so a shell can move focus back onto the item.",
+          "name": "pressableRef",
+          "required": false,
+          "type": "Ref<View>"
         }
       ],
       "purpose": "Shell S2 · NavItem — one category button in the {@link SideNav }: a 20px glyph over an uppercase micro-label in a 46×46 target.",
@@ -10627,6 +10845,85 @@
         "shell-navitem--live-elsewhere"
       ],
       "tier": "molecule"
+    },
+    {
+      "composes": [
+        "Drawer",
+        "NavItem",
+        "SideNav",
+        "navIcons"
+      ],
+      "family": "shell",
+      "file": "packages/ui/src/components/shell/NavMore.tsx",
+      "name": "NavMore",
+      "props": [
+        {
+          "default": null,
+          "description": "Semantic `bg-*` token for the active bar.",
+          "name": "accentBarClassName",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Semantic `text-*` token for the active glyph.",
+          "name": "accentClassName",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Key of the active category; when it is in `items`, More carries the accent.",
+          "name": "activeKey",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": "0",
+          "description": "Height of the bar below, kept clear so the drawer reads as its second row.",
+          "name": "bottomInset",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "The items that did not fit the bar, in nav order.",
+          "name": "items",
+          "required": true,
+          "type": "SideNavItem[]"
+        },
+        {
+          "default": "More",
+          "description": "Visible label and the drawer's accessible name.",
+          "name": "label",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "null",
+          "description": "Key of a category with live activity while not active.",
+          "name": "liveKey",
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "default": null,
+          "description": "Called with the chosen item's key; the drawer has closed by then.",
+          "name": "onNavigate",
+          "required": false,
+          "type": "((key: string) => void)"
+        }
+      ],
+      "purpose": "Shell S2 · NavMore — the bottom bar's last cell when the nav has more categories than the bar holds.",
+      "sources": {
+        "props": "packages/ui/src/components/shell/NavMore.tsx",
+        "status": "packages/ui/src/components/shell/NavMore.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "shell-navmore--default"
+      ],
+      "tier": "organism"
     },
     {
       "composes": [
@@ -10691,6 +10988,13 @@
           "name": "onNavigate",
           "required": false,
           "type": "((key: string) => void)"
+        },
+        {
+          "default": "rail",
+          "description": "`rail` (default): the 60px left column.",
+          "name": "placement",
+          "required": false,
+          "type": "NavPlacement"
         }
       ],
       "purpose": "Shell S2 · SideNav — the persistent 60px left rail that switches the main viewport between an app's categories.",
@@ -11292,7 +11596,7 @@
           "type": "string | null"
         },
         {
-          "default": "[\n  { key: 'live', label: 'Live', icon: <ActivityIcon size={20} color=\"currentColor\" /> },\n  { key: 'review', label: 'Review', icon: <HistoryIcon size={20} color=\"currentColor\" /> },\n  { key: 'program', label: 'Plan', icon: <LayersIcon size={20} color=\"currentColor\" /> },\n  { key: 'body', label: 'Body', icon: <PersonStandingIcon size={20} color=\"currentColor\" /> },\n]",
+          "default": "[\n  {\n    key: 'live',\n    label: 'Live',\n    icon: <ActivityIcon size={20} color=\"currentColor\" />,\n    pinned: true,\n  },\n  { key: 'review', label: 'Review', icon: <HistoryIcon size={20} color=\"currentColor\" /> },\n  { key: 'program', label: 'Plan', icon: <LayersIcon size={20} color=\"currentColor\" /> },\n  { key: 'body', label: 'Body', icon: <PersonStandingIcon size={20} color=\"currentColor\" /> },\n]",
           "description": "Nav categories, top → bottom.",
           "name": "navItems",
           "required": false,
@@ -12093,7 +12397,7 @@
         },
         {
           "default": null,
-          "description": "Callback when card is pressed (makes card interactive)",
+          "description": "Press callback; it makes the card one `role=\"button\"`, so never wrap form controls in it.",
           "name": "onPress",
           "required": false,
           "type": "(() => void)"
@@ -12512,6 +12816,114 @@
       "tier": "organism"
     },
     {
+      "composes": [
+        "DependencyFocusPanel",
+        "NetworkGraph"
+      ],
+      "family": "ui/charts",
+      "file": "packages/ui/src/components/ui/charts/dependency-graph/DependencyGraph.tsx",
+      "name": "DependencyGraph",
+      "props": [
+        {
+          "default": null,
+          "description": "The root is named `\"<label>.",
+          "name": "accessibilityLabel",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Tailwind classes for the outer view.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Initial focus when uncontrolled.",
+          "name": "defaultFocusedId",
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "default": null,
+          "description": "Ego mode, for a page about one node: draws this node with only what it depends on and what depends on it, on a layout computed for that subgraph (`egoSubgraph`).",
+          "name": "egoId",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Shown when no node is drawn.",
+          "name": "emptyState",
+          "required": false,
+          "type": "ReactNode"
+        },
+        {
+          "default": null,
+          "description": "Controlled focus: the node whose dependencies and dependents stay lit.",
+          "name": "focusedId",
+          "required": false,
+          "type": "string | null"
+        },
+        {
+          "default": null,
+          "description": "The nodes, edges, tiers and layout; with `egoId` set, only that node's neighbourhood is drawn.",
+          "name": "graph",
+          "required": true,
+          "type": "DependencyGraphInput"
+        },
+        {
+          "default": null,
+          "description": "Viewport height in px; a larger layout scrolls.",
+          "name": "height",
+          "required": true,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "Renders a skeleton of `width` by `height` instead of the graph.",
+          "name": "isLoading",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "description": "Called with the newly focused node id, or `null` when focus clears.",
+          "name": "onFocusedIdChange",
+          "required": false,
+          "type": "((id: string | null) => void)"
+        },
+        {
+          "default": null,
+          "description": "A link to the node's own page, shown in the focus panel, e.g. `(node) => <Link href={`/reference/${node.id}`}>Open reference</Link>`.",
+          "name": "renderNodeLink",
+          "required": false,
+          "type": "((node: DependencyNode) => ReactNode)"
+        },
+        {
+          "default": null,
+          "description": "Viewport width in px; a larger layout scrolls.",
+          "name": "width",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "purpose": "A system's units boxed by tier, with their dependencies as routed edges, on a layout computed before render.",
+      "sources": {
+        "props": "packages/ui/src/components/ui/charts/dependency-graph/DependencyGraph.tsx",
+        "status": "packages/ui/src/components/ui/charts/dependency-graph/DependencyGraph.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "components-organisms-dependencygraph--default",
+        "components-organisms-dependencygraph--ego",
+        "components-organisms-dependencygraph--empty",
+        "components-organisms-dependencygraph--focused"
+      ],
+      "tier": "organism"
+    },
+    {
       "composes": [],
       "family": "ui/charts",
       "file": "packages/ui/src/components/ui/charts/gauge/Gauge.tsx",
@@ -12778,7 +13190,8 @@
       },
       "status": "candidate",
       "storyIds": [
-        "components-organisms-networkgraph--default"
+        "components-organisms-networkgraph--default",
+        "components-organisms-networkgraph--ego-on-phone"
       ],
       "tier": "organism"
     },
@@ -13557,7 +13970,7 @@
         },
         {
           "default": "default",
-          "description": "Color scheme",
+          "description": "Legacy colour scheme, mapped onto `tone`.",
           "name": "color",
           "required": false,
           "type": "ChipColor"
@@ -13610,6 +14023,13 @@
           "name": "size",
           "required": false,
           "type": "ChipSize"
+        },
+        {
+          "default": null,
+          "description": "Semantic tone, as on `Pill`.",
+          "name": "tone",
+          "required": false,
+          "type": "PillTone"
         },
         {
           "default": "subtle",
@@ -14130,6 +14550,13 @@
       "name": "Drawer",
       "props": [
         {
+          "default": "0",
+          "description": "Pixels kept clear at the bottom edge (`placement=\"bottom\"`): the panel sits on them and the scrim stops above them, so a bar there stays readable.",
+          "name": "bottomInset",
+          "required": false,
+          "type": "number"
+        },
+        {
           "default": null,
           "description": "Additional className for the drawer content",
           "name": "className",
@@ -14156,6 +14583,13 @@
           "name": "onClose",
           "required": true,
           "type": "() => void"
+        },
+        {
+          "default": null,
+          "description": "Called once the drawer is shown (after its fade, or at once under reduced motion): the moment to move focus in.",
+          "name": "onShow",
+          "required": false,
+          "type": "(() => void)"
         },
         {
           "default": "right",
@@ -16405,6 +16839,98 @@
       "tier": "atom"
     },
     {
+      "composes": [
+        "EmptyState",
+        "SchemaFormNodes",
+        "Stack"
+      ],
+      "family": "ui/schema-form",
+      "file": "packages/ui/src/components/ui/schema-form/SchemaForm.tsx",
+      "name": "SchemaForm",
+      "props": [
+        {
+          "default": null,
+          "description": "Additional className for the root stack.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Shown when the schema has no properties.",
+          "name": "emptyState",
+          "required": false,
+          "type": "ReactNode"
+        },
+        {
+          "default": "{}",
+          "description": "Per-field errors by dotted path; an array's own path carries its row-count error.",
+          "name": "errors",
+          "required": false,
+          "type": "Readonly<Record<string, string | readonly string[]>>"
+        },
+        {
+          "default": "false",
+          "description": "Disables every control, including the row buttons.",
+          "name": "isDisabled",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "This id is locked",
+          "description": "Helper text under a locked id.",
+          "name": "lockedIdHint",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "[]",
+          "description": "Ids that must not change: an object whose `id` is listed shows it read-only, and its row cannot be removed.",
+          "name": "lockedIds",
+          "required": false,
+          "type": "readonly string[]"
+        },
+        {
+          "default": null,
+          "description": "Called with the whole next value on every edit.",
+          "name": "onChange",
+          "required": true,
+          "type": "(value: SchemaFormValue) => void"
+        },
+        {
+          "default": null,
+          "description": "An object JSON Schema; each of its `properties` renders as one field.",
+          "name": "schema",
+          "required": true,
+          "type": "Readonly<Record<string, unknown>>"
+        },
+        {
+          "default": "schema-form",
+          "description": "Root test id; each field's is `<testID>-<path with dots as dashes>`.",
+          "name": "testID",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The current value.",
+          "name": "value",
+          "required": true,
+          "type": "SchemaFormValue"
+        }
+      ],
+      "purpose": "A form rendered from a JSON Schema: strings (with a `maxLength` counter), string enums as a select, numbers, booleans, nested objects and arrays whose rows add, remove and reorder inside `minItems` / `maxItems`.",
+      "sources": {
+        "props": "packages/ui/src/components/ui/schema-form/SchemaForm.tsx",
+        "status": "packages/ui/src/components/ui/schema-form/SchemaForm.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "components-organisms-schemaform--default"
+      ],
+      "tier": "organism"
+    },
+    {
       "composes": [],
       "family": "ui/section",
       "file": "packages/ui/src/components/ui/section/Section.tsx",
@@ -16448,6 +16974,13 @@
           "name": "className",
           "required": false,
           "type": "string"
+        },
+        {
+          "default": "true",
+          "description": "Whether a selected value shows a clear button.",
+          "name": "isClearable",
+          "required": false,
+          "type": "boolean"
         },
         {
           "default": "false",
@@ -16497,6 +17030,13 @@
           "name": "placeholder",
           "required": false,
           "type": "string"
+        },
+        {
+          "default": null,
+          "description": "Control height, matching Input's sizes.",
+          "name": "size",
+          "required": false,
+          "type": "SelectSize"
         },
         {
           "default": null,
@@ -16937,7 +17477,7 @@
         },
         {
           "default": null,
-          "description": "Callback when card is pressed (makes card interactive)",
+          "description": "Press callback; it makes the card one `role=\"button\"`, so never wrap form controls in it.",
           "name": "onPress",
           "required": false,
           "type": "(() => void)"
@@ -18244,6 +18784,10 @@
       "reason": "name-not-exported"
     },
     {
+      "file": "packages/ui/src/components/custom/Prose/proseInline.tsx",
+      "reason": "not-pascal-case"
+    },
+    {
       "file": "packages/ui/src/components/custom/Workout/BodyMapDetailSections.tsx",
       "reason": "name-not-exported"
     },
@@ -18309,6 +18853,10 @@
     },
     {
       "file": "packages/ui/src/components/icons/icons.tsx",
+      "reason": "not-pascal-case"
+    },
+    {
+      "file": "packages/ui/src/components/icons/navIcons.tsx",
       "reason": "not-pascal-case"
     },
     {

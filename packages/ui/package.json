@@ -1,7 +1,7 @@
 {
   "name": "@titan-design/react-ui",
-  "version": "0.23.1",
-  "description": "Cross-platform design system built on Gluestack UI",
+  "version": "0.24.0",
+  "description": "Cross-platform design system built on React Native primitives and NativeWind",
   "author": "Henry Jewkes",
   "license": "MIT",
   "repository": {
@@ -94,6 +94,28 @@
       "require": {
         "types": "./dist/visual-router.d.ts",
         "default": "./dist/visual-router.js"
+      }
+    },
+    "./dependency-graph": {
+      "react-native": "./src/dependency-graph.ts",
+      "import": {
+        "types": "./dist/dependency-graph.d.mts",
+        "default": "./dist/dependency-graph.mjs"
+      },
+      "require": {
+        "types": "./dist/dependency-graph.d.ts",
+        "default": "./dist/dependency-graph.js"
+      }
+    },
+    "./line-chart": {
+      "react-native": "./src/line-chart.ts",
+      "import": {
+        "types": "./dist/line-chart.d.mts",
+        "default": "./dist/line-chart.mjs"
+      },
+      "require": {
+        "types": "./dist/line-chart.d.ts",
+        "default": "./dist/line-chart.js"
       }
     },
     "./theme": {
@@ -214,7 +236,7 @@
     }
   },
   "dependencies": {
-    "@titan-design/chat-protocol": "0.1.0",
+    "@titan-design/chat-protocol": "0.3.1",
     "clsx": "^2.1.0",
     "d3-force": "^3",
     "d3-scale": "^4",
@@ -243,6 +265,7 @@
     "@types/d3-shape": "^3",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "@typescript-eslint/typescript-estree": "^8.55.0",
     "@vitejs/plugin-react": "^4.3.0",
     "@vitest/browser": "3.2.7",
     "@vitest/coverage-v8": "^3.2.6",

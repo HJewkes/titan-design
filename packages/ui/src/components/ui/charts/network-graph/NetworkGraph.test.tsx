@@ -7,15 +7,18 @@ import {
   groupedGroups,
   hostileFixture,
   hostilePositions,
+  laneFixtureLanes,
   largeFixture,
   mediumFixture,
   networkGraphFixtures,
   smallFixture,
   type GraphFixture,
 } from './fixtures'
+import { boxLayout } from './layouts/box-layout-model'
 import { clusteredLayout } from './layouts/clustered-layout-model'
 import { egoLayout } from './layouts/ego-layout-model'
 import { forceLayout } from './layouts/force-layout-model'
+import { laneLayout } from './layouts/lane-layout-model'
 import { suppliedLayout } from './layouts/supplied-layout-model'
 import { labelBox, RING_LABEL_CLEARANCE } from './network-graph-labels'
 import { buildGraphModel, GRAPH_NODE_RADIUS } from './network-graph-model'
@@ -438,6 +441,48 @@ describe('NetworkGraph active item (R1: aria-activedescendant)', () => {
   })
 })
 
+describe('NetworkGraph kind and box colours', () => {
+  const strokeOf = (el: Element | null) => (el as SVGElement | null)?.style.stroke
+
+  it('an edge kind colour paints its edges and their arrowhead; other edges keep the rest colour', () => {
+    const edgeKinds = smallFixture.edgeKinds.map((k) =>
+      k.id === 'message' ? { ...k, color: 'border-input' as const } : k
+    )
+    const { container } = renderGraph({ edgeKinds })
+    const message = edgeMark(container, MESSAGE_TO_WORKER_01)
+    expect(strokeOf(message)).toContain('--color-border-input')
+    expect(message?.getAttribute('marker-end')).toMatch(/-rest-border-input\)$/)
+    expect(strokeOf(edgeMark(container, SPAWN_TO_WORKER_01))).toContain('--color-hairline-strong')
+  })
+
+  it('a box group stroke outlines its box; a group without one keeps the hairline', () => {
+    const box = (x: number) => ({ x, y: 20, width: 80, height: 40 })
+    const layout = boxLayout({
+      boxes: { a: box(20), b: box(200) },
+      groups: [
+        {
+          id: 'left',
+          label: 'Left',
+          box: { x: 0, y: 0, width: 140, height: 80 },
+          stroke: 'border-input',
+        },
+        { id: 'right', label: 'Right', box: { x: 180, y: 0, width: 140, height: 80 } },
+      ],
+    })
+    const nodes = [
+      { id: 'a', label: 'A' },
+      { id: 'b', label: 'B' },
+    ]
+    const { container } = renderGraph({ nodes, edges: [], layout })
+    expect(strokeOf(container.querySelector('rect[data-group="left"]'))).toContain(
+      '--color-border-input'
+    )
+    expect(strokeOf(container.querySelector('rect[data-group="right"]'))).toContain(
+      '--color-hairline-default'
+    )
+  })
+})
+
 describe('NetworkGraph hover', () => {
   it('hovering a node dims non-neighbours and opens its tooltip; nodeTooltip replaces the default', () => {
     const description = 'Reviews the plan'
@@ -622,6 +667,7 @@ describe('NetworkGraph layout prop', () => {
 
 const grouped = networkGraphFixtures['Grouped (40)']
 const clustered = () => clusteredLayout({ groups: groupedGroups })
+const lanes = () => laneLayout({ lanes: laneFixtureLanes })
 const ego = (hops = 2) => egoLayout({ focusId: grouped.focusId ?? null, hops })
 
 /** Four nodes in two tight pairs: each left node's label runs into the right node's mark. */
@@ -684,6 +730,15 @@ describe('NetworkGraph free-form layouts', () => {
     const first = container.querySelector('path[data-edge]')?.getAttribute('d') ?? ''
     expect(first).toMatch(/^M.*C/)
     expect(container.querySelector('marker')).toHaveAttribute('refX', '0')
+  })
+
+  it('lane paints one labelled box per lane and names each node with its lane', () => {
+    const { container } = renderGraph({ layout: lanes() }, networkGraphFixtures['Three lanes'])
+    expect(container.querySelectorAll('rect[data-variant="box"]')).toHaveLength(3)
+    for (const lane of laneFixtureLanes) {
+      expect(screen.getByTestId(`network-graph-group-${lane.id}`)).toHaveTextContent(lane.label)
+    }
+    expect(nodeButton('beta-02')).toHaveAccessibleName(/^beta-02, Worker, Beta, /)
   })
 
   it('ego does not render nodes beyond hops and the name says "showing n of m"', () => {
@@ -866,6 +921,7 @@ describe('NetworkGraph free-form layouts', () => {
     ['ego', { layout: ego() }, grouped],
     ['clustered', { layout: clustered(), showLegend: true }, grouped],
     ['the ego empty state', { layout: egoLayout({ focusId: null }) }, grouped],
+    ['lane', { layout: lanes() }, networkGraphFixtures['Three lanes']],
   ] as [string, Partial<NetworkGraphProps>, GraphFixture][])(
     'has no axe violations for %s',
     { timeout: AXE_TIMEOUT },
