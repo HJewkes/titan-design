@@ -94,6 +94,9 @@ axis, so two are nested (horizontal outside, vertical inside) and sticky could h
 header row and the row headers are instead positioned by the scroll offset inside the one content
 plane, which also keeps every header inside its ARIA `row`.
 
+Classic scrollbars take space from both scrollers. `useScrollbarInsets` measures it, so the pane is
+widened and the reveal offset shortened by that much, and the last row and column are never clipped.
+
 ## Decisions taken in the shell (S4), open to the owner review
 
 - A press on a "+M more" cell reaches `onCellPress` with `FOLD_ITEM_ID` unchanged; a press on the
@@ -101,6 +104,9 @@ plane, which also keeps every header inside its ARIA `row`.
 - Edges both ways across the "+M more" item are not marked as a cycle, since it sums many items.
 - Headers are pointer targets only. The grid's keyboard model covers the cells, so `onHeaderPress`
   has no keyboard path yet.
+- The four fills are 0.2, 0.4, 0.7 and 0.9 of `brand-primary`. Value text is `text-primary` on steps 1
+  and 2 and `on-data-strong` on 3 and 4. Step 3 is 0.7 because at 0.65 neither ink reaches 4.5:1 in
+  the dark theme.
 - A `violation` flag draws a `status-error` ring and a square mark and reads ", violation".
 - The diagonal is focusable and reads "<item>, same item" unless a self-reference carries a weight.
 

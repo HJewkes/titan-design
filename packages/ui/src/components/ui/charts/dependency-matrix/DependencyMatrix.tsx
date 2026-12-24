@@ -19,7 +19,7 @@ import { DEFAULT_MAX_ITEMS } from './matrix-model'
 import { buildModel, readCell, type ReadingOptions } from './matrix-reading'
 import type { DependencyMatrixProps } from './types'
 import { useMatrixNavigation } from './useMatrixNavigation'
-import { useActiveCellFocus, useMatrixViewport } from './useMatrixViewport'
+import { useActiveCellFocus, useMatrixViewport, useScrollbarInsets } from './useMatrixViewport'
 
 interface KeyEvent {
   key: string
@@ -35,8 +35,13 @@ function useMatrixGrid(props: Omit<GridProps, 'accessibilityLabel'>) {
   const { items, cells, isDisabled = false } = props
   const size = CELL_SIZE[props.density ?? 'comfortable']
   const bodyWidth = extent(props.width - ROW_HEADER_WIDTH)
-  const bodyHeight = extent(props.height - COLUMN_HEADER_HEIGHT)
   const model = useMemo(() => buildModel(items, cells, maxItems), [items, cells, maxItems])
+  const content = {
+    width: ROW_HEADER_WIDTH + model.items.length * size,
+    height: COLUMN_HEADER_HEIGHT + model.items.length * size,
+  }
+  const scrollbars = useScrollbarInsets(extent(props.height), content.width)
+  const bodyHeight = extent(props.height - COLUMN_HEADER_HEIGHT - scrollbars.bottom)
   const reading = useMemo<ReadingOptions>(
     () => ({
       direction,
@@ -68,12 +73,13 @@ function useMatrixGrid(props: Omit<GridProps, 'accessibilityLabel'>) {
     (row: number, col: number) => setActiveCell(readCell(model, { row, col }, reading).ref),
     [model, reading, setActiveCell]
   )
-  return { model, reading, navigation, viewport, pressCell, focusCell, size, bodyWidth, bodyHeight }
+  const layout = { size, content, scrollbars, bodyWidth, bodyHeight }
+  return { model, reading, navigation, viewport, pressCell, focusCell, ...layout }
 }
 
 function MatrixGrid({ accessibilityLabel, className, style, testID, ...props }: GridProps) {
   const grid = useMatrixGrid(props)
-  const { model, size, navigation } = grid
+  const { model, size, navigation, content, scrollbars } = grid
   const { offset, horizontalRef, verticalRef, onScrollX, onScrollY, reveal } = grid.viewport
   const { position } = navigation
   const { activeRef, requestFocus } = useActiveCellFocus(position, reveal)
@@ -91,10 +97,6 @@ function MatrixGrid({ accessibilityLabel, className, style, testID, ...props }: 
       requestFocus()
     }
   }
-  const content = {
-    width: ROW_HEADER_WIDTH + count * size,
-    height: COLUMN_HEADER_HEIGHT + count * size,
-  }
   const layout = { model, size, offset, cols }
   const onHeaderPress = props.isDisabled ? undefined : props.onHeaderPress
   return (
@@ -111,16 +113,19 @@ function MatrixGrid({ accessibilityLabel, className, style, testID, ...props }: 
           horizontal
           ref={horizontalRef}
           onScroll={onScrollX}
+          onContentSizeChange={scrollbars.onContentSizeX}
           scrollEventThrottle={16}
           testID="matrix-scroll-x"
         >
           <ScrollView
             ref={verticalRef}
             onScroll={onScrollY}
+            onContentSizeChange={scrollbars.onContentSizeY}
             scrollEventThrottle={16}
-            // Without this the horizontal scroller's content row shrinks the pane to the viewport.
+            // flex-none keeps the horizontal scroller's content row from shrinking the pane to the
+            // viewport. No height: the row stretches the pane to what the scrollbar leaves.
             className="flex-none"
-            style={{ width: content.width, height: extent(props.height) }}
+            style={{ width: scrollbars.paneWidth }}
             testID="matrix-scroll-y"
           >
             <View style={content}>
