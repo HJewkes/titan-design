@@ -6,6 +6,7 @@
 
 import { ChatMessage } from '@titan-design/chat-protocol';
 import { ClassValue } from 'clsx';
+import { ComponentType } from 'react';
 import { DataPart } from '@titan-design/chat-protocol';
 import { DeliveryStatus } from '@titan-design/chat-protocol';
 import { ImageSourcePropType } from 'react-native';
@@ -17,6 +18,7 @@ import * as React$1 from 'react';
 import React__default from 'react';
 import * as react_jsx_runtime from 'react/jsx-runtime';
 import { ReactNode } from 'react';
+import { Ref } from 'react';
 import { RefObject } from 'react';
 import { StyleProp } from 'react-native';
 import { TextInput } from 'react-native';
@@ -560,6 +562,7 @@ export interface BarListProps extends Omit<ViewProps, 'children'> {
     rows: BarListRow[];
     size?: 'sm' | 'md';
     sort?: 'descending' | 'none';
+    t?: number;
 }
 
 // @public
@@ -1037,11 +1040,42 @@ export function Chip(input: ChipProps): react_jsx_runtime.JSX.Element;
 // @public (undocumented)
 export type ChipColor = 'default' | 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info';
 
+// @public
+export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>): react_jsx_runtime.JSX.Element | null;
+
+// @public
+export interface ChipGroupItem<T extends string = string> {
+    count?: number;
+    isDisabled?: boolean;
+    label: string;
+    value: T;
+}
+
+// @public
+export type ChipGroupOverflow = 'wrap' | 'scroll';
+
+// @public
+export interface ChipGroupProps<T extends string = string> extends ViewProps {
+    className?: string;
+    color?: ChipColor;
+    defaultValue?: T;
+    formatCount?: (count: number) => string;
+    isDisabled?: boolean;
+    isLoading?: boolean;
+    items: ReadonlyArray<ChipGroupItem<T>>;
+    label: string;
+    onValueChange?: (value: T) => void;
+    overflow?: ChipGroupOverflow;
+    size?: ChipSize;
+    value?: T;
+}
+
 // @public (undocumented)
 export interface ChipProps extends ViewProps {
     // (undocumented)
     children?: React__default.ReactNode;
     className?: string;
+    // @deprecated
     color?: ChipColor;
     isDisabled?: boolean;
     isSelected?: boolean;
@@ -1050,6 +1084,7 @@ export interface ChipProps extends ViewProps {
     onPress?: () => void;
     rightElement?: React__default.ReactNode;
     size?: ChipSize;
+    tone?: PillTone;
     variant?: ChipVariant;
 }
 
@@ -1364,6 +1399,9 @@ export interface ConversationTurnProps {
 }
 
 // @public
+export function countUndatedExcluded(items: KnowledgeItem[], filters: KnowledgeFilters, now: number): number;
+
+// @public
 export interface CssPropertyEntry {
     cssVariable?: string | null;
     property: string;
@@ -1559,6 +1597,8 @@ export const darkThemeCSSVars: {
     readonly '--color-scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly '--color-scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly '--color-scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly '--color-scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly '--color-on-scrim': "#FFFFFF";
     readonly '--color-control-face-disabled': "rgba(255, 255, 255, 0.12)";
     readonly '--color-on-control-idle': "#D1D1D1";
     readonly '--color-on-control-active': "#FFFFFF";
@@ -1709,12 +1749,14 @@ export type DrawerPlacement = 'left' | 'right' | 'top' | 'bottom';
 
 // @public (undocumented)
 export interface DrawerProps extends ViewProps {
+    bottomInset?: number;
     // (undocumented)
     children?: React__default.ReactNode;
     className?: string;
     closeOnOverlayClick?: boolean;
     isOpen: boolean;
     onClose: () => void;
+    onShow?: () => void;
     placement?: DrawerPlacement;
     showCloseButton?: boolean;
     size?: DrawerSize;
@@ -1767,7 +1809,10 @@ export const ELEVATION_PLANE: Record<ElevationLevel, SurfaceLevel>;
 export type ElevationLevel = -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5;
 
 // @public
-export function elevationPlane(level: ElevationLevel): SurfaceLevel;
+export function EllipsisIcon(props: IconProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export const EMPTY_KNOWLEDGE_FILTERS: KnowledgeFilters;
 
 // @public (undocumented)
 export const EMPTY_TASK_FLOW_FILTERS: TaskFlowFilters;
@@ -1991,6 +2036,9 @@ export interface FilePathLabelProps extends ViewProps {
 export type FilePathLabelSize = 'sm' | 'md';
 
 // @public
+export function filterKnowledge(items: KnowledgeItem[], filters: KnowledgeFilters, now: number): KnowledgeItem[];
+
+// @public
 export function filterTaskFlow(tasks: TaskFlowItem[], filters: TaskFlowFilters): TaskFlowItem[];
 
 // @public
@@ -2165,9 +2213,6 @@ export interface GaugeThreshold {
 export function getCategoricalColor(index: number, variant?: CategoricalVariant): string;
 
 // @public
-export function getDiscreteRainbowColor(index: number, size: number): string;
-
-// @public
 export function getElevationShadow(level: ElevationLevel, mode?: ThemeMode, opts?: LiftOptions): ViewStyle;
 
 // @public
@@ -2329,6 +2374,8 @@ export function getSemanticColors(mode: ThemeMode): {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(0, 0, 0, 0.06)";
     readonly 'on-control-idle': "#5A5958";
     readonly 'on-control-active': "#1C1916";
@@ -2486,6 +2533,8 @@ export function getSemanticColors(mode: ThemeMode): {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(255, 255, 255, 0.12)";
     readonly 'on-control-idle': "#D1D1D1";
     readonly 'on-control-active': "#FFFFFF";
@@ -2500,361 +2549,6 @@ export function getSemanticColors(mode: ThemeMode): {
     readonly divider: "rgba(255, 255, 255, 0.09)";
     readonly 'avatar-background': "#5A5958";
     readonly 'avatar-text': "#FFFFFF";
-};
-
-// @public (undocumented)
-export function getThemeCSSVars(mode: ThemeMode): {
-    readonly '--ease-out': "cubic-bezier(0.22, 1, 0.36, 1)";
-    readonly '--ease-in-out': "cubic-bezier(0.65, 0, 0.35, 1)";
-    readonly '--ease-spring': "cubic-bezier(0.34, 1.56, 0.64, 1)";
-    readonly '--ease-in': "cubic-bezier(0.55, 0, 1, 0.45)";
-    readonly '--duration-fast': "150ms";
-    readonly '--duration-normal': "250ms";
-    readonly '--duration-slow': "400ms";
-    readonly '--color-brand-primary-rgb': "255, 121, 0";
-    readonly '--color-brand-secondary-rgb': "48, 123, 155";
-    readonly '--color-status-success-rgb': "46, 213, 115";
-    readonly '--color-status-error-rgb': "209, 67, 67";
-    readonly '--color-status-error-vivid-rgb': "255, 71, 87";
-    readonly '--color-status-warning-rgb': "249, 180, 21";
-    readonly '--color-status-info-rgb': "33, 150, 243";
-    readonly '--color-background-base-rgb': "16, 16, 16";
-    readonly '--font-family-sans': "'Inter'";
-    readonly '--font-family-body': "'Nunito Sans'";
-    readonly '--font-family-heading': "'Space Grotesk'";
-    readonly '--font-family-mono': "'JetBrains Mono', monospace";
-    readonly '--color-brand-primary': "#FF7900";
-    readonly '--color-brand-primary-light': "#FFA063";
-    readonly '--color-brand-primary-dark': "#DA5F00";
-    readonly '--color-brand-primary-subtle': "#FFE6D4";
-    readonly '--color-brand-primary-muted': "#FFC7A2";
-    readonly '--color-brand-primary-strong': "rgba(255, 121, 0, 0.50)";
-    readonly '--color-brand-secondary': "#307B9B";
-    readonly '--color-brand-secondary-light': "#2697B7";
-    readonly '--color-brand-secondary-dark': "#2A617F";
-    readonly '--color-brand-secondary-subtle': "#C2F6FF";
-    readonly '--color-brand-secondary-muted': "#62EAFF";
-    readonly '--color-brand-secondary-strong': "rgba(48, 123, 155, 0.50)";
-    readonly '--color-on-brand-primary': "#FFFFFF";
-    readonly '--color-on-brand-secondary': "#FFFFFF";
-    readonly '--color-on-brand-primary-subtle': "#983804";
-    readonly '--color-on-brand-secondary-subtle': "#2A617F";
-    readonly '--color-status-success': "#2B6B25";
-    readonly '--color-status-success-subtle': "#B5FFD2";
-    readonly '--color-status-success-muted': "rgba(46, 213, 115, 0.30)";
-    readonly '--color-status-success-strong': "rgba(46, 213, 115, 0.50)";
-    readonly '--color-status-live': "#2ED573";
-    readonly '--color-status-deload': "#9C0D7A";
-    readonly '--color-status-live-muted': "#22A444";
-    readonly '--color-status-error': "#D14343";
-    readonly '--color-status-error-subtle': "#FFE3E5";
-    readonly '--color-status-error-muted': "rgba(209, 67, 67, 0.30)";
-    readonly '--color-status-error-strong': "rgba(209, 67, 67, 0.50)";
-    readonly '--color-status-warning': "#A45E00";
-    readonly '--color-status-warning-subtle': "#FFEAA9";
-    readonly '--color-status-warning-muted': "rgba(249, 180, 21, 0.30)";
-    readonly '--color-status-warning-strong': "rgba(249, 180, 21, 0.50)";
-    readonly '--color-status-info': "#135AA8";
-    readonly '--color-status-info-subtle': "#D9EFFF";
-    readonly '--color-status-info-muted': "rgba(33, 150, 243, 0.30)";
-    readonly '--color-status-info-strong': "rgba(33, 150, 243, 0.50)";
-    readonly '--color-brand-primary-solid': "#DA5F00";
-    readonly '--color-brand-secondary-solid': "#307B9B";
-    readonly '--color-status-success-solid': "#298732";
-    readonly '--color-status-error-solid': "#D14343";
-    readonly '--color-status-warning-solid': "#C27400";
-    readonly '--color-status-info-solid': "#1072CB";
-    readonly '--color-status-error-vivid': "#A4221C";
-    readonly '--color-status-error-vivid-light': "#E05254";
-    readonly '--color-status-error-vivid-dark': "#A4221C";
-    readonly '--color-status-error-vivid-subtle': "rgba(164, 34, 28, 0.12)";
-    readonly '--color-status-error-vivid-muted': "rgba(164, 34, 28, 0.30)";
-    readonly '--color-status-error-vivid-strong': "rgba(164, 34, 28, 0.50)";
-    readonly '--color-text-primary': "#121828";
-    readonly '--color-text-secondary': "#424140";
-    readonly '--color-text-tertiary': "#5A5958";
-    readonly '--color-text-disabled': "rgba(55, 65, 81, 0.48)";
-    readonly '--color-text-inverse': "#FFFFFF";
-    readonly '--color-text-error': "#A4221C";
-    readonly '--color-text-brand': "#983804";
-    readonly '--color-text-brand-secondary': "#22465F";
-    readonly '--color-text-success': "#264D1C";
-    readonly '--color-text-warning': "#814D14";
-    readonly '--color-text-info': "#135AA8";
-    readonly '--color-text-link': "#135AA8";
-    readonly '--color-surface-base': "#EDEAE7";
-    readonly '--color-surface-elevated': "#F9F6F3";
-    readonly '--color-surface-raised': "#FFFFFF";
-    readonly '--color-background-base': "#D4D1CE";
-    readonly '--color-background-default': "#EDEAE7";
-    readonly '--color-background-subtle': "#F9F6F3";
-    readonly '--color-background-frame': "#BDBAB7";
-    readonly '--color-border-prominent': "#A29F9D";
-    readonly '--color-border-focus': "#1072CB";
-    readonly '--color-interactive-hover': "rgba(55, 65, 81, 0.04)";
-    readonly '--color-interactive-focus': "rgba(55, 65, 81, 0.12)";
-    readonly '--color-interactive-active': "rgba(55, 65, 81, 0.16)";
-    readonly '--color-interactive-selected': "rgba(55, 65, 81, 0.08)";
-    readonly '--color-interactive-selected-solid': "#5A5958";
-    readonly '--color-interactive-disabled': "rgba(55, 65, 81, 0.12)";
-    readonly '--color-divider': "rgba(0, 0, 0, 0.16)";
-    readonly '--color-brand-primary-hover': "#B94A00";
-    readonly '--color-brand-primary-active': "#983804";
-    readonly '--color-brand-secondary-hover': "#2A617F";
-    readonly '--color-brand-secondary-active': "#22465F";
-    readonly '--color-status-success-light': "#58F69E";
-    readonly '--color-status-success-dark': "#264D1C";
-    readonly '--color-status-error-light': "#E05254";
-    readonly '--color-status-error-dark': "#A4221C";
-    readonly '--color-status-warning-light': "#FFD352";
-    readonly '--color-status-warning-dark': "#814D14";
-    readonly '--color-status-info-light': "#78C2FF";
-    readonly '--color-status-info-dark': "#14407E";
-    readonly '--color-on-status-success': "#FFFFFF";
-    readonly '--color-on-status-error': "#FFFFFF";
-    readonly '--color-on-status-warning': "#FFFFFF";
-    readonly '--color-on-status-info': "#FFFFFF";
-    readonly '--color-on-status-success-subtle': "#2B6B25";
-    readonly '--color-on-status-error-subtle': "#A4221C";
-    readonly '--color-on-status-warning-subtle': "#814D14";
-    readonly '--color-on-status-info-subtle': "#135AA8";
-    readonly '--color-result-improve': "#4caf50";
-    readonly '--color-result-improve-light': "rgba(76, 175, 80, 0.12)";
-    readonly '--color-result-improve-dark': "#248a24";
-    readonly '--color-result-degrade': "#ef5350";
-    readonly '--color-result-degrade-light': "rgba(239, 83, 80, 0.12)";
-    readonly '--color-result-degrade-dark': "#b30000";
-    readonly '--color-result-inconclusive': "#9E9A97";
-    readonly '--color-result-inconclusive-light': "rgba(158, 154, 151, 0.12)";
-    readonly '--color-result-neutral': "#72716F";
-    readonly '--color-on-result-improve': "#FFFFFF";
-    readonly '--color-on-result-degrade': "#FFFFFF";
-    readonly '--color-on-result-inconclusive': "#FFFFFF";
-    readonly '--color-data-1': "#1965B0";
-    readonly '--color-data-2': "#4EB265";
-    readonly '--color-data-3': "#F7F056";
-    readonly '--color-data-4': "#DC050C";
-    readonly '--color-data-5': "#882E72";
-    readonly '--color-data-6': "#F4A736";
-    readonly '--color-data-7': "#7BAFDE";
-    readonly '--color-data-8': "#90C987";
-    readonly '--color-data-9': "#CAACCB";
-    readonly '--color-data-10': "#EE8026";
-    readonly '--color-dataviz-diverging-0': "#2196F3";
-    readonly '--color-dataviz-diverging-1': "#01B5D1";
-    readonly '--color-dataviz-diverging-2': "#2ED573";
-    readonly '--color-dataviz-diverging-3': "#E08C00";
-    readonly '--color-dataviz-diverging-4': "#D14343";
-    readonly '--color-dataviz-sequential-0': "#2ED573";
-    readonly '--color-dataviz-sequential-1': "#F9B415";
-    readonly '--color-dataviz-sequential-2': "#FF7900";
-    readonly '--color-dataviz-sequential-3': "#DA5F00";
-    readonly '--color-dataviz-sequential-4': "#A4221C";
-    readonly '--color-dataviz-sequential-5': "#7E1002";
-    readonly '--color-dataviz-categorical-0': "#2196F3";
-    readonly '--color-dataviz-categorical-1': "#BA2996";
-    readonly '--color-dataviz-categorical-2': "#D14343";
-    readonly '--color-dataviz-categorical-3': "#FF7900";
-    readonly '--color-dataviz-categorical-4': "#298732";
-    readonly '--color-dataviz-categorical-5': "#01B5D1";
-    readonly '--color-dataviz-categorical-6': "#A45E00";
-    readonly '--color-text-link-hover': "#135AA8";
-    readonly '--color-surface-overlay': "#FFFFFF";
-    readonly '--color-surface-input': "#F9F6F3";
-    readonly '--color-border-input': "#72716F";
-    readonly '--color-border-input-hover': "#5A5958";
-    readonly '--color-border-input-focus': "#1072CB";
-    readonly '--color-border-input-error': "#D14343";
-    readonly '--color-hairline-subtle': "rgba(0, 0, 0, 0.10)";
-    readonly '--color-hairline-default': "rgba(0, 0, 0, 0.16)";
-    readonly '--color-hairline-strong': "rgba(0, 0, 0, 0.24)";
-    readonly '--color-scrim-press': "rgba(0, 0, 0, 0.10)";
-    readonly '--color-scrim-press-strong': "rgba(0, 0, 0, 0.20)";
-    readonly '--color-scrim-subtle': "rgba(0, 0, 0, 0.30)";
-    readonly '--color-scrim-default': "rgba(0, 0, 0, 0.50)";
-    readonly '--color-control-face-disabled': "rgba(0, 0, 0, 0.06)";
-    readonly '--color-on-control-idle': "#5A5958";
-    readonly '--color-on-control-active': "#1C1916";
-    readonly '--color-on-data-strong': "#0B0B0B";
-    readonly '--color-interactive-disabled-text': "rgba(55, 65, 81, 0.26)";
-    readonly '--color-avatar-background': "#72716F";
-    readonly '--color-avatar-text': "#FFFFFF";
-} | {
-    readonly '--ease-out': "cubic-bezier(0.22, 1, 0.36, 1)";
-    readonly '--ease-in-out': "cubic-bezier(0.65, 0, 0.35, 1)";
-    readonly '--ease-spring': "cubic-bezier(0.34, 1.56, 0.64, 1)";
-    readonly '--ease-in': "cubic-bezier(0.55, 0, 1, 0.45)";
-    readonly '--duration-fast': "150ms";
-    readonly '--duration-normal': "250ms";
-    readonly '--duration-slow': "400ms";
-    readonly '--color-brand-primary-rgb': "255, 121, 0";
-    readonly '--color-brand-secondary-rgb': "48, 123, 155";
-    readonly '--color-status-success-rgb': "46, 213, 115";
-    readonly '--color-status-error-rgb': "209, 67, 67";
-    readonly '--color-status-error-vivid-rgb': "255, 71, 87";
-    readonly '--color-status-warning-rgb': "249, 180, 21";
-    readonly '--color-status-info-rgb': "33, 150, 243";
-    readonly '--color-background-base-rgb': "16, 16, 16";
-    readonly '--font-family-sans': "'Inter'";
-    readonly '--font-family-body': "'Nunito Sans'";
-    readonly '--font-family-heading': "'Space Grotesk'";
-    readonly '--font-family-mono': "'JetBrains Mono', monospace";
-    readonly '--color-brand-primary': "#FF7900";
-    readonly '--color-brand-primary-light': "#FFA063";
-    readonly '--color-brand-primary-dark': "#DA5F00";
-    readonly '--color-brand-primary-subtle': "rgba(255, 121, 0, 0.12)";
-    readonly '--color-brand-primary-muted': "rgba(255, 121, 0, 0.30)";
-    readonly '--color-brand-primary-strong': "rgba(255, 121, 0, 0.50)";
-    readonly '--color-brand-secondary': "#2697B7";
-    readonly '--color-brand-secondary-light': "#2697B7";
-    readonly '--color-brand-secondary-dark': "#2A617F";
-    readonly '--color-brand-secondary-subtle': "rgba(34, 211, 238, 0.12)";
-    readonly '--color-brand-secondary-muted': "rgba(48, 123, 155, 0.30)";
-    readonly '--color-brand-secondary-strong': "rgba(48, 123, 155, 0.50)";
-    readonly '--color-on-brand-primary': "#1C1916";
-    readonly '--color-on-brand-secondary': "#1C1916";
-    readonly '--color-on-brand-primary-subtle': "#FF7900";
-    readonly '--color-on-brand-secondary-subtle': "#22D3EE";
-    readonly '--color-status-success': "#2ED573";
-    readonly '--color-status-success-subtle': "rgba(46, 213, 115, 0.12)";
-    readonly '--color-status-success-muted': "rgba(46, 213, 115, 0.30)";
-    readonly '--color-status-success-strong': "rgba(46, 213, 115, 0.50)";
-    readonly '--color-status-live': "#2ED573";
-    readonly '--color-status-deload': "#BA2996";
-    readonly '--color-status-live-muted': "#22A444";
-    readonly '--color-status-error': "#E05254";
-    readonly '--color-status-error-subtle': "rgba(247, 113, 117, 0.08)";
-    readonly '--color-status-error-muted': "rgba(209, 67, 67, 0.30)";
-    readonly '--color-status-error-strong': "rgba(209, 67, 67, 0.50)";
-    readonly '--color-status-warning': "#F9B415";
-    readonly '--color-status-warning-subtle': "rgba(249, 180, 21, 0.12)";
-    readonly '--color-status-warning-muted': "rgba(249, 180, 21, 0.30)";
-    readonly '--color-status-warning-strong': "rgba(249, 180, 21, 0.50)";
-    readonly '--color-status-info': "#2196F3";
-    readonly '--color-status-info-subtle': "rgba(120, 194, 255, 0.12)";
-    readonly '--color-status-info-muted': "rgba(33, 150, 243, 0.30)";
-    readonly '--color-status-info-strong': "rgba(33, 150, 243, 0.50)";
-    readonly '--color-brand-primary-solid': "#FF7900";
-    readonly '--color-brand-secondary-solid': "#2697B7";
-    readonly '--color-status-success-solid': "#2ED573";
-    readonly '--color-status-error-solid': "#E05254";
-    readonly '--color-status-warning-solid': "#F9B415";
-    readonly '--color-status-info-solid': "#2196F3";
-    readonly '--color-status-error-vivid': "#FF4757";
-    readonly '--color-status-error-vivid-light': "#E05254";
-    readonly '--color-status-error-vivid-dark': "#A4221C";
-    readonly '--color-status-error-vivid-subtle': "rgba(255, 71, 87, 0.12)";
-    readonly '--color-status-error-vivid-muted': "rgba(255, 71, 87, 0.30)";
-    readonly '--color-status-error-vivid-strong': "rgba(255, 71, 87, 0.50)";
-    readonly '--color-text-primary': "#F9F6F3";
-    readonly '--color-text-secondary': "#A29F9D";
-    readonly '--color-text-tertiary': "#888684";
-    readonly '--color-text-disabled': "rgba(255, 255, 255, 0.38)";
-    readonly '--color-text-inverse': "#1C1916";
-    readonly '--color-text-error': "#E05254";
-    readonly '--color-text-brand': "#FF7900";
-    readonly '--color-text-brand-secondary': "#22D3EE";
-    readonly '--color-text-success': "#21C05D";
-    readonly '--color-text-warning': "#F9B415";
-    readonly '--color-text-info': "#78C2FF";
-    readonly '--color-text-link': "#78C2FF";
-    readonly '--color-surface-base': "#252321";
-    readonly '--color-surface-elevated': "#2C2A28";
-    readonly '--color-surface-raised': "#31302F";
-    readonly '--color-background-base': "#1C1916";
-    readonly '--color-background-default': "#252321";
-    readonly '--color-background-subtle': "#2C2A28";
-    readonly '--color-background-frame': "#100D0A";
-    readonly '--color-border-prominent': "rgba(255, 255, 255, 0.30)";
-    readonly '--color-border-focus': "#828DF8";
-    readonly '--color-interactive-hover': "rgba(255, 255, 255, 0.04)";
-    readonly '--color-interactive-focus': "rgba(255, 255, 255, 0.12)";
-    readonly '--color-interactive-active': "rgba(255, 255, 255, 0.16)";
-    readonly '--color-interactive-selected': "rgba(255, 255, 255, 0.08)";
-    readonly '--color-interactive-selected-solid': "#F9F6F3";
-    readonly '--color-interactive-disabled': "rgba(255, 255, 255, 0.12)";
-    readonly '--color-divider': "rgba(255, 255, 255, 0.09)";
-    readonly '--color-brand-primary-hover': "#FFA063";
-    readonly '--color-brand-primary-active': "#FFC7A2";
-    readonly '--color-brand-secondary-hover': "#2697B7";
-    readonly '--color-brand-secondary-active': "#01B5D1";
-    readonly '--color-status-success-light': "#58F69E";
-    readonly '--color-status-success-dark': "#298732";
-    readonly '--color-status-error-light': "#E05254";
-    readonly '--color-status-error-dark': "#A4221C";
-    readonly '--color-status-warning-light': "#FFD352";
-    readonly '--color-status-warning-dark': "#C27400";
-    readonly '--color-status-info-light': "#78C2FF";
-    readonly '--color-status-info-dark': "#1072CB";
-    readonly '--color-on-status-success': "#1C1916";
-    readonly '--color-on-status-error': "#1C1916";
-    readonly '--color-on-status-warning': "#1C1916";
-    readonly '--color-on-status-info': "#1C1916";
-    readonly '--color-on-status-success-subtle': "#2ED573";
-    readonly '--color-on-status-error-subtle': "#F77175";
-    readonly '--color-on-status-warning-subtle': "#F9B415";
-    readonly '--color-on-status-info-subtle': "#78C2FF";
-    readonly '--color-result-improve': "#4caf50";
-    readonly '--color-result-improve-light': "rgba(76, 175, 80, 0.16)";
-    readonly '--color-result-improve-dark': "#248a24";
-    readonly '--color-result-degrade': "#ef5350";
-    readonly '--color-result-degrade-light': "rgba(239, 83, 80, 0.16)";
-    readonly '--color-result-degrade-dark': "#b30000";
-    readonly '--color-result-inconclusive': "#9E9A97";
-    readonly '--color-result-inconclusive-light': "rgba(158, 154, 151, 0.16)";
-    readonly '--color-result-neutral': "#A29F9D";
-    readonly '--color-on-result-improve': "#FFFFFF";
-    readonly '--color-on-result-degrade': "#FFFFFF";
-    readonly '--color-on-result-inconclusive': "#FFFFFF";
-    readonly '--color-data-1': "#1965B0";
-    readonly '--color-data-2': "#4EB265";
-    readonly '--color-data-3': "#F7F056";
-    readonly '--color-data-4': "#DC050C";
-    readonly '--color-data-5': "#882E72";
-    readonly '--color-data-6': "#F4A736";
-    readonly '--color-data-7': "#7BAFDE";
-    readonly '--color-data-8': "#90C987";
-    readonly '--color-data-9': "#CAACCB";
-    readonly '--color-data-10': "#EE8026";
-    readonly '--color-dataviz-diverging-0': "#2196F3";
-    readonly '--color-dataviz-diverging-1': "#22D3EE";
-    readonly '--color-dataviz-diverging-2': "#58F69E";
-    readonly '--color-dataviz-diverging-3': "#F9B415";
-    readonly '--color-dataviz-diverging-4': "#D14343";
-    readonly '--color-dataviz-sequential-0': "#2ED573";
-    readonly '--color-dataviz-sequential-1': "#FFD352";
-    readonly '--color-dataviz-sequential-2': "#F9B415";
-    readonly '--color-dataviz-sequential-3': "#FF7900";
-    readonly '--color-dataviz-sequential-4': "#D14343";
-    readonly '--color-dataviz-sequential-5': "#A4221C";
-    readonly '--color-dataviz-categorical-0': "#2196F3";
-    readonly '--color-dataviz-categorical-1': "#D548AF";
-    readonly '--color-dataviz-categorical-2': "#E05254";
-    readonly '--color-dataviz-categorical-3': "#FF7900";
-    readonly '--color-dataviz-categorical-4': "#2ED573";
-    readonly '--color-dataviz-categorical-5': "#22D3EE";
-    readonly '--color-dataviz-categorical-6': "#A45E00";
-    readonly '--color-text-link-hover': "#3CA8FF";
-    readonly '--color-surface-overlay': "#373635";
-    readonly '--color-surface-input': "#2C2A28";
-    readonly '--color-border-input': "#888684";
-    readonly '--color-border-input-hover': "#A29F9D";
-    readonly '--color-border-input-focus': "#828DF8";
-    readonly '--color-border-input-error': "#E05254";
-    readonly '--color-hairline-subtle': "rgba(255, 255, 255, 0.10)";
-    readonly '--color-hairline-default': "rgba(255, 255, 255, 0.15)";
-    readonly '--color-hairline-strong': "rgba(255, 255, 255, 0.22)";
-    readonly '--color-scrim-press': "rgba(0, 0, 0, 0.10)";
-    readonly '--color-scrim-press-strong': "rgba(0, 0, 0, 0.20)";
-    readonly '--color-scrim-subtle': "rgba(0, 0, 0, 0.30)";
-    readonly '--color-scrim-default': "rgba(0, 0, 0, 0.50)";
-    readonly '--color-control-face-disabled': "rgba(255, 255, 255, 0.12)";
-    readonly '--color-on-control-idle': "#D1D1D1";
-    readonly '--color-on-control-active': "#FFFFFF";
-    readonly '--color-on-data-strong': "#0B0B0B";
-    readonly '--color-interactive-disabled-text': "rgba(255, 255, 255, 0.26)";
-    readonly '--color-avatar-background': "#5A5958";
-    readonly '--color-avatar-text': "#FFFFFF";
 };
 
 // @public
@@ -2905,75 +2599,6 @@ export interface GhostSparkProps {
 // @public (undocumented)
 export type GlowIntensity = 'tight' | 'subtle' | 'medium' | 'strong';
 
-// @public (undocumented)
-export const gluestackConfig: {
-    readonly tokens: {
-        readonly colors: {
-            readonly primary500: "var(--color-brand-primary)";
-            readonly primary600: "var(--color-brand-primary-dark)";
-            readonly primary400: "var(--color-brand-primary-light)";
-            readonly secondary500: "var(--color-brand-secondary)";
-            readonly secondary600: "var(--color-brand-secondary-dark)";
-            readonly secondary400: "var(--color-brand-secondary-light)";
-            readonly success500: "var(--color-status-success)";
-            readonly error500: "var(--color-status-error)";
-            readonly warning500: "var(--color-status-warning)";
-            readonly info500: "var(--color-status-info)";
-            readonly textLight: "var(--color-text-primary)";
-            readonly textDark: "var(--color-text-inverse)";
-            readonly backgroundLight: "var(--color-background-default)";
-            readonly backgroundDark: "var(--color-surface-base)";
-        };
-        readonly space: {
-            readonly '0': 0;
-            readonly '1': 4;
-            readonly '2': 8;
-            readonly '3': 12;
-            readonly '4': 16;
-            readonly '5': 20;
-            readonly '6': 24;
-            readonly '8': 32;
-            readonly '10': 40;
-            readonly '12': 48;
-            readonly '16': 64;
-            readonly '20': 80;
-            readonly '24': 96;
-        };
-        readonly radii: {
-            readonly none: 0;
-            readonly sm: 4;
-            readonly md: 8;
-            readonly lg: 12;
-            readonly xl: 16;
-            readonly '2xl': 24;
-            readonly full: 9999;
-        };
-        readonly fontSizes: {
-            readonly xs: 12;
-            readonly sm: 14;
-            readonly md: 16;
-            readonly lg: 18;
-            readonly xl: 20;
-            readonly '2xl': 24;
-            readonly '3xl': 30;
-            readonly '4xl': 36;
-            readonly '5xl': 48;
-        };
-    };
-    readonly aliases: {
-        readonly bg: "backgroundColor";
-        readonly p: "padding";
-        readonly px: "paddingHorizontal";
-        readonly py: "paddingVertical";
-        readonly m: "margin";
-        readonly mx: "marginHorizontal";
-        readonly my: "marginVertical";
-        readonly h: "height";
-        readonly w: "width";
-        readonly rounded: "borderRadius";
-    };
-};
-
 // @public
 export type GradientStyle = {
     backgroundImage: string;
@@ -3005,6 +2630,7 @@ export interface GraphEdge {
 
 // @public
 export interface GraphEdgeKind {
+    color?: ColorToken;
     id: string;
     label: string;
     stroke?: 'solid' | 'dashed';
@@ -3025,6 +2651,7 @@ export interface GraphGroupRegion {
     label: string;
     nodeIds: readonly string[];
     radius: number;
+    stroke?: ColorToken;
     variant: 'region' | 'ring' | 'box';
 }
 
@@ -3408,9 +3035,6 @@ export function insetWell(tone?: string, mode?: ThemeMode): ViewStyle;
 export function isCssPropertyManifest(candidate: unknown): candidate is CssPropertyManifest;
 
 // @public
-export function isDark(hex: string): boolean;
-
-// @public
 export function isDoneStage(stage: TaskStage): boolean;
 
 // @public
@@ -3421,6 +3045,9 @@ export function isHistoryOnly(agent: Pick<AgentSummary, 'stateSource'>): boolean
 
 // @public
 export function isLiveAgent(state: AgentSummaryState): boolean;
+
+// @public
+export type JsonSchema = Readonly<Record<string, unknown>>;
 
 // @public
 export function KanbanIcon(input: IconProps): react_jsx_runtime.JSX.Element;
@@ -3440,10 +3067,157 @@ export interface KbdProps {
 export type KbdSize = 'sm' | 'md';
 
 // @public
+export const KNOWLEDGE_CLASS_META: Record<KnowledgeClass, KnowledgeClassMeta>;
+
+// @public
+export const KNOWLEDGE_CLASS_ORDER: KnowledgeClass[];
+
+// @public
+export const KNOWLEDGE_COMPARATORS: {
+    title: (a: KnowledgeSortRow, b: KnowledgeSortRow) => number;
+    initiative: (a: KnowledgeSortRow, b: KnowledgeSortRow) => number;
+};
+
+// @public
+export const KNOWLEDGE_DATE_RANGE_DAYS: Record<Exclude<KnowledgeDateRange, 'all'>, number>;
+
+// @public
+export type KnowledgeClass = 'initiative' | 'note' | 'source' | 'nested_source' | 'task' | 'session' | 'transcript';
+
+// @public
+export function KnowledgeClassLabel(input: KnowledgeClassLabelProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface KnowledgeClassLabelProps {
+    className?: string;
+    dotOnly?: boolean;
+    isPlural?: boolean;
+    knowledgeClass: KnowledgeClass | (string & {});
+}
+
+// @public
+export interface KnowledgeClassMeta {
+    colorToken: ColorToken;
+    label: string;
+    plural: string;
+}
+
+// @public
+export type KnowledgeColumnKey = 'initiative' | 'record' | 'kind' | 'date' | 'tags';
+
+// @public
+export function knowledgeDate(item: KnowledgeItem): number | undefined;
+
+// @public
+export type KnowledgeDateRange = 'all' | '7d' | '30d' | '90d';
+
+// @public
+export interface KnowledgeFacetCounts {
+    initiatives: Record<string, number>;
+    noteKinds: Record<NoteKind, number>;
+    records: Record<KnowledgeRecord, number>;
+    sourceTypes: Record<SourceType, number>;
+}
+
+// @public
+export function knowledgeFacetCounts(items: KnowledgeItem[]): KnowledgeFacetCounts;
+
+// @public
+export interface KnowledgeFilters {
+    dateRange: KnowledgeDateRange;
+    initiatives: string[];
+    noteKinds: NoteKind[];
+    query: string;
+    records: KnowledgeRecord[];
+    sourceTypes: SourceType[];
+}
+
+// @public
+export interface KnowledgeItem {
+    created?: string;
+    id: string;
+    initiative: string;
+    isNested?: boolean;
+    mtime?: string;
+    noteKind?: NoteKind;
+    path: string;
+    record: KnowledgeRecord;
+    ref?: string;
+    sourceType?: SourceType;
+    tags?: string[];
+    title: string;
+}
+
+// @public
+export function knowledgeKind(item: KnowledgeItem): NoteKind | SourceType | undefined;
+
+// @public
+export function KnowledgeList(props: KnowledgeListProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface KnowledgeListProps {
+    className?: string;
+    defaultFilters?: KnowledgeFilters;
+    defaultSelectedId?: string;
+    filters?: KnowledgeFilters;
+    isLoading?: boolean;
+    items: KnowledgeItem[];
+    now: number;
+    onFiltersChange?: (filters: KnowledgeFilters) => void;
+    onSelectedIdChange?: (id: string | undefined) => void;
+    problems?: KnowledgeProblem[];
+    selectedId?: string;
+    slots?: KnowledgeListSlots;
+    table?: KnowledgeListTable;
+}
+
+// @public
+export interface KnowledgeListSlots {
+    emptyState?: ReactNode;
+    filterBar?: ReactNode;
+    noMatchState?: ReactNode;
+}
+
+// @public
+export interface KnowledgeListTable {
+    defaultPage?: number;
+    fitWidth?: number;
+    hideColumns?: KnowledgeColumnKey[];
+    onPageChange?: (page: number) => void;
+    page?: number;
+    pageSize?: number;
+}
+
+// @public
+export interface KnowledgeProblem {
+    error: string;
+    filename: string;
+    initiative: string;
+}
+
+// @public
+export type KnowledgeRecord = 'note' | 'source';
+
+// @public
+export interface KnowledgeSortRow extends KnowledgeItem {
+    date?: number;
+    kind?: string;
+}
+
+// @public
 export function Label(props: LabelProps): react_jsx_runtime.JSX.Element;
 
 // @public (undocumented)
 export interface LabelProps extends Omit<TypographyProps, 'variant'> {
+}
+
+// @public
+export function laneLayout(input: LaneLayoutOptions): GraphLayout;
+
+// @public
+export interface LaneLayoutOptions {
+    lanes: readonly GraphGroup[];
+    rankEdgeKinds?: readonly string[];
 }
 
 // @public
@@ -3642,6 +3416,8 @@ export const lightThemeCSSVars: {
     readonly '--color-scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly '--color-scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly '--color-scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly '--color-scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly '--color-on-scrim': "#FFFFFF";
     readonly '--color-control-face-disabled': "rgba(0, 0, 0, 0.06)";
     readonly '--color-on-control-idle': "#5A5958";
     readonly '--color-on-control-active': "#1C1916";
@@ -3653,6 +3429,9 @@ export const lightThemeCSSVars: {
 
 // @public
 export function linearGradient(from: ColorToken, to: ColorToken, angle?: number, mode?: ThemeMode): GradientStyle;
+
+// @public
+export function linearGradientStops(stops: readonly GradientStop[], angle?: number, mode?: ThemeMode): GradientStyle;
 
 // @public
 export function Link(input: LinkProps): react_jsx_runtime.JSX.Element;
@@ -3803,10 +3582,43 @@ export interface MarkdownProseProps {
     body: string;
     // (undocumented)
     className?: string;
+    highlight?: ProseHighlighter;
+    inline?: boolean;
     linkers?: ProseLinker[];
+    renderLink?: (link: ProseLink) => ReactNode;
     size?: ProseSize;
     // (undocumented)
     testID?: string;
+}
+
+// @public
+export function MediaThumb(input: MediaThumbProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export function MediaThumbBadge(input: MediaThumbBadgeProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface MediaThumbBadgeProps {
+    accessibilityLabel: string;
+    children?: string;
+    className?: string;
+    icon?: ComponentType<IconProps>;
+}
+
+// @public
+export type MediaThumbFit = 'cover' | 'contain-blur';
+
+// @public
+export interface MediaThumbProps extends Omit<ViewProps, 'children'> {
+    accessibilityLabel?: string;
+    aspect?: number;
+    bottomEnd?: ReactNode;
+    bottomStart?: ReactNode;
+    className?: string;
+    fit?: MediaThumbFit;
+    isLoading?: boolean;
+    source?: ImageSourcePropType;
+    topStart?: ReactNode;
 }
 
 // @public
@@ -4188,12 +4000,33 @@ export interface NavItemProps {
     // (undocumented)
     className?: string;
     icon: ReactNode;
+    isExpanded?: boolean;
     label: string;
     live?: boolean;
     liveLabel?: string;
     // (undocumented)
     onPress?: () => void;
+    placement?: NavPlacement;
+    pressableRef?: Ref<View>;
 }
+
+// @public
+export function NavMore(input: NavMoreProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface NavMoreProps {
+    accentBarClassName?: string;
+    accentClassName?: string;
+    activeKey: string;
+    bottomInset?: number;
+    items: SideNavItem[];
+    label?: string;
+    liveKey?: string | null;
+    onNavigate?: (key: string) => void;
+}
+
+// @public
+export type NavPlacement = 'rail' | 'bar';
 
 // @public
 export function NetworkGraph(input: NetworkGraphProps): react_jsx_runtime.JSX.Element;
@@ -4222,6 +4055,15 @@ export interface NetworkGraphProps extends Omit<ViewProps, 'children'> {
     summarize?: (model: GraphModel) => string;
     width: number;
 }
+
+// @public
+export const NOTE_KIND_LABEL: Record<NoteKind, string>;
+
+// @public
+export const NOTE_KINDS: NoteKind[];
+
+// @public
+export type NoteKind = 'process' | 'gotcha' | 'fyi' | 'decision' | 'plan';
 
 // @public
 export function OctagonXIcon(props: IconProps): react_jsx_runtime.JSX.Element;
@@ -4353,6 +4195,9 @@ export interface ParagraphProps extends Omit<TypographyProps, 'variant'> {
 }
 
 // @public
+export function parseKnowledgeDate(iso: string | undefined): number | undefined;
+
+// @public
 export function parseProseBlocks(body: string): ProseBlock[];
 
 // @public
@@ -4429,7 +4274,13 @@ export type PillTone = 'neutral' | 'brand' | 'brand-secondary' | 'success' | 'wa
 export type PillVariant = 'solid' | 'subtle' | 'outline' | 'clear';
 
 // @public
+export function plainInline(text: string): string;
+
+// @public
 export const PLANE_ORDER: readonly ["frame", "background", "base", "elevated", "raised", "overlay"];
+
+// @public
+export function PlayIcon(props: IconProps): react_jsx_runtime.JSX.Element;
 
 // @public
 export function pluralize(count: number, one: string, many: string): string;
@@ -4518,16 +4369,10 @@ export interface PortfolioOverviewStat {
 }
 
 // @public
-export function postIt(tone?: string, deg?: number, mode?: ThemeMode): ViewStyle;
-
-// @public
 export const PR_REF_PATTERN: RegExp;
 
 // @public
 export const PRESENCE_STATES: readonly ["working", "available", "blocked"];
-
-// @public
-export const PRESSED_ELEVATION_LEVEL: ElevationLevel;
 
 // @public
 export function pressedLevel(parent: SurfaceLevel): SurfaceLevel;
@@ -4719,7 +4564,7 @@ export const primitiveTypography: {
         readonly normal: "0em";
         readonly wide: "0.025em";
         readonly wider: "0.05em";
-        readonly widest: "0.5px";
+        readonly widest: "0.1em";
     };
 };
 
@@ -4790,19 +4635,48 @@ export type ProgressStepsVariant = 'dots' | 'rail';
 // @public (undocumented)
 export type ProgressVariant = 'linear' | 'circular';
 
+// @public
+export function ProseAnchor(input: ProseAnchorProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface ProseAnchorProps extends ProseLink {
+    onPress?: () => void;
+}
+
 // @public (undocumented)
 export interface ProseBlock {
     align?: TableAlign[];
+    children?: ProseBlock[];
     header?: string[];
+    id?: string;
+    kind?: ProseCalloutKind;
     lang?: string;
+    level?: number;
+    n?: number;
+    ordered?: true;
     rows?: string[][];
     text: string;
+    title?: string;
     // (undocumented)
     type: ProseBlockType;
 }
 
 // @public (undocumented)
-export type ProseBlockType = 'h1' | 'h2' | 'h3' | 'li' | 'p' | 'code' | 'table';
+export type ProseBlockType = 'h1' | 'h2' | 'h3' | 'li' | 'p' | 'code' | 'table' | 'callout';
+
+// @public
+export type ProseCalloutKind = 'tip' | 'info' | 'warning' | 'danger';
+
+// @public
+export type ProseHighlighter = (code: string, lang: string) => ReactNode;
+
+// @public
+export interface ProseLink {
+    children: ReactNode;
+    href: string;
+    isExternal: boolean;
+    label: string;
+}
 
 // @public
 export interface ProseLinker {
@@ -5076,6 +4950,9 @@ export function roundWeight(weight: number): number;
 export function rpeColor(rpe: number): string;
 
 // @public
+export function safeHref(url: string): string | null;
+
+// @public
 export type SamplePhase = 'concentric' | 'eccentric' | 'hold' | 'idle';
 
 // @public
@@ -5139,6 +5016,29 @@ export type ScatterReferenceLine = ({
     id?: string;
     label?: string;
 };
+
+// @public
+export function SchemaForm(input: SchemaFormProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export type SchemaFormErrors = Readonly<Record<string, string | readonly string[]>>;
+
+// @public
+export interface SchemaFormProps {
+    className?: string;
+    emptyState?: React__default.ReactNode;
+    errors?: SchemaFormErrors;
+    isDisabled?: boolean;
+    lockedIdHint?: string;
+    lockedIds?: readonly string[];
+    onChange: (value: SchemaFormValue) => void;
+    schema: JsonSchema;
+    testID?: string;
+    value: SchemaFormValue;
+}
+
+// @public
+export type SchemaFormValue = Record<string, unknown>;
 
 // @public
 export const SCORE_BAND_META: Record<CodeScoreBand, {
@@ -5211,6 +5111,7 @@ export interface SelectOption<T = string> {
 // @public (undocumented)
 export interface SelectProps<T = string> extends ViewProps {
     className?: string;
+    isClearable?: boolean;
     isDisabled?: boolean;
     isInvalid?: boolean;
     isMulti?: boolean;
@@ -5218,10 +5119,14 @@ export interface SelectProps<T = string> extends ViewProps {
     onChangeMulti?: (values: T[]) => void;
     options: SelectOption<T>[];
     placeholder?: string;
+    size?: SelectSize;
     value?: T | null;
     values?: T[];
     variant?: 'default' | 'filled';
 }
+
+// @public
+export type SelectSize = 'sm' | 'md' | 'lg';
 
 // @public (undocumented)
 export const semanticColorsDark: {
@@ -5367,6 +5272,8 @@ export const semanticColorsDark: {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(255, 255, 255, 0.12)";
     readonly 'on-control-idle': "#D1D1D1";
     readonly 'on-control-active': "#FFFFFF";
@@ -5527,6 +5434,8 @@ export const semanticColorsLight: {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(0, 0, 0, 0.06)";
     readonly 'on-control-idle': "#5A5958";
     readonly 'on-control-active': "#1C1916";
@@ -5776,6 +5685,32 @@ export function severityRank(severity?: TaskSeverity): number;
 export type ShadowIntensity = 'subtle' | 'medium' | 'strong';
 
 // @public
+export function Shelf(input: ShelfProps): react_jsx_runtime.JSX.Element | null;
+
+// @public
+export type ShelfBleed = 'none' | 'sm' | 'md';
+
+// @public
+export type ShelfBreakpoint = keyof typeof primitiveBreakpoints;
+
+// @public
+export type ShelfItemWidth = number | Partial<Record<ShelfBreakpoint, number>>;
+
+// @public
+export type ShelfNudge = 'auto' | 'always' | 'never';
+
+// @public
+export interface ShelfProps extends ViewProps {
+    bleed?: ShelfBleed;
+    children?: React__default.ReactNode;
+    className?: string;
+    itemWidth: ShelfItemWidth;
+    label: string;
+    nudge?: ShelfNudge;
+    nudgeFrom?: ShelfBreakpoint;
+}
+
+// @public
 export function Sidebar(input: SidebarProps): react_jsx_runtime.JSX.Element;
 
 // @public
@@ -5872,6 +5807,7 @@ export interface SideNavItem {
     icon: ReactNode;
     key: string;
     label: string;
+    pinned?: boolean;
 }
 
 // @public (undocumented)
@@ -5885,6 +5821,7 @@ export interface SideNavProps {
     items: SideNavItem[];
     liveKey?: string | null;
     onNavigate?: (key: string) => void;
+    placement?: NavPlacement;
 }
 
 // @public
@@ -5980,10 +5917,22 @@ export interface SkeletonTextProps {
 export type SkeletonVariant = 'text' | 'circle' | 'rect' | 'rounded';
 
 // @public
+export function slugify(text: string): string;
+
+// @public
 export function smoothPath(pts: Pt[]): string;
 
 // @public (undocumented)
 export type SortDirection = 'asc' | 'desc' | null;
+
+// @public
+export const SOURCE_TYPE_LABEL: Record<SourceType, string>;
+
+// @public
+export const SOURCE_TYPES: SourceType[];
+
+// @public
+export type SourceType = 'pr' | 'deepdive' | 'session' | 'pointer';
 
 // @public
 export const space: {
@@ -6867,9 +6816,6 @@ export interface TaskTableProps {
 }
 
 // @public (undocumented)
-export type ThemeConfig = typeof gluestackConfig;
-
-// @public (undocumented)
 export type ThemeMode = 'light' | 'dark';
 
 // @public (undocumented)
@@ -7232,6 +7178,12 @@ export interface ToastProviderProps {
 export type ToastStatus = 'success' | 'error' | 'warning' | 'info';
 
 // @public
+export function toKnowledgeClass(raw: string): KnowledgeClass | undefined;
+
+// @public
+export function toKnowledgeSortRows(items: KnowledgeItem[]): KnowledgeSortRow[];
+
+// @public
 export const TONE_GLYPH: {
     readonly ok: "success";
     readonly warn: "warning";
@@ -7487,6 +7439,9 @@ export type TypographyVariant = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' | 'body1
 
 // @public
 export function uniqueAgents(agents: AgentSummary[]): AgentSummary[];
+
+// @public
+export function uniqueKnowledge(items: KnowledgeItem[]): KnowledgeItem[];
 
 // @public
 export const UNNAMED_TOOL_LABEL = "Unnamed tool";
@@ -7751,6 +7706,9 @@ export interface VerdictHeroWordProps {
 
 // @public
 export function VoltrasMark(input: IconProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export function VolumeOffIcon(props: IconProps): react_jsx_runtime.JSX.Element;
 
 // @public (undocumented)
 export function VStack(props: StackProps): react_jsx_runtime.JSX.Element;

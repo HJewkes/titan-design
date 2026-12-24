@@ -2515,7 +2515,7 @@ export interface VolumeLandmarks {
 }
 
 // @public
-export type VolumeStatus = 'untrained' | 'behind' | 'ontrack' | 'target' | 'approaching' | 'over';
+export type VolumeStatus = (typeof VOLUME_STATUSES)[number];
 
 // @public (undocumented)
 export type VolumeZone = 'under' | 'maintenance' | 'productive' | 'approaching' | 'over';
@@ -2832,6 +2832,7 @@ export interface ZoneTrackTick {
     color?: string;
     emphasized?: boolean;
     label?: string;
+    labelColor?: string;
     tooltip?: string;
     value: number;
 }

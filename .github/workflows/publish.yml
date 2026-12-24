@@ -41,7 +41,11 @@ jobs:
       contents: read
       id-token: write
     steps:
+      # npm publish runs prepublishOnly, whose tests read origin/main's merge base and fail in CI
+      # without it; a tag push's default shallow checkout has no origin/main.
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
@@ -68,6 +72,10 @@ jobs:
       - name: Publish to npm
         run: npx npm@latest publish --provenance --access public
         working-directory: packages/ui
+
+      # A publish that exits 0 can still leave npm without the version; read the registry back.
+      - name: Verify npm serves the version
+        run: node packages/ui/scripts/check-npm-published.mjs "${GITHUB_REF_NAME#v}"
 
   github-release:
     needs: publish

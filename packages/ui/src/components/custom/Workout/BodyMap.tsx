@@ -1,5 +1,5 @@
 // Font mapping: font-heading=Space Grotesk, font-body=Nunito Sans (UI), font-sans=Inter (body)
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { View, Text, Pressable, Animated, Easing, type ViewProps } from 'react-native'
 import { type ExtendedBodyPart, type Slug } from 'react-native-body-highlighter'
 import { cn } from '../../../utils/cn'
@@ -8,6 +8,7 @@ import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semanti
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
 import { alpha } from '../../../utils/colors'
 import { getGlowShadow } from '../../../theme/elevation'
+import { useEasedValue } from './useEasedValue'
 import {
   MuscleGroup,
   SimpleMuscleGroup,
@@ -19,6 +20,7 @@ import {
   VOLUME_STATUS_LABELS,
   getHeatmapColor,
   isMoreSevere,
+  volumeStatusDotStyle,
   type VolumeStatus,
 } from './muscleTaxonomy'
 import { Body, unlitBodyProps } from './bodyHighlighter'
@@ -29,6 +31,8 @@ export type BodyMapSize = 'phone' | 'wall'
 
 /** Figure scale per size — drives react-native-body-highlighter's `scale` prop
  * (the rendered SVG is 200*scale wide by 400*scale tall). */
+const EASE_OUT = Easing.out(Easing.ease)
+
 const BODY_SCALE: Record<BodyMapSize, number> = {
   phone: 0.8, // 200x400 intrinsic -> ~160x320 px
   wall: 2.4, // 200x400 intrinsic -> 480x960 px
@@ -175,17 +179,7 @@ export function BodyMap({
     [data, mode]
   )
 
-  const [highlight] = useState(() => new Animated.Value(highlightedMuscle ? 1 : 0))
-  useEffect(() => {
-    const animation = Animated.timing(highlight, {
-      toValue: highlightedMuscle ? 1 : 0,
-      duration: 250,
-      easing: Easing.out(Easing.ease),
-      useNativeDriver: false,
-    })
-    animation.start()
-    return () => animation.stop()
-  }, [highlightedMuscle, highlight])
+  const highlight = useEasedValue(highlightedMuscle ? 1 : 0, EASE_OUT)
 
   const scale = highlight.interpolate({ inputRange: [0, 1], outputRange: [1, 1.02] })
   const glowColor = highlightedMuscle
@@ -329,8 +323,9 @@ interface MuscleButtonProps {
 }
 
 function MuscleButton({ entry, highlighted, onMusclePress, ramp }: MuscleButtonProps) {
-  const dotColor = getHeatmapColor(entry.status, useSurfaceMode())
-  const brandPrimary = getSemanticColors(useSurfaceMode())['brand-primary']
+  const mode = useSurfaceMode()
+  const dot = volumeStatusDotStyle(entry.status, getHeatmapColor(entry.status, mode), 1.5 * ramp)
+  const brandPrimary = getSemanticColors(mode)['brand-primary']
   const label = `${entry.name}, ${VOLUME_STATUS_LABELS[entry.status]}, ${entry.sets} sets this week`
   return (
     <Pressable
@@ -352,7 +347,7 @@ function MuscleButton({ entry, highlighted, onMusclePress, ramp }: MuscleButtonP
       testID={`body-map-muscle-${entry.key}`}
     >
       <View
-        style={{ width: 7 * ramp, height: 7 * ramp, borderRadius: 9999, backgroundColor: dotColor }}
+        style={{ width: 7 * ramp, height: 7 * ramp, borderRadius: 9999, ...dot }}
         accessibilityElementsHidden
         testID={`body-map-muscle-dot-${entry.key}`}
       />

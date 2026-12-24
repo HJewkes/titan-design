@@ -2,7 +2,7 @@
 
 The domain-free tier: components of any size, atom to organism, that know nothing about workouts,
 sessions or initiatives. `ui/*` may import `theme`, `utils`, `hooks`, `icons` and `ui/*` siblings,
-and never `custom/*` or `shell/*`. Placement rule: `CLAUDE.md`, Placement.
+and never `custom/*` or `shell/*`. Placement rule: `docs/component-development.md`, Placement.
 
 This README is the **index**. It maps each primitive's dependencies
 (**composes ↓**) and its consumers (**used-by ↑**) so the tree navigates in both
@@ -45,10 +45,12 @@ them, and the survivors are marked as presets below.
 | `chapter-card`    | molecule | Surface, Eyebrow, Typography              | —                                                                                                                                                                 | 0       | 0        |
 | `checkbox`        | atom     | —                                         | examples                                                                                                                                                          | 1       | 0        |
 | `chip`            | molecule | Pill, Typography                          | FacetBar                                                                                                                                                          | 1       | 0        |
+| `chip-group`      | molecule | Chip, Skeleton                            | —                                                                                                                                                                 | 0       | 0        |
 | `collapse`        | atom     | —                                         | SessionDetail                                                                                                                                                     | 1       | 0        |
 | `data-row`        | atom     | —                                         | FileActivityDetail, VolumeLandmarkBar                                                                                                                             | 2       | 2        |
 | `divider`         | atom     | —                                         | FileHistoryExplorer, OpenLoops, SessionDetail, SessionList, TopBar                                                                                                | 5       | 2        |
 | `date-time`       | molecule | Typography                                | FileActivityDetail, InitiativeHeader, SessionDetail, SessionListItem, TaskRow, DateSeparator, RevealRow, coach-cards, ScheduleTiles, TopBar                       | 10      | 0        |
+| `dependency-graph` | organism | NetworkGraph, Typography | — | 0 | 0 |
 | `drawer`          | molecule | Surface                                   | PrHistoryModal                                                                                                                                                    | 1       | 6        |
 | `empty-state`     | molecule | —                                         | EmptyLiveView (lab)                                                                                                                                               | 1       | 11       |
 | `file-path-label` | atom     | Typography                                | CoChangeChip, FileActivityDetail, FileActivityRow                                                                                                                 | 1       | 0        |
@@ -63,6 +65,7 @@ them, and the survivors are marked as presets below.
 | `kbd`             | atom     | Typography                                | —                                                                                                                                                                 | 0       | 0        |
 | `link`            | atom     | —                                         | —                                                                                                                                                                 | 0       | 0        |
 | `list-item`       | atom     | —                                         | — (app-facing leaf)                                                                                                                                               | 0       | 9        |
+| `media-thumb`     | molecule | Skeleton, Icons                           | — (planned: video cards, TD-988)                                                                                                                                  | 0       | 0        |
 | `menu`            | molecule | Surface                                   | —                                                                                                                                                                 | 0       | 0        |
 | `metric`          | molecule | —                                         | PortfolioOverview, wholeBodyCardParts, goalCarousel-fixture, GoalTrajectoryWeekTips (shim)                                                                        | 4       | 14       |
 | `modal`           | molecule | Surface                                   | —                                                                                                                                                                 | 0       | 0        |
@@ -75,8 +78,10 @@ them, and the survivors are marked as presets below.
 | `radio`           | atom     | —                                         | examples                                                                                                                                                          | 1       | 2        |
 | `scatter`         | atom     | EmptyState                                | — (app-facing leaf)                                                                                                                                               | 0       | 1        |
 | `schema-card`     | organism | Surface, Typography, Skeleton, EmptyState | —                                                                                                                                                                 | 0       | 0        |
+| `schema-form`     | organism | Input, Select, Checkbox, Button           | — (planned: console beat editor, TD-1031)                                                                                                                         | 0       | 0        |
 | `section`         | atom     | —                                         | — (app-facing leaf)                                                                                                                                               | 0       | 10       |
 | `select`          | molecule | Surface                                   | examples                                                                                                                                                          | 2       | 1        |
+| `shelf`           | molecule | Button, Surface                           | — (planned: video shelves, TD-990)                                                                                                                                | 0       | 0        |
 | `skeleton`        | atom     | —                                         | —                                                                                                                                                                 | 0       | 0        |
 | `spark-bars`      | atom     | —                                         | FileActivityGrowthWell, FileActivityRow                                                                                                                           | 2       | 0        |
 | `spinner`         | atom     | —                                         | — (app-facing leaf)                                                                                                                                               | 0       | 2        |
@@ -104,7 +109,7 @@ from the barrel and without a story, that `Menu`, `Popover` and `Tooltip` use to
 hand interaction to a composed child instead of nesting a second `Pressable`.
 
 `typography` keeps the story title `Foundations/Typography` rather than moving under
-`Components/`. It is a foundation in the six-group taxonomy (`CLAUDE.md`, Storybook
+`Components/`. It is a foundation in the six-group taxonomy (`docs/component-development.md`, Storybook
 Pattern), and seven in-repo autodocs links already point at `foundations-typography--docs`.
 `eyebrow` was already titled `Components/Molecules/Eyebrow` before the move.
 

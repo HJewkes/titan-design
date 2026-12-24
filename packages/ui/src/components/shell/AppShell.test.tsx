@@ -1,11 +1,13 @@
 import type React from 'react'
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { Text } from 'react-native'
 import { axe } from 'jest-axe'
 import { AppShell } from './AppShell'
 import { type SideNavItem } from './SideNav'
 import { Page } from '../ui/page'
+import { navPlacementForWidth } from './navPlacement'
+import { setWindowWidth } from '../../test/window-width'
 
 // jsdom has no NativeWind transform, so surface className as data-cls for class-name assertions.
 vi.mock('react-native', async (importOriginal) => {
@@ -137,5 +139,42 @@ describe('AppShell', () => {
   it('has no a11y violations', async () => {
     const { container } = render(<AppShell brand="voltras" navItems={navItems} activeKey="notes" />)
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('AppShell at phone width', () => {
+  afterEach(() => setWindowWidth(null))
+
+  it('leaves a replaced nav where it was, since it cannot re-lay out a nav it did not build', () => {
+    setWindowWidth(360)
+    render(
+      <AppShell brand="voltras" nav={<Text>my own rail</Text>}>
+        <Text>body</Text>
+      </AppShell>
+    )
+    const order = screen.getByText('my own rail').compareDocumentPosition(screen.getByText('body'))
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('keeps the phone gutter on the content region', () => {
+    setWindowWidth(360)
+    render(
+      <AppShell brand="voltras" navItems={navItems} activeKey="notes">
+        <Text>body</Text>
+      </AppShell>
+    )
+    expect(frameClasses()).toContain('p-gutter-sm')
+  })
+})
+
+describe('navPlacementForWidth', () => {
+  it.each([
+    [0, 'rail'],
+    [320, 'bar'],
+    [599, 'bar'],
+    [600, 'rail'],
+    [1920, 'rail'],
+  ])('places the nav for a %ipx window as a %s', (width, placement) => {
+    expect(navPlacementForWidth(width)).toBe(placement)
   })
 })

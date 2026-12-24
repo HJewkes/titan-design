@@ -40,9 +40,6 @@ export const divergingScale: readonly ["#2196F3", "#22D3EE", "#58F69E", "#F9B415
 // @public
 export function getCategoricalColor(index: number, variant?: CategoricalVariant): string;
 
-// @public
-export function getDiscreteRainbowColor(index: number, size: number): string;
-
 // @public (undocumented)
 export function getSemanticColors(mode: ThemeMode): {
     readonly 'brand-primary': "#FF7900";
@@ -187,6 +184,8 @@ export function getSemanticColors(mode: ThemeMode): {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(0, 0, 0, 0.06)";
     readonly 'on-control-idle': "#5A5958";
     readonly 'on-control-active': "#1C1916";
@@ -344,6 +343,8 @@ export function getSemanticColors(mode: ThemeMode): {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(255, 255, 255, 0.12)";
     readonly 'on-control-idle': "#D1D1D1";
     readonly 'on-control-active': "#FFFFFF";
@@ -662,7 +663,7 @@ export const primitiveTypography: {
         readonly normal: "0em";
         readonly wide: "0.025em";
         readonly wider: "0.05em";
-        readonly widest: "0.5px";
+        readonly widest: "0.1em";
     };
 };
 
@@ -838,6 +839,8 @@ export const semanticColorsDark: {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(255, 255, 255, 0.12)";
     readonly 'on-control-idle': "#D1D1D1";
     readonly 'on-control-active': "#FFFFFF";
@@ -998,6 +1001,8 @@ export const semanticColorsLight: {
     readonly 'scrim-press-strong': "rgba(0, 0, 0, 0.20)";
     readonly 'scrim-subtle': "rgba(0, 0, 0, 0.30)";
     readonly 'scrim-default': "rgba(0, 0, 0, 0.50)";
+    readonly 'scrim-strong': "rgba(0, 0, 0, 0.78)";
+    readonly 'on-scrim': "#FFFFFF";
     readonly 'control-face-disabled': "rgba(0, 0, 0, 0.06)";
     readonly 'on-control-idle': "#5A5958";
     readonly 'on-control-active': "#1C1916";

@@ -335,7 +335,10 @@ module.exports = {
           subtle: 'var(--color-scrim-subtle)',
           press: 'var(--color-scrim-press)',
           'press-strong': 'var(--color-scrim-press-strong)',
+          strong: 'var(--color-scrim-strong)',
         },
+        // Ink on scrim-strong: a media badge's label and glyph (TD-987).
+        'on-scrim': 'var(--color-on-scrim)',
         // Toolbar control face (TD-264).
         'control-face': {
           disabled: 'var(--color-control-face-disabled)',
@@ -378,6 +381,15 @@ module.exports = {
         '3xl': ['2.25rem', { lineHeight: '2.75rem' }],
         '4xl': ['3rem', { lineHeight: '3.5rem' }],
         '5xl': ['3.5rem', { lineHeight: '4rem' }],
+      },
+      // Literals mirror primitiveTypography.letterSpacing; letter-spacing-tokens.test.ts guards drift.
+      letterSpacing: {
+        tighter: '-0.05em',
+        tight: '-0.025em',
+        normal: '0em',
+        wide: '0.025em',
+        wider: '0.05em',
+        widest: '0.1em',
       },
       boxShadow: {
         sm: '0px 1px 2px rgba(100, 116, 139, 0.12)',

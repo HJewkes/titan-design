@@ -1,5 +1,6 @@
 // Maps each finding kind to the design rule it enforces (docs/design-rules.md). A kind with no
 // rule row stays unmapped and its findings carry no `rule` field.
+import { RULES as INTERACTION_RULES } from './interaction.mjs'
 import { PROBE_RULES } from './probe-suite.mjs'
 
 export const RULE_BY_KIND = Object.freeze({
@@ -18,11 +19,21 @@ export const RULE_BY_KIND = Object.freeze({
   'proximity-inversion': 'DR-LA-01',
   'font-size-near-miss': 'DR-TY-05',
   'font-size-drift': 'DR-TY-05',
+  'axe-violation': 'DR-IX-14',
+  'text-spacing-loss': 'DR-RB-03',
   ...PROBE_RULES,
+  ...INTERACTION_RULES,
 })
 
+// An axe-violation finding whose axe rule enforces a narrower design rule cites that one.
+export const RULE_BY_AXE_RULE = Object.freeze({ 'target-size': 'DR-IX-02', label: 'DR-IX-13' })
+
+const ruleOf = (finding) =>
+  (finding.kind === 'axe-violation' && RULE_BY_AXE_RULE[finding.axe_rule]) ||
+  RULE_BY_KIND[finding.kind]
+
 const tag = (finding) => {
-  const rule = RULE_BY_KIND[finding.kind]
+  const rule = ruleOf(finding)
   return rule ? { ...finding, rule } : finding
 }
 

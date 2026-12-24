@@ -1,4 +1,6 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { Animated } from 'react-native'
+import { stubReducedMotion } from '../../../test/reduced-motion-stub'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import { BodyMap, type BodyMapData } from './BodyMap'
@@ -100,6 +102,29 @@ describe('BodyMap', () => {
       render(<BodyMap data={data} view="front" highlightedMuscle={MuscleGroup.QUADS} />)
       const svg = screen.getByTestId('body-map-svg')
       expect(svg.getAttribute('style') ?? '').toContain('box-shadow')
+    })
+  })
+
+  describe('legend dots', () => {
+    it('draws a no-verdict muscle as a ring and a verdict muscle as a solid dot', () => {
+      const withNoVerdict: BodyMapData[] = [
+        ...data,
+        {
+          muscleGroup: MuscleGroup.BICEPS,
+          intensity: 0.3,
+          volumeStatus: 'noverdict',
+          weeklySets: 4,
+        },
+      ]
+      render(<BodyMap data={withNoVerdict} view="front" mode="detailed" />)
+
+      const ring = screen.getByTestId('body-map-muscle-dot-biceps')
+      const solid = screen.getByTestId('body-map-muscle-dot-chest')
+
+      expect(ring).toHaveStyle({ borderTopWidth: '1.5px' })
+      expect(ring.getAttribute('style')).not.toContain('background-color')
+      expect(solid.getAttribute('style')).toContain('background-color')
+      expect(solid.getAttribute('style')).not.toContain('border-top-width')
     })
   })
 
@@ -231,5 +256,33 @@ describe('BodyMap on a light surface', () => {
     expect(screen.getByTestId(`body-map-muscle-${MuscleGroup.CHEST}`)).toHaveStyle({
       borderTopColor: brand,
     })
+  })
+})
+
+describe('BodyMap reduced motion', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  // Catches: dropping the usePrefersReducedMotion guard, so the 250 ms timing always runs.
+  it('starts no timing animation when reduced motion is preferred', () => {
+    stubReducedMotion(true)
+    const timing = vi.spyOn(Animated, 'timing')
+    const { rerender } = render(<BodyMap data={data} view="front" />)
+    rerender(<BodyMap data={data} view="front" highlightedMuscle={MuscleGroup.CHEST} />)
+    expect(timing).not.toHaveBeenCalled()
+  })
+
+  // Catches: the guard being inverted or hard-wired on, which would drop the default animation.
+  it('still runs the 250 ms timing animation when reduced motion is not preferred', () => {
+    stubReducedMotion(false)
+    const timing = vi.spyOn(Animated, 'timing')
+    const { rerender } = render(<BodyMap data={data} view="front" />)
+    rerender(<BodyMap data={data} view="front" highlightedMuscle={MuscleGroup.CHEST} />)
+    expect(timing).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ duration: 250 })
+    )
   })
 })

@@ -3,7 +3,7 @@
     "name": "index",
     "path": "dist/index.mjs",
     "brotli": true,
-    "limit": "150 kB"
+    "limit": "170 kB"
   },
   {
     "name": "bodymap",
@@ -21,7 +21,7 @@
     "name": "workout",
     "path": "dist/workout.mjs",
     "brotli": true,
-    "limit": "110 kB"
+    "limit": "117 kB"
   },
   {
     "name": "motion",
@@ -40,6 +40,12 @@
     "path": "dist/visual-router.mjs",
     "brotli": true,
     "limit": "7 kB"
+  },
+  {
+    "name": "line-chart",
+    "path": "dist/line-chart.mjs",
+    "brotli": true,
+    "limit": "27 kB"
   },
   {
     "name": "theme",

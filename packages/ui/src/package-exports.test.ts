@@ -22,7 +22,7 @@ const objectEntries = Object.entries(pkg.exports).filter(
 )
 
 describe('package.json exports', () => {
-  it('has the ten TypeScript subpaths as object entries', () => {
+  it('has the twelve TypeScript subpaths as object entries', () => {
     expect(objectEntries.map(([subpath]) => subpath)).toEqual([
       '.',
       './bodymap',
@@ -31,6 +31,8 @@ describe('package.json exports', () => {
       './motion',
       './diagram',
       './visual-router',
+      './dependency-graph',
+      './line-chart',
       './theme',
       './theme/tokens',
       './theme/tokens-css',
@@ -66,6 +68,35 @@ describe('package.json exports', () => {
   it('resolves routeVisual through the ./visual-router subpath', async () => {
     const entry = await import('@titan-design/react-ui/visual-router')
     expect(entry.routeVisual).toBeTypeOf('function')
+  })
+
+  it('resolves DependencyGraph through the ./dependency-graph subpath', async () => {
+    const entry = await import('@titan-design/react-ui/dependency-graph')
+    expect(entry.DependencyGraph).toBeTypeOf('function')
+    expect(entry.fromCompoundLayout).toBeTypeOf('function')
+  })
+
+  it('resolves LineChart through the ./line-chart subpath', async () => {
+    const entry = await import('@titan-design/react-ui/line-chart')
+    expect(entry.LineChart).toBeTypeOf('function')
+    expect(entry.LineChartPlaceholder).toBeTypeOf('function')
+  })
+})
+
+// These export from their own subpath alone; the root keeps its 170 kB budget. LineChart would
+// push the root to 172 kB brotlied (TD-1087).
+describe('subpath-only exports', () => {
+  const SUBPATH_ONLY_VALUES = [
+    'DependencyGraph',
+    'fromCompoundLayout',
+    'egoSubgraph',
+    'LineChart',
+    'LineChartPlaceholder',
+  ]
+
+  it.each(SUBPATH_ONLY_VALUES)('%s is absent from the root entry', async (name) => {
+    const root: Record<string, unknown> = await import('./index')
+    expect(root).not.toHaveProperty(name)
   })
 })
 
