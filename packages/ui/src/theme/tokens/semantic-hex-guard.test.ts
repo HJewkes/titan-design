@@ -93,6 +93,9 @@ describe('semantic token hex guard (VW-83)', () => {
  * AMENDED AGAIN by TD-774 (decision 0003): three LIGHT values moved. The brand solid
  * fill sits on orange[500] under a white label, and hover and active sit one rung
  * below it in turn (orange[600], orange[700]). Dark is untouched.
+ *
+ * AMENDED AGAIN by TD-1206: one LIGHT value moved. `brand-secondary-strong` leaves the
+ * cyan[600] wash for cyan[400], so it outweighs the cyan[200] muted. Dark is untouched.
  */
 const resolvedBeforeFixture = {
   light: {
@@ -109,7 +112,7 @@ const resolvedBeforeFixture = {
     'brand-secondary-dark': '#2A617F',
     'brand-secondary-subtle': '#C2F6FF',
     'brand-secondary-muted': '#62EAFF',
-    'brand-secondary-strong': 'rgba(48, 123, 155, 0.50)',
+    'brand-secondary-strong': '#01B5D1',
     'brand-secondary-hover': '#2A617F',
     'brand-secondary-active': '#22465F',
     'on-brand-primary': '#FFFFFF',

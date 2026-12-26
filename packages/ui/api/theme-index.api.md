@@ -305,7 +305,7 @@ export function getSemanticColors(mode: ThemeMode): {
     readonly 'brand-secondary-dark': "#2A617F";
     readonly 'brand-secondary-subtle': "#C2F6FF";
     readonly 'brand-secondary-muted': "#62EAFF";
-    readonly 'brand-secondary-strong': "rgba(48, 123, 155, 0.50)";
+    readonly 'brand-secondary-strong': "#01B5D1";
     readonly 'brand-secondary-hover': "#2A617F";
     readonly 'brand-secondary-active': "#22465F";
     readonly 'on-brand-primary': "#FFFFFF";
@@ -716,7 +716,7 @@ export const lightThemeCSSVars: {
     readonly '--color-brand-secondary-dark': "#2A617F";
     readonly '--color-brand-secondary-subtle': "#C2F6FF";
     readonly '--color-brand-secondary-muted': "#62EAFF";
-    readonly '--color-brand-secondary-strong': "rgba(48, 123, 155, 0.50)";
+    readonly '--color-brand-secondary-strong': "#01B5D1";
     readonly '--color-on-brand-primary': "#FFFFFF";
     readonly '--color-on-brand-secondary': "#FFFFFF";
     readonly '--color-on-brand-primary-subtle': "#983804";
@@ -1399,7 +1399,7 @@ export const semanticColorsLight: {
     readonly 'brand-secondary-dark': "#2A617F";
     readonly 'brand-secondary-subtle': "#C2F6FF";
     readonly 'brand-secondary-muted': "#62EAFF";
-    readonly 'brand-secondary-strong': "rgba(48, 123, 155, 0.50)";
+    readonly 'brand-secondary-strong': "#01B5D1";
     readonly 'brand-secondary-hover': "#2A617F";
     readonly 'brand-secondary-active': "#22465F";
     readonly 'on-brand-primary': "#FFFFFF";

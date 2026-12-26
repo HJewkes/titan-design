@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { semanticColorsDark, semanticColorsLight } from './tokens/semantic'
+import { compositeOver, contrast, toOklab } from './color-checks'
+import { PLANES } from './nontext-contrast/pairs'
+import { getSemanticColors, semanticColorsDark, semanticColorsLight } from './tokens/semantic'
 
 /**
  * Status and brand roles publish three wash rungs. They exist so a component can
@@ -54,5 +56,35 @@ describe('wash ladder', () => {
       expect(muted, `${role}-muted must outweigh -subtle`).toBeGreaterThan(subtle)
       expect(strong, `${role}-strong must outweigh -muted`).toBeGreaterThan(muted)
     })
+  }
+})
+
+/**
+ * Alpha alone cannot order the light rungs: light mixes solid ramp tints with washes, and
+ * TD-1206 found a vivid cyan[200] muted outshining a grey wash of cyan[600] as strong. So
+ * each rung is painted on every plane it can sit on and compared as the eye reads it:
+ * distance from the plane (contrast) and colourfulness (OKLCH chroma).
+ */
+function weightOn(value: string, plane: string) {
+  const painted = compositeOver(value, plane)
+  const [, a, b] = toOklab(painted)
+  return { contrast: contrast(painted, plane), chroma: Math.hypot(a, b) }
+}
+
+describe('wash ladder: muted reads weaker than strong on every plane', () => {
+  for (const mode of ['dark', 'light'] as const) {
+    const colors = getSemanticColors(mode) as Record<string, string>
+    for (const role of WASH_ROLES) {
+      it(`${mode}: ${role}`, () => {
+        for (const planeToken of PLANES) {
+          const plane = compositeOver(colors[planeToken], '#000000')
+          const muted = weightOn(colors[`${role}-muted`], plane)
+          const strong = weightOn(colors[`${role}-strong`], plane)
+          const where = `${role} on ${planeToken}`
+          expect(muted.contrast, `${where}: muted contrast`).toBeLessThan(strong.contrast)
+          expect(muted.chroma, `${where}: muted chroma`).toBeLessThan(strong.chroma)
+        }
+      })
+    }
   }
 })
