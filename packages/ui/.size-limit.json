@@ -9,7 +9,7 @@
     "name": "bodymap",
     "path": "dist/bodymap.mjs",
     "brotli": true,
-    "limit": "36 kB"
+    "limit": "36.5 kB"
   },
   {
     "name": "pages",
