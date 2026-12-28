@@ -4,6 +4,7 @@ export { SearchIcon, DatabaseIcon, ChartIcon } from './consoleIcons'
 export { CheckMark } from './CheckMark'
 export { CircleCheckIcon, OctagonXIcon, CircleDashedIcon } from './statusIcons'
 export { PlayIcon, VolumeOffIcon } from './mediaIcons'
+export { EllipsisIcon } from './navIcons'
 
 /**
  * Voltras brand mark — the ◇ diamond (outline). Pass `fill` for a solid mark.
