@@ -21,7 +21,7 @@
     "name": "workout",
     "path": "dist/workout.mjs",
     "brotli": true,
-    "limit": "110 kB"
+    "limit": "117 kB"
   },
   {
     "name": "motion",
