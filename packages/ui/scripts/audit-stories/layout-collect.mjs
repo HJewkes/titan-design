@@ -298,6 +298,28 @@ export function collectLayout({ spacingVars = [] } = {}) {
     }
   }
 
+  // Only text holding a digit gets figures. Canvas ignores font-variant-numeric, so `spread` is the
+  // face's default figures: "0000" against "1111" at the computed font. `full` is the whole own
+  // text, which ownText cuts to 40 characters.
+  const LIVE =
+    '[aria-live]:not([aria-live="off"]), [role="status"], [role="timer"], [role="log"], [role="marquee"]'
+  function figuresOf(el, cs, nodes) {
+    const full = nodes
+      .map((n) => n.textContent)
+      .join('')
+      .replace(/\s+/g, ' ')
+      .trim()
+    if (!/\d/.test(full)) return null
+    ctx.font = fontOf(cs)
+    const spread = Math.abs(ctx.measureText('0000').width - ctx.measureText('1111').width)
+    return {
+      variant: cs.fontVariantNumeric,
+      spread: Math.round(spread * 100) / 100,
+      live: Boolean(el.closest(LIVE)),
+      full: full.slice(0, 200),
+    }
+  }
+
   function textOf(el, cs) {
     const nodes = ownTextNodes(el)
     const chars = charRects(nodes)
@@ -313,6 +335,7 @@ export function collectLayout({ spacingVars = [] } = {}) {
       right: q(Math.max(...chars.map((c) => c.r.right))),
       first: lineMetrics(lines[0]),
       last: lineMetrics(lines[lines.length - 1]),
+      figures: figuresOf(el, cs, nodes),
       ...textStyleOf(el, cs, nodes),
     }
   }
@@ -377,6 +400,29 @@ export function collectLayout({ spacingVars = [] } = {}) {
     return ['top', 'right', 'bottom', 'left'].map((s) => String(map?.get(`margin-${s}`)) === 'auto')
   }
 
+  // An SVG <text>'s painted rect on screen: its bbox corners through the screen matrix, so a
+  // rotated or scaled label is measured along its whole length. Null when the bbox is unavailable.
+  function svgInkOf(el) {
+    const ctm = el.getScreenCTM?.()
+    if (!ctm) return null
+    let bbox
+    try {
+      bbox = el.getBBox()
+    } catch {
+      return null
+    }
+    const pts = [
+      [bbox.x, bbox.y],
+      [bbox.x + bbox.width, bbox.y],
+      [bbox.x, bbox.y + bbox.height],
+      [bbox.x + bbox.width, bbox.y + bbox.height],
+    ].map(([x, y]) => new window.DOMPoint(x, y).matrixTransform(ctm))
+    const xs = pts.map((p) => p.x)
+    const ys = pts.map((p) => p.y)
+    const [x, y] = [Math.min(...xs), Math.min(...ys)]
+    return [x, y, Math.max(...xs) - x, Math.max(...ys) - y].map(q)
+  }
+
   function describe(el, id, parent) {
     const cs = getComputedStyle(el)
     const svg = el.tagName.toLowerCase() === 'svg'
@@ -398,6 +444,7 @@ export function collectLayout({ spacingVars = [] } = {}) {
         flexWrap: cs.flexWrap,
         alignItems: cs.alignItems,
         alignSelf: cs.alignSelf,
+        flexGrow: cs.flexGrow,
         justifyContent: cs.justifyContent,
         position: cs.position,
         rowGap: cs.rowGap,
@@ -407,7 +454,8 @@ export function collectLayout({ spacingVars = [] } = {}) {
       text: textOf(el, cs),
       ink: null,
       style: styleOf(el, cs),
-      ...(svg ? { glyph: glyphOf(el), paint: paintOf(el) } : {}),
+      ...(svg ? { glyph: glyphOf(el), paint: paintOf(el), overflow: cs.overflow } : {}),
+      ...(el.tagName === 'text' ? { svgInk: svgInkOf(el) } : {}),
       concept: el.getAttribute('data-concept'),
       state: stateOf(el),
       heading: headingOf(el),
