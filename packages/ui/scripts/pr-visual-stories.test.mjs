@@ -386,6 +386,36 @@ describe('pr-visual package exports that render nothing (TP-6890)', () => {
     expect(classify([barrel], edit({ [barrel]: edited })).changes).toBe(true)
   })
 
+  describe('when the entries owning a react helper have no stories (TD-1070)', () => {
+    const page = `${ui}/Page/Page.tsx`
+    const storyless = motionCatalog.entries.map((e) =>
+      e.name === 'Beat' ? { ...e, storyIds: [] } : e
+    )
+    const editHooks = (headFiles = {}) => ({
+      ...edit({
+        [hooks]: `${baseFiles[hooks]}export const useCueProgress = () => 0\n`,
+        ...headFiles,
+      }),
+      entries: storyless,
+    })
+
+    it('does not count the helper or its barrel when no story reaches them', () => {
+      const barrelEdit = { [barrel]: "export { useLocalTime, useCueProgress } from './hooks'\n" }
+      const inert = inertPaths([hooks, barrel], editHooks(barrelEdit))
+      expect(inert).toEqual(new Set([hooks, barrel]))
+      expect(changesStories([hooks, barrel], inert)).toBe(false)
+    })
+
+    it.each([
+      ['a story file', `${dir}/Clip.stories.tsx`, './Beat'],
+      ['an entry with stories', page, '../motion/Beat'],
+      ['Storybook config', 'packages/ui/.storybook/preview.tsx', '@/components/ui/motion/Beat'],
+    ])('counts the helper when %s reaches it through the entry', (_root, file, specifier) => {
+      const importer = { [file]: `import { Beat } from '${specifier}'\n` }
+      expect(inertPaths([hooks], editHooks(importer))).toEqual(new Set())
+    })
+  })
+
   it('clears nothing when an import names no file in the tree', () => {
     const dangling = edit({ [beat]: `${baseFiles[beat]}import { x } from './missing'\n` })
     expect(() => inertPaths([manifest, camera], dangling)).toThrow(/names no file/)

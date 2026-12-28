@@ -172,17 +172,26 @@ const reexportedSpecifiers = (run) =>
  * The content rules for changed `.ts` modules a story's path pattern covers: one is inert when it
  * is pure (`pureCheck`) and no catalog entry, story or Storybook config reaches it at runtime, or
  * when its change only inserts re-exports of pure modules, which leaves every binding an existing
- * importer reads as it was. Any read or resolution that fails throws, so nothing is cleared.
+ * importer reads as it was, or when the entries owning it have no stories and no story, storied
+ * entry or Storybook config reaches it at runtime (TD-1070). Any read or resolution that fails throws, so nothing is cleared.
  */
 function moduleRules({ readBase, readHead, headFiles, entries }) {
   const edgesOf = importGraph(headFiles, readHead)
   const isPure = pureCheck(edgesOf)
-  const entryFiles = new Set(entries.map((entry) => entry.file))
-  let reached
-  const reaches = (path) => {
-    const roots = [...headFiles].filter((file) => entryFiles.has(file) || RENDER_ROOT.test(file))
-    reached ??= reachableFrom(roots, edgesOf)
-    return reached.has(path)
+  const reachedWith = (rootEntries) => {
+    const entryFiles = new Set(rootEntries.map((entry) => entry.file))
+    let reached
+    return (path) => {
+      const roots = [...headFiles].filter((file) => entryFiles.has(file) || RENDER_ROOT.test(file))
+      reached ??= reachableFrom(roots, edgesOf)
+      return reached.has(path)
+    }
+  }
+  const reaches = reachedWith(entries)
+  const storyReaches = reachedWith(entries.filter(hasStories))
+  const onlyStorylessOwners = (path) => {
+    const owners = ownersOf(path, entries, (file) => readHead(file) ?? '')
+    return owners.length > 0 && !owners.some(hasStories)
   }
   const onlyAddsPureReexports = (path) => {
     const [base, head] = [readBase(path), readHead(path)]
@@ -195,7 +204,10 @@ function moduleRules({ readBase, readHead, headFiles, entries }) {
     })
   }
   return (path) =>
-    headFiles.has(path) && (onlyAddsPureReexports(path) || (isPure(path) && !reaches(path)))
+    headFiles.has(path) &&
+    (onlyAddsPureReexports(path) ||
+      (isPure(path) && !reaches(path)) ||
+      (onlyStorylessOwners(path) && !storyReaches(path)))
 }
 
 /**
@@ -240,6 +252,7 @@ export const changesStories = (changedPaths, inert = NO_PATHS) =>
   changedPaths.length >= API_FILE_CAP ||
   changedPaths.some((path) => rendersStory(path, inert) || isPipeline(path))
 
+const hasStories = (entry) => entry.storyIds.length > 0
 const owns = (entry, path) => entry.file === path || entry.sources?.status === path
 const dirOf = (path) => path.slice(0, path.lastIndexOf('/'))
 // Code-unit order, so the capture order never depends on the runner's locale.
