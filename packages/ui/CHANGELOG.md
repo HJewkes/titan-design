@@ -10,6 +10,84 @@ changelog:compile` folds them into `[Unreleased]` at release.
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-08
+
+### Added
+
+- `MarkdownProse` reads docs pages (TD-1022, covers TD-998): `[text](url)` links under a safe-URL
+  policy (http(s), mailto and relative targets link; anything else shows its text) through a
+  `renderLink` slot whose default is the new inline `ProseAnchor`; italic; heading anchor ids by the
+  VitePress slug rule, `{#id}` included, with headings keeping their source `aria-level`; ordered and
+  nested lists, with paragraphs, fences and tables inside an item; `::: tip|info|warning|danger`
+  containers as `Alert`s with a note role; a `highlight` seam for fenced code (no highlighter
+  bundled); an `inline` mode with no block wrapper; and leading frontmatter and HTML comments
+  dropped. It renders on a server. New exports: `ProseAnchor`, `safeHref`, `slugify`,
+  `plainInline`. Lines like `1. Squat` now render as an ordered list, and the chat `plainText`
+  drops the italic and link markup the bubble now renders. Lines end at CRLF, CR, LF, U+2028 and
+  U+2029, so CRLF bodies keep their lists. Block and inline parsing is a single-pass scanner with no
+  regular expressions, so any body costs linear time; consumer linkers run only on the text between
+  markdown spans.
+- `DependencyGraph`, from the new `@titan-design/react-ui/dependency-graph` subpath (not the root): a system's units boxed by tier with routed dependency edges, on a layout computed before render, so no layout runs in the browser and it server-renders and hydrates. `graph` takes the nodes, edges, tiers and layout a build step produces. Pressing a unit, or Enter on it, focuses it: its direct dependencies, its dependents and the edges to them brighten to `text-primary` while every other mark stays in `border-input`, so every mark clears 3:1, and a panel names them beside the consumer's `renderNodeLink` slot. `egoId` draws one unit's neighbourhood, for a page about it. Focus is `focusedId`, `defaultFocusedId`, `onFocusedIdChange`. Pure helpers ship with it: `egoSubgraph`, `neighbourhood`, `cleanDependencies`, `dependencyEdgeId`, and `fromCompoundLayout`, which adapts a compound layout result (the shape `computeCompoundLayout` returns) to `graph.layout`. `NetworkGraph` gains two optional colours: `GraphEdgeKind.color` paints a kind's edges and their arrowhead at rest, and `GraphGroupRegion.stroke` outlines a box group. Unset, it paints as before (TD-1023).
+- `SchemaForm` renders a controlled form from an object JSON Schema: strings with a `maxLength` counter, string enums as a select, numbers, booleans, nested objects and arrays whose rows add, remove and reorder inside `minItems`/`maxItems`, with per-path `errors` and read-only `lockedIds` (TD-1031).
+- `laneLayout({ lanes, rankEdgeKinds })` lays a `NetworkGraph` out as swimlanes: one full-width `box` band per lane in the order given, columns from the same longest-path ranking as `layeredLayout`, rows stacked inside each band, and a trailing `Other` band for nodes in no lane (TD-1034).
+- `audit:stories` warns on `readable-measure` (DR-TY-09): wrapped text whose mean characters per line, final line excluded, is over 90. The layout collector gains `text.lineChars` (TD-1078).
+- `audit:stories` warns on numerals: `tabular-figures` (DR-TY-04), `numeral-spacing` (DR-TY-14), `numeric-align` (DR-DD-01), `decimal-count` (DR-DD-02) and `ungrouped-digits` (DR-DD-04). The layout collector gains `text.figures` for text holding a digit (TD-940).
+- `KnowledgeList` (`custom/ActiveWork`), a filterable, sortable, paged table of notes and sources across initiatives. A row's title is a link that selects it. The list reports unreadable files in a warning `Alert`, has separate empty and no-match states, and has a `slots.filterBar` that replaces its built-in Input-and-Select filter row. `KnowledgeClassLabel` shows a record class as a categorical dot beside its name. `knowledge-class` owns the record-class vocabulary and accepts singular and plural wire names. `knowledge-filters` holds the `KnowledgeItem` view model, `filterKnowledge`, `knowledgeFacetCounts` and `uniqueKnowledge`. `Link` now activates on Enter when it has no `href`, because react-native-web leaves Enter to a native anchor that is not there. TaskRow's capped tag cell moves into a shared `TagPills` (TP-859a).
+- The phone bottom bar overflows to a More button when the nav holds more categories than fit at
+  60px each: the bar keeps that many less one, and More (`NavMore`) opens a full-width drawer of
+  the rest as further rows of the bar. With everything fitting there is no More, and More never
+  holds a single item. `SideNavItem.pinned` keeps an item in the bar whatever its position, and
+  `workoutNavItems` pins Live. `Drawer` takes `bottomInset` and `onShow` and honours reduced
+  motion; `NavItem` takes `isExpanded` and `pressableRef`. Adds `EllipsisIcon` (VW-1077).
+- `LineChart` and `LineChartPlaceholder` also export from the new `@titan-design/react-ui/line-chart` subpath (TD-1087).
+- `Chip` takes `tone` (`PillTone`), as `Pill` does; it wins over `color` when both are set, and `tone="neutral"` gets the selected-neutral fill (TD-274).
+
+### Changed
+
+- `Button` presses with `scale(0.99)` over 100 ms (was `scale(0.98)` over 150 ms) on every solid, outline and ghost colour and on icon buttons; a link, a disabled or loading button, and any button under `prefers-reduced-motion` keep the colour step and do not move. A `Card` with `onPress` takes its pressed state from its own press events instead of CSS `:active`, so a press that starts on a nested control no longer scales the card. It sets `data-pressed` on web, and under reduced motion it neither lifts on hover nor scales on press (TD-1012).
+- `egoLayout` stops shrinking its rings once two of them are 80 px apart (`MIN_RING_GAP`), so on a phone-width viewport the rings and their labels stay readable and the canvas scrolls instead. Default-safe, no new option: the floor only binds where fitting would have pulled two rings closer than 80 px, so a viewport that already fits (the 720 × 420 story and wider) lays out exactly as before. The `Ego on a phone` story shows a 20-node ego graph at 375 px, and the `Ego (20)` fixture joins `networkGraphFixtures` (TD-1029).
+- `Select`'s placeholder moves from `text-tertiary` to `text-secondary`, which passes AA on the dark plane where tertiary did not. This affects every Select that shows a placeholder. `Select` gains two optional props: `size` (`SelectSize`, `sm | md | lg`), which uses Input's control heights so a Select sits level with an Input, and `isClearable` (default `true`), which hides the clear button when set to `false`. With neither prop set, the trigger renders as before (TP-859a).
+- `AppShell` (and so `WorkoutShell`) moves its built-in nav from the left rail to a bottom bar
+  below the `sm` breakpoint (600px), so a phone's content takes the full width. The wall and
+  every width from 600 up are unchanged, and a replaced `nav` slot stays a rail. `SideNav` and
+  `NavItem` take `placement: 'rail' | 'bar'` (VW-438).
+- `Progress` and `CircularProgress` are named "Progress" when no `accessibilityLabel` or `label` is given. `Spinner` and a loading `Button` hide their inner indicator from assistive tech, so each shows one named progressbar, and a loading `Button` sets `aria-busy`. No visual change (TD-258).
+- The open `Select` dropdown is a `listbox` with `option` rows and `aria-selected`, and the trigger carries `aria-controls` while open. A multi Select's rows are `option`s instead of `checkbox`es, with `aria-multiselectable` on the list; the checkbox square stays as the visual (TD-144).
+- An external `Link` is described as "Opens in a new window" on web, and its ↗ glyph is hidden from assistive tech, so its name is its label (TD-1069).
+- `tailwind.config.js` takes its `tracking-*` scale from the letter-spacing tokens, and `primitiveTypography.letterSpacing.widest` is `0.1em` (was `0.5px`). `tracking-widest` already rendered `0.1em`, so classes render as before; only code reading the primitive sees the new value (TD-7).
+
+### Deprecated
+
+- `ChipProps.color`; use `tone`. It keeps working through `colorToTone`. `ChipGroup`'s `color` is unchanged (TD-274).
+
+### Removed
+
+- Dead theme exports (TD-589): `getDiscreteRainbowColor`, `getThemeCSSVars`, `gluestackConfig`,
+  `ThemeConfig`, `postIt`, `isDark`, `elevationPlane` and `PRESSED_ELEVATION_LEVEL`. `discreteRainbow`
+  stays. `linearGradientStops` is now exported from the theme barrel, as its 0.x changelog entry
+  already said. Consumer greps, each with `git grep -n -w <symbol>` over this repo (outside the
+  files that defined or re-exported it, the API reports and tests) and over titan-platform
+  `origin/main` code files: empty for every symbol removed.
+
+### Fixed
+
+- Pressing a node in `NetworkGraph` or `DependencyGraph` focuses it again when the graph sits partly below the fold, as in a long docs page at desktop width. The graph moved focus to its root with a plain `focus()`, which scrolled the page between the press and the release, so the release landed on another element and no click reached the node. Focus now moves with `preventScroll`, so the page stays put (TD-1024).
+- `TabPanel` wraps a string or number child in themed `Text`, so `<TabPanel>Content 1</TabPanel>` no longer logs the React Native Web "Unexpected text node" error (TD-1064).
+- Text with no `font-*` class (`TableCell`, `Link`, `Avatar` initials and other React Native Web `<Text>`) now renders in the body face instead of the system sans stack; `global.css` sets it on RNW's text reset class, and any `font-*` class still overrides it. `Tab` labels take the sans face explicitly, like `Badge` and `Chip` (TD-1036).
+- `TableCell` keeps string content on one line inside its column and ends it in an ellipsis instead of overflowing into the next column; on web the full value shows as a hover title (TD-1037).
+- `TaskStagePill` renders a stage missing from the stage table as a neutral pill with the raw stage text, instead of throwing (TD-1085).
+- `Autocomplete` now marks its input `aria-invalid` when `errorMessage` is set and links the error or helper text to the input with `aria-describedby`, so screen readers announce the message with the field (TD-247).
+- The `Menu` backdrop is out of the tab order and hidden from assistive tech (`tabindex="-1"`, `aria-hidden`), matching `Popover`, `Select` and `Drawer`; pressing it still closes the menu (TD-1063).
+- Table rows without an `id` get distinct default ids, kept per row object through sorting, filtering and paging, instead of all sharing the id `'undefined'` (TD-832).
+- `BodyMap`, `IntensityBar` and `PrBadge` honour reduced motion: the first two set their value with no 250 ms animation, and `PrBadge` fades in over 150 ms without scaling (TD-227, TD-1065).
+
+### Internal
+
+- Bound the `filterRows` "passes a row iff" property test so it no longer times out under CI load (TD-1061).
+- `pnpm audit:stories` collects each node's `flex-grow`, and `gap-outlier` and `proximity-inversion` skip a gap a flex-grow child spreads: a `flex: 1` cell whose box reaches past its ink into the gap, or an inkless `flex: 1` spacer. A lift row with a `flex: 1` name cell no longer reads as a 41× gap outlier or an inverted group. The `space-between` and auto-margin exemption stays (TD-951).
+- A non-required `pr-visual` workflow captures before and after screenshots of the stories a pull request changes, at 1280 and 390, and uploads them with a manifest (TP-1697).
+- The `pr-visual` manifest lists the stories it selected, with the changed paths that selected each and a `broad` reason when the selection went broad, so a story that fails to capture is visible (TP-4774).
+
 ## [0.23.1] - 2026-10-21
 
 ### Fixed
