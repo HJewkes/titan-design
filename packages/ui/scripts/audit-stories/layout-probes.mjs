@@ -333,33 +333,42 @@ const deltasOf = (a, b) =>
 
 const describeDeltas = (deltas) => deltas.map(({ line, d }) => `${line} Δ${d}`).join(', ')
 
-const alignsOnBaseline = (container, kid) =>
-  kid.layout.alignSelf.includes('baseline') ||
-  (['auto', 'normal'].includes(kid.layout.alignSelf) &&
-    container.layout.alignItems.includes('baseline'))
+// The baseline set a flex row aligns a child by ('first' or 'last'), or null when it does not align
+// the child by a baseline. `first baseline` computes to `baseline`.
+function baselineSet(container, kid) {
+  const { alignSelf } = kid.layout
+  const value = ['auto', 'normal'].includes(alignSelf) ? container.layout.alignItems : alignSelf
+  if (!value.includes('baseline')) return null
+  return value.includes('last') ? 'last' : 'first'
+}
 
-// The baseline a flex row aligns a child by: that of its first in-flow item, descending until text
-// is reached. An item with no baseline of its own (an icon, an image, an empty box) lends its
-// border-box bottom edge instead, as CSS synthesises it, so a child that opens with an icon is
-// aligned by the icon's bottom and not by the label beside it.
-function cssBaseline(node, children) {
+// The baseline a flex row aligns a child by: for the first baseline set, that of its first in-flow
+// item, descending until text is reached and taking the text's first line; for the last set, its
+// last in-flow item and the text's last line. An item with no baseline of its own (an icon, an
+// image, an empty box) lends its border-box bottom edge instead, as CSS synthesises it, so a child
+// that opens with an icon is aligned by the icon's bottom and not by the label beside it.
+function cssBaseline(node, children, set) {
   for (let n = node; n; ) {
-    if (n.text) return n.text.first.baseline
-    const first = (children.get(n.id) ?? []).find(inFlow)
-    if (!first || REPLACED_TAGS.has(n.tag)) return n.box[1] + n.box[3]
-    n = first
+    if (n.text) return n.text[set].baseline
+    const kids = (children.get(n.id) ?? []).filter(inFlow)
+    if (!kids.length || REPLACED_TAGS.has(n.tag)) return n.box[1] + n.box[3]
+    n = set === 'last' ? kids.at(-1) : kids[0]
   }
   return null
+}
+
+function baselineMiss(set, a, b, children) {
+  const d = q(Math.abs(cssBaseline(a, children, set) - cssBaseline(b, children, set)))
+  const name = set === 'last' ? 'last baseline' : 'baseline'
+  return d > ALIGN_TOLERANCE ? `${name} Δ${d} (align-items: ${name})` : null
 }
 
 // Both children are in a flex row with ink; returns the finding's detail, or null.
 function nearMiss(container, [a, b], children) {
   const [ta, tb] = [firstText(a, children), firstText(b, children)]
   const deltas = deltasOf(alignmentLines(a, ta), alignmentLines(b, tb))
-  if (alignsOnBaseline(container, a) && alignsOnBaseline(container, b)) {
-    const d = q(Math.abs(cssBaseline(a, children) - cssBaseline(b, children)))
-    return d > ALIGN_TOLERANCE ? `baseline Δ${d} (align-items: baseline)` : null
-  }
+  const set = baselineSet(container, a)
+  if (set && set === baselineSet(container, b)) return baselineMiss(set, a, b, children)
   const smallest = Math.min(...deltas.map((x) => x.d))
   const sizes = [ta, tb].filter(Boolean).map((t) => t.fontSize)
   const band = Math.min(MAX_BAND, ...sizes.map((s) => s / 2))
@@ -470,13 +479,47 @@ export function spreadsChildren(container, run, axis) {
   )
 }
 
+const grows = (n) => cssPx(n.layout.flexGrow) > 0
+
+// Free space a flex-grow child took on one side: its content edge minus its ink edge. Its own
+// padding is the author's spacing, so it is not counted.
+function grownSpace(n, facing, axis) {
+  if (!grows(n)) return 0
+  const side = axis === 'x' ? (facing === 'after' ? 1 : 3) : facing === 'after' ? 2 : 0
+  const [boxStart, boxEnd] = span(n.box, axis)
+  const [inkStart, inkEnd] = inkSpan(n, axis)
+  const inset = n.pad[side] + n.border[side]
+  return facing === 'after' ? boxEnd - inset - inkEnd : inkStart - boxStart - inset
+}
+
+// An inkless flex-grow sibling (a `flex: 1` spacer) has no run of its own: it sits inside the gap.
+function spacerBetween({ a, b }, axis, siblings) {
+  const [from, to] = [inkSpan(a, axis)[1], inkSpan(b, axis)[0]]
+  return siblings.some((s) => {
+    if (s.ink || !inFlow(s) || !grows(s)) return false
+    const [start, end] = span(s.box, axis)
+    return start >= from - PADDING_TOLERANCE && end <= to + PADDING_TOLERANCE && end > start
+  })
+}
+
+// A flex-grow child (a `flex: 1` name cell) stretches its box over the row's free space while its
+// ink stays put, so the ink gap beside it measures the free space, not the author's spacing.
+export function isGrownGap(container, gap, axis, children) {
+  if (!container.layout.display.includes('flex')) return false
+  return (
+    grownSpace(gap.a, 'after', axis) > PADDING_TOLERANCE ||
+    grownSpace(gap.b, 'before', axis) > PADDING_TOLERANCE ||
+    spacerBetween(gap, axis, children.get(container.id) ?? [])
+  )
+}
+
 export function judgeGapOutlier({ nodes, declared = {} }) {
   const { children } = index(nodes)
   const findings = []
   for (const container of nodes) {
     const { axis, runs } = stackRuns(container, children)
     for (const run of runs.filter((r) => r.length >= 3 && !spreadsChildren(container, r, axis))) {
-      const gaps = runGaps(run, axis)
+      const gaps = runGaps(run, axis).filter((gap) => !isGrownGap(container, gap, axis, children))
       if (gaps.length < 2) continue
       const m = Math.min(...gaps.map((x) => x.g))
       for (const gap of gaps) {
@@ -496,11 +539,16 @@ export function judgeGapOutlier({ nodes, declared = {} }) {
 }
 
 // A child that is itself a stack of two or more inked children: its largest internal gap, or null.
+// A gap a flex-grow child stretched over is free space, not how far apart the author set the items.
 export function innerGap(group, children) {
   const { axis, runs } = stackRuns(group, children)
   const members = runs.flat()
   if (members.length < 2) return null
-  const gaps = runs.flatMap((run) => runGaps(run, axis).map((x) => x.g))
+  const gaps = runs.flatMap((run) =>
+    runGaps(run, axis)
+      .filter((gap) => !isGrownGap(group, gap, axis, children))
+      .map((x) => x.g)
+  )
   return gaps.length ? Math.max(...gaps) : null
 }
 
