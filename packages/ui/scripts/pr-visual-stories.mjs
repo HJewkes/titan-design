@@ -1,7 +1,10 @@
+import { execFileSync } from 'node:child_process'
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { isDeepStrictEqual } from 'node:util'
 
 import { isEntryPoint } from './lib/entry.mjs'
-import { fetchChangedPaths, firstRenderedPath } from './visual-paths.mjs'
+import { API_FILE_CAP, fetchChangedPaths, firstRenderedPath } from './visual-paths.mjs'
 
 /**
  * Picks the stories the `pr-visual` workflow captures before and after a pull request (TP-1697).
@@ -9,24 +12,35 @@ import { fetchChangedPaths, firstRenderedPath } from './visual-paths.mjs'
  * compose it one level up. Generated metadata that renders nothing is ignored, and a helper or
  * secondary story file selects the catalogued entries of its own directory (TP-6757). A global
  * (Tailwind, tokens, Storybook config, dependencies) could change any story, and so could a path
- * outside every catalogued directory, so either gives `broad` and the reason says which. Over the
- * cap, the first stories in a fixed order are captured and the truncation is recorded.
+ * outside every catalogued directory, so either gives `broad` and the reason says which; a broad
+ * selection still captures the first stories, so the seat has pairs to read. Over the
+ * cap, the first stories in a fixed order are captured and the truncation is recorded. A path is
+ * classified by name, except the few `inertPaths` clears by reading the change (TP-6890).
  */
 export const DEFAULT_CAP = 40
 
 // A change to the capture pipeline itself renders one fixed story, so the pipeline's own PR
-// proves it end to end.
+// proves it end to end. The pipeline includes the modules its scripts import.
 const PIPELINE_PATHS = [
   /^\.github\/workflows\/pr-visual\.yml$/,
   /^packages\/ui\/scripts\/pr-visual-[a-z]+\.mjs$/,
+  /^packages\/ui\/scripts\/(visual-paths|lib\/entry)\.mjs$/,
 ]
 export const PIPELINE_CANARY = 'components-molecules-button--primary'
 
-// Generated files no story reads; the CI visual job still runs on them, the capture does not.
+// RENDERED_UI_PATTERNS is CI's trigger list and over-includes on purpose. These are the paths
+// in it that no story reads: generated metadata, and test and CI support (TP-6766). Only
+// src/test/fixtures is imported by stories, so it stays rendered.
 const NON_STORY_PATHS = [
   /^packages\/ui\/src\/arch\/[^/]+\.json$/,
   /\/__snapshots__\/[^/]+\.snap$/,
-  /^packages\/ui\/tests\/visual\/.*\.(png|json)$/,
+  /^packages\/ui\/src\/test\/(?!fixtures\/)/,
+  /^packages\/ui\/tests\//,
+  /^packages\/ui\/specimen\//,
+  /^packages\/ui\/(playwright[^/]*|vitest[^/]*)\.config\.[^/]+$/,
+  /^packages\/ui\/scripts\//,
+  /^turbo\.json$/,
+  /^\.github\//,
 ]
 
 const GLOBAL_PATHS = [
@@ -35,6 +49,196 @@ const GLOBAL_PATHS = [
   /^packages\/ui\/\.storybook\//,
   /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$/,
 ]
+
+const matches = (patterns, path) => patterns.some((pattern) => pattern.test(path))
+
+const UI_MANIFEST = 'packages/ui/package.json'
+const NO_PATHS = new Set()
+
+const parseJson = (text) => {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+const withoutExports = (pkg) => ({ ...pkg, exports: undefined })
+
+/** Whether `head` differs from `base` in its `exports` map alone; unparsable counts as more. */
+const changesExportsOnly = (base, head) =>
+  Boolean(base && head) && isDeepStrictEqual(withoutExports(base), withoutExports(head))
+
+const UI_SRC = 'packages/ui/src/'
+const RESOLVED_SUFFIXES = ['', '.ts', '.tsx', '.js', '/index.ts', '/index.tsx']
+const WALKED = /\.(tsx?|jsx?|mjs|mdx)$/
+// What a story can render from: every story file and Storybook's own config (catalog entries are
+// roots too, passed in).
+const RENDER_ROOT =
+  /^packages\/ui\/(src\/.*\.stories\.(ts|tsx|mdx)|\.storybook\/.*\.(tsx?|jsx?|mjs))$/
+// An import or re-export with its clause shape spelled out, so one match never spans two statements.
+const MODULE_STATEMENT =
+  /\b(?:import|export)\s+(type\s+)?(?:(?:[\w$]+\s*,\s*)?(?:\{[^}]*\}|\*(?:\s+as\s+[\w$]+)?|[\w$]+)\s+from\s+)?['"]([^'"]+)['"]/g
+const DYNAMIC_IMPORT = /\bimport\s*\(\s*['"]([^'"]+)['"]/g
+const REEXPORT =
+  /export\s+(?:type\s+)?(?:\{[^}]*\}|\*(?:\s+as\s+[\w$]+)?)\s+from\s+['"]([^'"]+)['"];?/g
+
+function joinPath(dir, specifier) {
+  const resolved = []
+  for (const part of [...dir.split('/'), ...specifier.split('/')])
+    if (part === '..') resolved.pop()
+    else if (part !== '.') resolved.push(part)
+  return resolved.join('/')
+}
+
+/** The specifiers `source` loads at runtime; type-only statements are erased, so they load none. */
+function runtimeSpecifiers(source) {
+  const statics = [...source.matchAll(MODULE_STATEMENT)].filter((match) => !match[1])
+  const dynamics = [...source.matchAll(DYNAMIC_IMPORT)]
+  return [...statics.map((match) => match[2]), ...dynamics.map((match) => match[1])]
+}
+
+/** The repo file `specifier` names from `file`, undefined for a package; throws when it names none. */
+function resolveIn(files, file, specifier) {
+  // A Vite query such as `?raw` changes how the file loads, not which file it is.
+  const path = specifier.replace(/\?.*$/, '')
+  const local = path.startsWith('@/')
+    ? `${UI_SRC}${path.slice(2)}`
+    : path.startsWith('.')
+      ? joinPath(dirOf(file), path)
+      : undefined
+  if (local === undefined) return undefined
+  const found = RESOLVED_SUFFIXES.map((suffix) => `${local}${suffix}`).find((p) => files.has(p))
+  if (!found) throw new Error(`${file} imports ${specifier}, which names no file`)
+  return found
+}
+
+/** The runtime import graph of the head tree: each file's resolved targets, package imports as undefined. */
+function importGraph(files, readHead) {
+  const edges = new Map()
+  return (file) => {
+    if (!edges.has(file)) {
+      const source = WALKED.test(file) ? (readHead(file) ?? '') : ''
+      edges.set(
+        file,
+        runtimeSpecifiers(source).map((s) => resolveIn(files, file, s))
+      )
+    }
+    return edges.get(file)
+  }
+}
+
+function reachableFrom(roots, edgesOf) {
+  const reached = new Set(roots)
+  for (const file of reached)
+    for (const target of edgesOf(file)) if (target !== undefined) reached.add(target)
+  return reached
+}
+
+/** Whether `file` is a .ts module that loads, however indirectly, only other repo .ts modules. */
+function pureCheck(edgesOf) {
+  const verdicts = new Map()
+  const isPure = (file) => {
+    if (!verdicts.has(file)) {
+      // Provisional while the walk is inside `file`, so an import cycle ends.
+      verdicts.set(file, true)
+      verdicts.set(file, file.endsWith('.ts') && edgesOf(file).every((t) => t && isPure(t)))
+    }
+    return verdicts.get(file)
+  }
+  return isPure
+}
+
+/** The runs of lines `head` inserts into `base`, or undefined when it also removes or edits one. */
+function insertedRuns(base, head) {
+  const before = base.split('\n')
+  const runs = [[]]
+  let next = 0
+  for (const line of head.split('\n'))
+    if (next < before.length && line === before[next]) {
+      next++
+      runs.push([])
+    } else runs.at(-1).push(line)
+  if (next < before.length) return undefined
+  return runs.filter((run) => run.length > 0).map((run) => run.join('\n'))
+}
+
+/** The modules `run` re-exports, or undefined when it holds anything besides re-exports. */
+const reexportedSpecifiers = (run) =>
+  run.replace(REEXPORT, '').trim() === ''
+    ? [...run.matchAll(REEXPORT)].map((match) => match[1])
+    : undefined
+
+/**
+ * The content rules for changed `.ts` modules a story's path pattern covers: one is inert when it
+ * is pure (`pureCheck`) and no catalog entry, story or Storybook config reaches it at runtime, or
+ * when its change only inserts re-exports of pure modules, which leaves every binding an existing
+ * importer reads as it was. Any read or resolution that fails throws, so nothing is cleared.
+ */
+function moduleRules({ readBase, readHead, headFiles, entries }) {
+  const edgesOf = importGraph(headFiles, readHead)
+  const isPure = pureCheck(edgesOf)
+  const entryFiles = new Set(entries.map((entry) => entry.file))
+  let reached
+  const reaches = (path) => {
+    const roots = [...headFiles].filter((file) => entryFiles.has(file) || RENDER_ROOT.test(file))
+    reached ??= reachableFrom(roots, edgesOf)
+    return reached.has(path)
+  }
+  const onlyAddsPureReexports = (path) => {
+    const [base, head] = [readBase(path), readHead(path)]
+    const runs = base !== undefined && head !== undefined && insertedRuns(base, head)
+    const specifiers = runs && runs.map(reexportedSpecifiers)
+    if (!specifiers || specifiers.length === 0 || specifiers.includes(undefined)) return false
+    return specifiers.flat().every((s) => {
+      const target = resolveIn(headFiles, path, s)
+      return target !== undefined && isPure(target)
+    })
+  }
+  return (path) =>
+    headFiles.has(path) && (onlyAddsPureReexports(path) || (isPure(path) && !reaches(path)))
+}
+
+/**
+ * The changed paths whose content shows that no story renders them, though their path is a
+ * global or a story's (TP-6890): `packages/ui/package.json` when only its `exports` map changed,
+ * and a `.ts` module `moduleRules` clears. `readBase` and `readHead` give a file's text before and
+ * after, undefined where it is absent; `headFiles` lists the head tree; `entries` is the catalog's.
+ */
+export function inertPaths(changedPaths, readers) {
+  const { readBase, readHead } = readers
+  const isInertModule = moduleRules(readers)
+  const isInert = (path) =>
+    path === UI_MANIFEST
+      ? changesExportsOnly(parseJson(readBase(path)), parseJson(readHead(path)))
+      : pathRole(path) === 'story' && path.endsWith('.ts') && isInertModule(path)
+  return new Set(changedPaths.filter(isInert))
+}
+
+/**
+ * What a changed path is to the capture: `pipeline`, `global` (could change any story), `story`
+ * (a story renders it), `non-story` (CI reads it, no story does), or undefined outside CI's
+ * trigger list. `inert` holds the paths `inertPaths` cleared by content. The one place a path is
+ * classified, so selection and the seat check agree.
+ */
+export function pathRole(path, inert = NO_PATHS) {
+  if (matches(PIPELINE_PATHS, path)) return 'pipeline'
+  if (!firstRenderedPath([path])) return undefined
+  if (inert.has(path)) return 'non-story'
+  if (matches(GLOBAL_PATHS, path)) return 'global'
+  return matches(NON_STORY_PATHS, path) ? 'non-story' : 'story'
+}
+
+const isPipeline = (path) => pathRole(path) === 'pipeline'
+const rendersStory = (path, inert) => ['story', 'global'].includes(pathRole(path, inert))
+
+/**
+ * Whether a change touches a path a story renders, so a run that shows nothing for it is a
+ * failure for the seat to diagnose rather than an owner gate with nothing to look at (TP-6766).
+ * A list at the API cap is incomplete, so it may hide a rendered path and counts as one.
+ */
+export const changesStories = (changedPaths, inert = NO_PATHS) =>
+  changedPaths.length >= API_FILE_CAP ||
+  changedPaths.some((path) => rendersStory(path, inert) || isPipeline(path))
 
 const owns = (entry, path) => entry.file === path || entry.sources?.status === path
 const dirOf = (path) => path.slice(0, path.lastIndexOf('/'))
@@ -48,12 +252,7 @@ const IMPORT_SPECIFIER = /(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g
 function importsPath(file, source, path) {
   const target = stem(path)
   for (const [, specifier] of source.matchAll(IMPORT_SPECIFIER)) {
-    const parts = [...dirOf(file).split('/'), ...specifier.split('/')]
-    const resolved = []
-    for (const part of parts)
-      if (part === '..') resolved.pop()
-      else if (part !== '.') resolved.push(part)
-    const joined = stem(resolved.join('/'))
+    const joined = stem(joinPath(dirOf(file), specifier))
     if (joined === target || `${joined}/index` === target) return true
   }
   return false
@@ -79,13 +278,13 @@ function directoryOwners(path, entries, readSource) {
 function ownersOf(path, entries, readSource) {
   const direct = entries.filter((entry) => owns(entry, path))
   if (direct.length > 0) return direct
-  if (GLOBAL_PATHS.some((pattern) => pattern.test(path))) return []
+  if (matches(GLOBAL_PATHS, path)) return []
   const secondary = secondaryStoryOwners(path, entries)
   return secondary.length > 0 ? secondary : directoryOwners(path, entries, readSource)
 }
 
 function broadReason(unowned) {
-  const global = unowned.find((path) => GLOBAL_PATHS.some((pattern) => pattern.test(path)))
+  const global = unowned.find((path) => matches(GLOBAL_PATHS, path))
   if (global)
     return `${global} is a global (Tailwind, tokens, Storybook config or dependencies) that can change any story, so no story subset is captured`
   return `${unowned[0]} maps to no catalog entry`
@@ -139,23 +338,49 @@ function attribute(rendered, entries, readSource) {
 }
 
 /**
+ * A change that cannot be narrowed captures the first `cap` stories rather than none, so the seat
+ * has pairs to look at: stories of the entries it did reach first, then every catalogued story by
+ * id. Truncation is recorded when the catalog is larger than the cap.
+ */
+function broadSelection({ attribution, unowned, entries, pipelinePaths, cap }) {
+  const reached = orderedStories(reachedEntries(attribution, entries), pipelinePaths)
+  const known = new Set(reached.map((item) => item.story))
+  const rest = entries
+    .flatMap((entry) => entry.storyIds)
+    .filter((id) => !known.has(id))
+    .sort(byCodeUnit)
+  const ordered = [...reached, ...[...new Set(rest)].map((story) => ({ story, paths: [] }))]
+  const selected = ordered.slice(0, cap).sort((a, b) => byCodeUnit(a.story, b.story))
+  const over = ordered.length > cap
+  const scope = over ? `the first ${cap} of ${ordered.length}` : `all ${ordered.length}`
+  const reason = `${broadReason(unowned)}; capturing ${scope} stories (changed entries first, then every story by id)`
+  return {
+    broad: true,
+    storyIds: selected.map((item) => item.story),
+    selected,
+    unowned,
+    ...(over && { truncated: { reached: ordered.length, cap } }),
+    reason,
+  }
+}
+
+/**
  * `{ storyIds, selected, reason, truncated? }` for the stories a change reaches, or
- * `{ broad: true, storyIds: [], unowned, reason }` when it cannot be narrowed. `catalog` is
- * `src/arch/component-catalog.json`; `readSource(file)` returns a catalogued file's text.
+ * `{ broad: true, storyIds, selected, unowned, truncated, reason }` when it cannot be narrowed. `catalog` is
+ * `src/arch/component-catalog.json`; `readSource(file)` returns a catalogued file's text, and
+ * `inert` the paths `inertPaths` cleared.
  */
 export function storiesFor(
   changedPaths,
   catalog,
-  { cap = DEFAULT_CAP, readSource = () => '' } = {}
+  { cap = DEFAULT_CAP, readSource = () => '', inert = NO_PATHS } = {}
 ) {
   const entries = catalog.entries
-  const pipelinePaths = changedPaths.filter((path) => PIPELINE_PATHS.some((p) => p.test(path)))
-  const rendered = changedPaths.filter(
-    (path) => firstRenderedPath([path]) && !NON_STORY_PATHS.some((pattern) => pattern.test(path))
-  )
+  const pipelinePaths = changedPaths.filter(isPipeline)
+  const rendered = changedPaths.filter((path) => rendersStory(path, inert))
   const { attribution, unowned } = attribute(rendered, entries, readSource)
   if (unowned.length > 0)
-    return { broad: true, storyIds: [], selected: [], unowned, reason: broadReason(unowned) }
+    return broadSelection({ attribution, unowned, entries, pipelinePaths, cap })
 
   const ordered = orderedStories(reachedEntries(attribution, entries), pipelinePaths)
   if (ordered.length === 0)
@@ -176,6 +401,34 @@ const readRepoFile = (file) => {
   }
 }
 
+const git = (...args) =>
+  execFileSync('git', ['-C', fileURLToPath(new URL('../../../', import.meta.url)), ...args], {
+    encoding: 'utf8',
+  })
+const treeFiles = (rev) => new Set(git('ls-tree', '-r', '-z', '--name-only', rev).split('\0'))
+const readIn = (rev, files) => (file) =>
+  files.has(file) ? git('show', `${rev}:${file}`) : undefined
+
+/**
+ * `inertPaths` for a merge commit, `HEAD` in CI's selector tree; its first parent is the base the
+ * PR merges into. A read that fails clears nothing, so every path keeps the role its name gives it.
+ */
+export function inertAtMerge(paths, entries, merge = 'HEAD') {
+  try {
+    const headFiles = treeFiles(merge)
+    const readers = {
+      readBase: readIn(`${merge}^1`, treeFiles(`${merge}^1`)),
+      readHead: readIn(merge, headFiles),
+      headFiles,
+      entries,
+    }
+    return inertPaths(paths, readers)
+  } catch (error) {
+    console.log(`pr-visual-stories: classifying by path only (${error.message})`)
+    return NO_PATHS
+  }
+}
+
 async function select({ GITHUB_REPOSITORY, PR_NUMBER, GITHUB_TOKEN }) {
   const catalog = JSON.parse(
     readFileSync(new URL('../src/arch/component-catalog.json', import.meta.url), 'utf8')
@@ -186,15 +439,22 @@ async function select({ GITHUB_REPOSITORY, PR_NUMBER, GITHUB_TOKEN }) {
       pr: PR_NUMBER,
       token: GITHUB_TOKEN,
     })
-    return storiesFor(paths, catalog, { readSource: readRepoFile })
+    const inert = inertAtMerge(paths, catalog.entries)
+    const selection = storiesFor(paths, catalog, { readSource: readRepoFile, inert })
+    return { ...selection, inert: [...inert], changesStories: changesStories(paths, inert) }
   } catch (error) {
-    return { storyIds: [], reason: `could not list changed paths (${error.message})` }
+    return {
+      storyIds: [],
+      changesStories: true,
+      reason: `could not list changed paths (${error.message})`,
+    }
   }
 }
 
 async function main() {
   const selection = await select(process.env)
   console.log(`pr-visual-stories: ${selection.reason}`)
+  for (const path of selection.inert ?? []) console.log(`  renders nothing by content: ${path}`)
   for (const path of selection.unowned ?? []) console.log(`  unowned: ${path}`)
   for (const id of selection.storyIds) console.log(`  ${id}`)
   writeFileSync(process.env.STORIES_FILE, JSON.stringify(selection))

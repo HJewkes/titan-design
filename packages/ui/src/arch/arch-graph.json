@@ -5756,6 +5756,41 @@
       "standard": false
     },
     {
+      "name": "navIcons",
+      "file": "packages/ui/src/components/icons/navIcons.tsx",
+      "dir": "icons",
+      "family": "icons",
+      "exports": [
+        "EllipsisIcon"
+      ],
+      "libDependents": 1,
+      "storyRefs": 0,
+      "xproj": {
+        "mobile": 0,
+        "mcp": 0,
+        "dash": 0,
+        "audiobook": 0,
+        "total": 0
+      },
+      "dependsOn": [
+        "SvgIcon",
+        "statusIcons"
+      ],
+      "leak": {
+        "rawView": 0,
+        "rawText": 0,
+        "inlineStyle": 0,
+        "rawHex": 0,
+        "loc": 19,
+        "score": 0
+      },
+      "tier": "organism",
+      "verdict": "keep-internal",
+      "deadByAssociation": false,
+      "audited": "unaudited",
+      "standard": false
+    },
+    {
       "name": "NavItem",
       "file": "packages/ui/src/components/shell/NavItem.tsx",
       "dir": "shell",
@@ -5785,6 +5820,46 @@
         "score": 4
       },
       "tier": "molecule",
+      "verdict": "keep-internal",
+      "deadByAssociation": false,
+      "audited": "unaudited",
+      "standard": false
+    },
+    {
+      "name": "NavMore",
+      "file": "packages/ui/src/components/shell/NavMore.tsx",
+      "dir": "shell",
+      "family": "shell",
+      "exports": [
+        "NavMore",
+        "NavMoreProps",
+        "useFocusReturn",
+        "OverflowRows"
+      ],
+      "libDependents": 1,
+      "storyRefs": 1,
+      "xproj": {
+        "mobile": 0,
+        "mcp": 0,
+        "dash": 0,
+        "audiobook": 0,
+        "total": 0
+      },
+      "dependsOn": [
+        "Drawer",
+        "NavItem",
+        "SideNav",
+        "navIcons"
+      ],
+      "leak": {
+        "rawView": 2,
+        "rawText": 0,
+        "inlineStyle": 2,
+        "rawHex": 0,
+        "loc": 153,
+        "score": 6
+      },
+      "tier": "organism",
       "verdict": "keep-internal",
       "deadByAssociation": false,
       "audited": "unaudited",
