@@ -8,5 +8,6 @@ export * from './TopBar'
 // S2 · Side nav family.
 export * from './NavItem'
 export * from './SideNav'
+export * from './NavMore'
 // S3 · App shell — composes the nav + top-bar chrome over a content slot.
 export * from './AppShell'
