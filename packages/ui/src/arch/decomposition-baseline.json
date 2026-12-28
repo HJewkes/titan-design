@@ -18,7 +18,7 @@
     "complexity": 19
   },
   "components/custom/Workout/BodyMap.tsx": {
-    "file-lines": 300
+    "file-lines": 295
   },
   "components/custom/Workout/BodyMapDetailPanel.tsx": {
     "file-lines": 522
@@ -235,11 +235,8 @@
   "components/ui/form-field/FormField.tsx#FormField": {
     "complexity": 20
   },
-  "components/ui/indicator/Indicator.tsx#Indicator": {
-    "complexity": 16
-  },
   "components/ui/input/Input.tsx#Input": {
-    "complexity": 31,
+    "complexity": 29,
     "props": 15
   },
   "components/ui/input/Input.tsx#PasswordInput": {
