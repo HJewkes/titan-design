@@ -2436,9 +2436,6 @@
   "pages-workoutshell--default dark": {
     "#888684|#252321": 1
   },
-  "pages-workoutshell--with-content dark": {
-    "#888684|#252321": 1
-  },
   "pages-workoutshell--with-content light": {
     "#22a444|#d4d1ce": 1
   },
