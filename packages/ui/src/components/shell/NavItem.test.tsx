@@ -49,6 +49,12 @@ describe('NavItem', () => {
     expect(screen.getByTestId('nav-item-accent')).toBeInTheDocument()
   })
 
+  it('puts the accent bar along the top edge in a bottom bar', () => {
+    render(<NavItem icon={icon} label="Live" active placement="bar" />)
+    const accent = capturedByNode.get(screen.getByTestId('nav-item-accent'))?.split(/\s+/)
+    expect(accent).toEqual(expect.arrayContaining(['top-0', 'h-[3px]', 'w-[20px]']))
+  })
+
   it('hides the accent bar when inactive', () => {
     render(<NavItem icon={icon} label="Live" />)
     expect(screen.queryByTestId('nav-item-accent')).toBeNull()
