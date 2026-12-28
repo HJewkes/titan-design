@@ -18,6 +18,7 @@ import * as React$1 from 'react';
 import React__default from 'react';
 import * as react_jsx_runtime from 'react/jsx-runtime';
 import { ReactNode } from 'react';
+import { Ref } from 'react';
 import { RefObject } from 'react';
 import { StyleProp } from 'react-native';
 import { TextInput } from 'react-native';
@@ -1748,12 +1749,14 @@ export type DrawerPlacement = 'left' | 'right' | 'top' | 'bottom';
 
 // @public (undocumented)
 export interface DrawerProps extends ViewProps {
+    bottomInset?: number;
     // (undocumented)
     children?: React__default.ReactNode;
     className?: string;
     closeOnOverlayClick?: boolean;
     isOpen: boolean;
     onClose: () => void;
+    onShow?: () => void;
     placement?: DrawerPlacement;
     showCloseButton?: boolean;
     size?: DrawerSize;
@@ -1804,6 +1807,9 @@ export const ELEVATION_PLANE: Record<ElevationLevel, SurfaceLevel>;
 
 // @public
 export type ElevationLevel = -2 | -1 | 0 | 1 | 2 | 3 | 4 | 5;
+
+// @public
+export function EllipsisIcon(props: IconProps): react_jsx_runtime.JSX.Element;
 
 // @public
 export const EMPTY_KNOWLEDGE_FILTERS: KnowledgeFilters;
@@ -2624,6 +2630,7 @@ export interface GraphEdge {
 
 // @public
 export interface GraphEdgeKind {
+    color?: ColorToken;
     id: string;
     label: string;
     stroke?: 'solid' | 'dashed';
@@ -2644,6 +2651,7 @@ export interface GraphGroupRegion {
     label: string;
     nodeIds: readonly string[];
     radius: number;
+    stroke?: ColorToken;
     variant: 'region' | 'ring' | 'box';
 }
 
@@ -3574,7 +3582,10 @@ export interface MarkdownProseProps {
     body: string;
     // (undocumented)
     className?: string;
+    highlight?: ProseHighlighter;
+    inline?: boolean;
     linkers?: ProseLinker[];
+    renderLink?: (link: ProseLink) => ReactNode;
     size?: ProseSize;
     // (undocumented)
     testID?: string;
@@ -3989,12 +4000,33 @@ export interface NavItemProps {
     // (undocumented)
     className?: string;
     icon: ReactNode;
+    isExpanded?: boolean;
     label: string;
     live?: boolean;
     liveLabel?: string;
     // (undocumented)
     onPress?: () => void;
+    placement?: NavPlacement;
+    pressableRef?: Ref<View>;
 }
+
+// @public
+export function NavMore(input: NavMoreProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface NavMoreProps {
+    accentBarClassName?: string;
+    accentClassName?: string;
+    activeKey: string;
+    bottomInset?: number;
+    items: SideNavItem[];
+    label?: string;
+    liveKey?: string | null;
+    onNavigate?: (key: string) => void;
+}
+
+// @public
+export type NavPlacement = 'rail' | 'bar';
 
 // @public
 export function NetworkGraph(input: NetworkGraphProps): react_jsx_runtime.JSX.Element;
@@ -4240,6 +4272,9 @@ export type PillTone = 'neutral' | 'brand' | 'brand-secondary' | 'success' | 'wa
 
 // @public (undocumented)
 export type PillVariant = 'solid' | 'subtle' | 'outline' | 'clear';
+
+// @public
+export function plainInline(text: string): string;
 
 // @public
 export const PLANE_ORDER: readonly ["frame", "background", "base", "elevated", "raised", "overlay"];
@@ -4600,19 +4635,48 @@ export type ProgressStepsVariant = 'dots' | 'rail';
 // @public (undocumented)
 export type ProgressVariant = 'linear' | 'circular';
 
+// @public
+export function ProseAnchor(input: ProseAnchorProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface ProseAnchorProps extends ProseLink {
+    onPress?: () => void;
+}
+
 // @public (undocumented)
 export interface ProseBlock {
     align?: TableAlign[];
+    children?: ProseBlock[];
     header?: string[];
+    id?: string;
+    kind?: ProseCalloutKind;
     lang?: string;
+    level?: number;
+    n?: number;
+    ordered?: true;
     rows?: string[][];
     text: string;
+    title?: string;
     // (undocumented)
     type: ProseBlockType;
 }
 
 // @public (undocumented)
-export type ProseBlockType = 'h1' | 'h2' | 'h3' | 'li' | 'p' | 'code' | 'table';
+export type ProseBlockType = 'h1' | 'h2' | 'h3' | 'li' | 'p' | 'code' | 'table' | 'callout';
+
+// @public
+export type ProseCalloutKind = 'tip' | 'info' | 'warning' | 'danger';
+
+// @public
+export type ProseHighlighter = (code: string, lang: string) => ReactNode;
+
+// @public
+export interface ProseLink {
+    children: ReactNode;
+    href: string;
+    isExternal: boolean;
+    label: string;
+}
 
 // @public
 export interface ProseLinker {
@@ -4884,6 +4948,9 @@ export function roundWeight(weight: number): number;
 
 // @public
 export function rpeColor(rpe: number): string;
+
+// @public
+export function safeHref(url: string): string | null;
 
 // @public
 export type SamplePhase = 'concentric' | 'eccentric' | 'hold' | 'idle';
@@ -5740,6 +5807,7 @@ export interface SideNavItem {
     icon: ReactNode;
     key: string;
     label: string;
+    pinned?: boolean;
 }
 
 // @public (undocumented)
@@ -5753,6 +5821,7 @@ export interface SideNavProps {
     items: SideNavItem[];
     liveKey?: string | null;
     onNavigate?: (key: string) => void;
+    placement?: NavPlacement;
 }
 
 // @public
@@ -5846,6 +5915,9 @@ export interface SkeletonTextProps {
 
 // @public (undocumented)
 export type SkeletonVariant = 'text' | 'circle' | 'rect' | 'rounded';
+
+// @public
+export function slugify(text: string): string;
 
 // @public
 export function smoothPath(pts: Pt[]): string;

@@ -13,7 +13,7 @@ newer push replaces a run still queued, so a burst of merges tests the tip once.
 | Job        | Runs on                                                                            | What it runs                                                                                                                                               |
 | ---------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `build`    | Node 22 (single-entry matrix)                                                      | Install, then the steps below                                                                                                                              |
-| `visual`   | Playwright container, Node 22                                                      | Layer 3 parity, offline fonts, Layer 1 and 2 baselines, interaction                                                                                        |
+| `visual`   | Playwright container, Node 22                                                      | Layer 3 parity, token resolution, offline fonts, Layer 1 and 2 baselines, interaction                                                                      |
 | `contrast` | Playwright container, Node 22; a three-shard matrix (`contrast 1/3` to `3/3`)      | axe `color-contrast` in both themes: on a PR the stories its diff reaches, on `main` every story (`--shard=i/3`); each shard uploads `contrast-report-<i>` |
 | `check`    | Playwright container, Node 22; always runs; needs `build`, `visual` and `contrast` | all-green over `needs`, then audit, stories axe and play functions (see below)                                                                             |
 
@@ -51,6 +51,7 @@ them in `inputs` with `$TURBO_ROOT$` (as `test:unit` and `test:unit:ci` do in `t
 | Step                         | Script (package `@titan-design/react-ui`) |
 | ---------------------------- | ----------------------------------------- |
 | Layer 3 HTML vs React parity | `test:visual:compare`                     |
+| Token resolution             | `test:visual:tokens`                      |
 | Offline fonts                | `test:offline-fonts`                      |
 | Capture proof                | `test:capture`                            |
 | Layer 1 component baselines  | `test:visual:baseline`                    |
@@ -163,6 +164,12 @@ Set in `packages/ui/vitest.config.ts` under `coverage.thresholds`: 80% statement
 and lines, over `src/components/**` (stories, tests and `index.ts` excluded). Set a threshold from measured
 coverage (`pnpm exec vitest run --coverage` in `packages/ui`), not from a target, and raise it as coverage
 grows.
+
+## API reports
+
+`pnpm api:check` (in `verify:unit`, after the build) runs API Extractor on each built entry's d.ts and
+fails when `packages/ui/api/<entry>.api.md` differs or is missing. After changing an export, run
+`pnpm --filter @titan-design/react-ui api:update` and commit the reports.
 
 ## Bundle budget
 
