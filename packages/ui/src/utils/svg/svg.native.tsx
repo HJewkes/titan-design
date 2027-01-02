@@ -2,7 +2,15 @@
  * The native half of `svg.tsx`: the same names and the same props, drawn by react-native-svg.
  * Callers write web svg props once; this file maps the few that react-native-svg does not take.
  */
-import type { ComponentProps, ComponentType } from 'react'
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  type ComponentProps,
+  type ComponentType,
+  type ReactNode,
+} from 'react'
+import { processColor } from 'react-native'
 import * as NativeSvg from 'react-native-svg'
 import { resolveColor } from '../../theme/resolve-color'
 
@@ -71,13 +79,35 @@ export const Line = nativeElement('line', NativeSvg.Line)
 export const Polygon = nativeElement('polygon', NativeSvg.Polygon)
 export const Mask = nativeElement('mask', NativeSvg.Mask)
 export const Defs = nativeElement('defs', NativeSvg.Defs)
-export const LinearGradient = nativeElement('linearGradient', NativeSvg.LinearGradient)
 export const Stop = nativeElement('stop', NativeSvg.Stop)
 export const ClipPath = nativeElement('clipPath', NativeSvg.ClipPath)
 export const Pattern = nativeElement('pattern', NativeSvg.Pattern)
 export const Filter = nativeElement('filter', NativeSvg.Filter)
 export const FeDropShadow = nativeElement('feDropShadow', NativeSvg.FeDropShadow)
 export const SvgText = nativeElement('text', NativeSvg.Text)
+
+function opacityValue(opacity: string | number = 1): number {
+  const value = parseFloat(String(opacity))
+  const fraction = String(opacity).trim().endsWith('%') ? value / 100 : value
+  return Number.isNaN(fraction) ? 1 : Math.min(1, Math.max(0, fraction))
+}
+
+/** The web multiplies a stop's colour alpha by its opacity; react-native-svg drops the alpha. */
+function foldStopAlpha(child: ReactNode): ReactNode {
+  if (!isValidElement<ComponentProps<'stop'>>(child)) return child
+  const { stopColor, stopOpacity } = child.props
+  const color = processColor(stopColor)
+  if (typeof color !== 'number') return child
+  const alpha = (color >>> 24) / 255
+  return cloneElement(child, { stopOpacity: opacityValue(stopOpacity) * alpha })
+}
+
+const GradientElement = nativeElement('linearGradient', NativeSvg.LinearGradient)
+
+/** Changes the stops here because react-native-svg reads their props without rendering them. */
+export function LinearGradient({ children, ...props }: ComponentProps<'linearGradient'>) {
+  return <GradientElement {...props}>{Children.map(children, foldStopAlpha)}</GradientElement>
+}
 
 export function Title(_props: ComponentProps<'title'>) {
   return null

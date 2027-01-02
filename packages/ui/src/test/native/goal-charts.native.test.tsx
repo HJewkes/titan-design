@@ -7,6 +7,7 @@ import {
   GoalTrajectoryTreatment,
 } from '../../components/custom/Workout/GoalTrajectoryChart'
 import { GoalWeekColumnsChart } from '../../components/custom/Workout/GoalWeekColumnsChart'
+import { DEPTH } from '../../components/custom/Workout/GoalTrajectoryPlotDefs'
 import { SetLossStrip } from '../../components/custom/Workout/SetLossStrip'
 import { hostProps, propsOf, webElements } from './react-native-stub'
 
@@ -56,6 +57,14 @@ function defined(): string[] {
     (element) => hostProps.get(`RNSVG${element}`) ?? []
   )
   return [...new Set(names.map(({ name }) => name as string))].sort()
+}
+
+/** Opacity of a gradient's first stop, which react-native-svg packs into the colour's top byte. */
+function firstStopAlpha(idPrefix: string): number {
+  const gradient = hostProps
+    .get('RNSVGLinearGradient')
+    ?.find(({ name }) => String(name).startsWith(idPrefix))?.gradient as number[]
+  return (gradient[1] >>> 24) / 255
 }
 
 let warn: MockInstance<typeof console.warn>
@@ -109,6 +118,15 @@ describe('goal charts on native', () => {
       .get('RNSVGLinearGradient')
       ?.find(({ name }) => String(name).startsWith('gtc-band-fill'))
     expect((band?.gradient as number[]).filter((_, i) => i % 2 === 0)).toEqual([0, 0.5, 1])
+  })
+
+  it.each([
+    { name: 'the trajectory chart', draw: () => <GoalTrajectoryChart {...chart} /> },
+    { name: 'the week columns', draw: () => <GoalWeekColumnsChart {...mini} /> },
+  ])('shades the plane of $name at the strength the web draws', ({ draw }) => {
+    render(draw())
+    expect(firstStopAlpha('gtc-top')).toBeCloseTo(DEPTH.topInner.opacity, 2)
+    expect(firstStopAlpha('gtc-left')).toBeCloseTo(DEPTH.leftInner.opacity, 2)
   })
 
   it('draws the finished line and points at once', () => {
