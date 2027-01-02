@@ -7,7 +7,7 @@ import { SessionHeader, type SessionHeaderPlanEntry } from './SessionHeader'
  * `SessionHeader` — the session-rail heading: the session title over a stat row and a
  * chunked pace bar. Live, it carries Volume/Load/Fatigue tiles, a per-exercise progress
  * bar (fill ∝ sets done, coloured against the elapsed-vs-budget pace with a live marker),
- * a mono `n/total sets` label and a ⏱ elapsed readout. Upcoming, the tiles become
+ * a mono `n/total sets` label and a stopwatch-marked elapsed readout. Upcoming, the tiles become
  * Date/Time/Until, the bar is the empty plan shape, and the readout shows the planned
  * duration. Rendered on the raised grey plane.
  */
@@ -20,7 +20,7 @@ const meta: Meta<typeof SessionHeader> = {
       description: {
         component:
           '**Molecule** (shell S3). The session-rail heading — title, stat tiles, chunked ' +
-          'pace bar, sets label + ⏱ readout, on the raised grey plane. Composes ' +
+          'pace bar, sets label + elapsed readout, on the raised grey plane. Composes ' +
           '[MetricTiles](?path=/docs/custom-workout-metrictiles--docs) / ' +
           '[ScheduleTiles](?path=/docs/custom-workout-scheduletiles--docs) + ' +
           '[SegmentedProgressBar](?path=/docs/custom-workout-segmentedprogressbar--docs) + ' +
@@ -76,7 +76,7 @@ export const LiveBehind: Story = {
       description: {
         story:
           'Live, behind pace — sets fill (7.2/12) trails the elapsed-time marker, so the ' +
-          'bar and sets label read amber. ⏱ elapsed goes live-green with the ` / 60:00` budget.',
+          'bar and sets label read amber. Elapsed goes live-green with the ` / 60:00` budget.',
       },
     },
   },
@@ -94,7 +94,7 @@ export const LiveNoTime: Story = {
     docs: {
       description: {
         story:
-          'Live, no time target — no marker and no ` / budget`, just the ⏱ elapsed. The bar ' +
+          'Live, no time target — no marker and no ` / budget`, just the elapsed time. The bar ' +
           'is plain chunked progress (steel), and the sets label follows.',
       },
     },
@@ -113,7 +113,7 @@ export const Upcoming: Story = {
       description: {
         story:
           'Upcoming session — the tiles become Date / Time / Until (Until accents only when ' +
-          '< 1 day away), the bar is the empty plan shape, and the ⏱ readout shows the planned ' +
+          '< 1 day away), the bar is the empty plan shape, and the elapsed readout shows the planned ' +
           'duration. `title` is the next session’s name.',
       },
     },

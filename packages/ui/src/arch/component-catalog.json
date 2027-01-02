@@ -3962,8 +3962,8 @@
           "type": "number"
         },
         {
-          "default": "⏱",
-          "description": "Leading glyph; defaults to the ⏱ unicode.",
+          "default": null,
+          "description": "Leading glyph: an icon, or a character set in the readout's own type.",
           "name": "glyph",
           "required": false,
           "type": "ReactNode"
@@ -3990,7 +3990,7 @@
           "type": "boolean"
         }
       ],
-      "purpose": "Atom · TimerReadout — a small textual timer (⏱ + mono, right-justified) built on [useTimer].",
+      "purpose": "Atom · TimerReadout — a small textual timer (stopwatch icon + mono, right-justified) built on [useTimer].",
       "sources": {
         "props": "packages/ui/src/components/custom/TimerReadout/TimerReadout.tsx",
         "status": "packages/ui/src/components/custom/TimerReadout/TimerReadout.stories.tsx"
@@ -8139,7 +8139,7 @@
         },
         {
           "default": null,
-          "description": "Live elapsed time in ms — drives the ⏱ readout and the pace marker.",
+          "description": "Live elapsed time in ms — drives the elapsed readout and the pace marker.",
           "name": "elapsedMs",
           "required": false,
           "type": "number"
@@ -8231,7 +8231,7 @@
         },
         {
           "default": null,
-          "description": "Live elapsed time in ms — drives the header's ⏱ readout and pace marker.",
+          "description": "Live elapsed time in ms — drives the header's elapsed readout and pace marker.",
           "name": "elapsedMs",
           "required": false,
           "type": "number"

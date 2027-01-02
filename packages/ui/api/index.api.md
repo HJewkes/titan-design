@@ -7092,6 +7092,9 @@ export interface TimelineTurn {
 // @public
 export type TimelineTurnOrigin = 'prompt' | 'injected' | 'compaction' | 'none';
 
+// @public
+export function TimerIcon(props: IconProps): react_jsx_runtime.JSX.Element;
+
 // @public (undocumented)
 export type TimerMode = 'up' | 'down';
 

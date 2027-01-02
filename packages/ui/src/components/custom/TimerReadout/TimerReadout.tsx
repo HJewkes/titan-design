@@ -2,11 +2,12 @@ import { type ReactNode } from 'react'
 import { View, Text, type ViewProps } from 'react-native'
 import { cn } from '../../../utils/cn'
 import { useTimer, formatDuration, type TimerMode } from '../../../hooks/useTimer'
+import { TimerIcon } from '../../icons'
 import { Typography } from '../../ui/typography'
 import { useOnSurfaceColor, useSurfaceMode } from '../../ui/surface'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
 
-const DEFAULT_GLYPH = '⏱'
+const GLYPH_SIZE = 12
 
 export interface TimerReadoutProps extends ViewProps {
   /** 'up' counts elapsed upward; 'down' counts remaining toward 0. Default 'up'. */
@@ -21,12 +22,12 @@ export interface TimerReadoutProps extends ViewProps {
   autoTick?: boolean
   /** When `durationMs` is set, append ` / mm:ss`. */
   showTotal?: boolean
-  /** Leading glyph; defaults to the ⏱ unicode. */
+  /** Leading glyph: an icon, or a character set in the readout's own type. Defaults to `TimerIcon`. */
   glyph?: ReactNode
 }
 
 /**
- * Atom · TimerReadout — a small textual timer (⏱ + mono, right-justified) built on
+ * Atom · TimerReadout — a small textual timer (stopwatch icon + mono, right-justified) built on
  * [useTimer]. Matches the TopBar clock treatment: only the live/current value goes
  * green (status-live-muted) while `running`; the ` / total` suffix stays dim tertiary.
  */
@@ -37,7 +38,7 @@ export function TimerReadout({
   running = false,
   autoTick = false,
   showTotal = false,
-  glyph = DEFAULT_GLYPH,
+  glyph,
   className,
   ...rest
 }: TimerReadoutProps) {
@@ -57,10 +58,18 @@ export function TimerReadout({
       className={cn('flex-row items-baseline justify-end', className)}
       {...rest}
     >
+      {typeof glyph !== 'string' && (
+        // Centred by itself, so the row's baseline stays the text's.
+        <View testID="timer-readout-glyph" style={{ alignSelf: 'center', marginRight: 3 }}>
+          {glyph ?? <TimerIcon size={GLYPH_SIZE} color={currentColor} />}
+        </View>
+      )}
       <Typography variant="mono" style={{ fontSize: 11, textAlign: 'right' }}>
-        <Text testID="timer-readout-glyph" style={{ color: currentColor, marginRight: 3 }}>
-          {glyph}
-        </Text>
+        {typeof glyph === 'string' && (
+          <Text testID="timer-readout-glyph" style={{ color: currentColor, marginRight: 3 }}>
+            {glyph}
+          </Text>
+        )}
         <Text testID="timer-readout-current" style={{ color: currentColor }}>
           {label}
         </Text>

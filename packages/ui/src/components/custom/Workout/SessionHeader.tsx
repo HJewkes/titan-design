@@ -33,7 +33,7 @@ export interface SessionHeaderProps extends ViewProps {
   plan: SessionHeaderPlanEntry[]
   /** Fractional sets completed (live). 0/undefined leaves the bar empty. */
   setsDone?: number
-  /** Live elapsed time in ms — drives the ⏱ readout and the pace marker. */
+  /** Live elapsed time in ms — drives the elapsed readout and the pace marker. */
   elapsedMs?: number
   /** Optional time budget in ms → adds the pace marker and the ` / budget` suffix. Omit → no marker, plain (steel) progress. */
   budgetMs?: number
@@ -50,7 +50,7 @@ export interface SessionHeaderProps extends ViewProps {
  * The session-rail heading: the session title over a stat row and a chunked pace bar.
  * Live, it shows Volume/Load/Fatigue tiles, a per-exercise progress bar (fill ∝ sets
  * done, coloured green/amber against the elapsed-vs-budget pace, with a live marker),
- * a mono `n/total sets` label and a ⏱ elapsed readout. Upcoming (`next` set), the tiles
+ * a mono `n/total sets` label and a stopwatch-marked elapsed readout. Upcoming (`next` set), the tiles
  * become Date/Time/Until, the bar is the empty plan shape, and the readout shows the
  * planned duration. Rendered on a `<Surface level="background">` plane; presentational. Composes
  * {@link MetricTiles} / {@link ScheduleTiles} + {@link SegmentedProgressBar} +

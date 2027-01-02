@@ -135,7 +135,9 @@ export const NoTimeTarget: Story = {
   },
   parameters: {
     docs: {
-      description: { story: 'Live with no time budget — plain (steel) progress, ⏱ elapsed only.' },
+      description: {
+        story: 'Live with no time budget — plain (steel) progress, elapsed time only.',
+      },
     },
   },
 }
