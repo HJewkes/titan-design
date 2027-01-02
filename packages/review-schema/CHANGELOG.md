@@ -9,6 +9,14 @@ project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Optional manifest `supersedes` (TD-1013): the ids of earlier rounds this one replaces, 1 to 50,
+  each up to 64 characters of letters, digits, `_` and `-`. Names inside a round still stop at 32.
+  A round without it parses as before; an older strict reader rejects a round that uses it.
+- `storyUrl(base, variant)` and `urlParamProblems(manifest)` (TD-997), moved unchanged from
+  `@titan-design/review-harness`, which now imports them.
+- `StorybookBuildSchema` and `STORYBOOK_BUILD_SCHEMA_ID` (TD-997): the `titan-review/storybook@1`
+  sidecar of a round's static Storybook build. Exports the `StorybookBuild` and
+  `StorybookBuildFile` types.
 - Audio (TD-916). A variant's fourth source, `audio` (a `.wav`, `.mp3`, `.ogg` or `.m4a` beside
   the round), with a required `transcript` and an optional `durationMs`; it takes no `motion` or
   `frameReference`, and feedback echoes `audio`. A `blind-ab` question holds `pairs`

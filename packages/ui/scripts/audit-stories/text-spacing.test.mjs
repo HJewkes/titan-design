@@ -95,10 +95,10 @@ describe('the text-spacing pass over a fixture story', () => {
       : [],
   })
 
-  async function run(textSpacing) {
+  async function run(textSpacing, domFor = denseRow) {
     const outDir = mkdtempSync(join(tmpdir(), 'text-spacing-'))
     dirs.push(outDir)
-    const { browser, log } = fakeBrowser(denseRow)
+    const { browser, log } = fakeBrowser(domFor)
     const story = { id: 'fixture-dense-row--default', title: 'Fixture/DenseRow/Default' }
     const options = { ...parseOptions(textSpacing ? ['--text-spacing'] : []), stories: [story] }
     const jobs = planJobs({ ...options, outDir })
@@ -158,6 +158,47 @@ describe('the text-spacing pass over a fixture story', () => {
     const shots = log.filter((line) => line.startsWith('screenshot'))
     expect(injections).toHaveLength(4)
     expect(shots).toEqual(Array(4).fill('screenshot spaced=false'))
+  })
+
+  const overflowing = { ...emptyDom, blockers: [blocker('overflow', 'html')] }
+  const failsWhenSpaced = ({ spaced }) => {
+    if (spaced) throw new Error('page crashed\n    at audit')
+    return overflowing
+  }
+
+  it('keeps the unspaced frame and warns when the spaced re-audit throws', async () => {
+    const { entries, log } = await run(true, failsWhenSpaced)
+
+    expect(entries.map((e) => e.rendered)).toEqual(Array(4).fill(true))
+    expect(entries.every((e) => e.shot)).toBe(true)
+    expect(entries.map((e) => e.blockers.map((b) => b.kind))).toEqual(Array(4).fill(['overflow']))
+    expect(entries[0].warnings).toEqual([
+      expect.objectContaining({
+        kind: TEXT_SPACING_LOSS,
+        selector: '#storybook-root',
+        lost: 'audit-error',
+        detail: 'spaced re-audit failed: page crashed',
+      }),
+    ])
+    expect(exitCodeFor(entries)).toBe(1)
+    expect(log.filter((line) => line.startsWith('goto'))).toHaveLength(4)
+  })
+
+  it('exits clean when the spaced re-audit throws on a frame without blockers', async () => {
+    const { entries } = await run(true, ({ spaced }) => {
+      if (spaced) throw new Error('page crashed')
+      return emptyDom
+    })
+
+    expect(exitCodeFor(entries)).toBe(0)
+  })
+
+  it('still fails the frame when the unspaced audit throws', async () => {
+    const { entries } = await run(true, () => {
+      throw new Error('page crashed')
+    })
+
+    expect(exitCodeFor(entries)).toBe(2)
   })
 
   it('injects nothing without the flag', async () => {
