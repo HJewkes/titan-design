@@ -1,5 +1,12 @@
-import { describe, expect, it, vi } from 'vitest'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { checkNpmPublished } from './check-npm-published.mjs'
+
+const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'check-npm-published.mjs')
 
 const registryWith = (...versions) => ({
   ok: true,
@@ -80,5 +87,43 @@ describe('checkNpmPublished', () => {
 
     expect(result.ok).toBe(false)
     expect(result.message).toContain('503')
+  })
+
+  it('bypasses the CDN cache with a new query and a no-cache header on every read', async () => {
+    const fetchImpl = vi.fn(async () => registryWith('9.9.8'))
+
+    await run(fetchImpl, { retries: 3 })
+
+    const urls = fetchImpl.mock.calls.map(([url]) => url)
+    for (const url of urls) {
+      expect(url).toMatch(
+        /^https:\/\/registry\.npmjs\.org\/@titan-design%2Freact-ui\?cache-bust=\d+-\d+$/
+      )
+    }
+    expect(new Set(urls).size).toBe(3)
+    for (const [, init] of fetchImpl.mock.calls) {
+      expect(init.headers).toEqual({ accept: 'application/json', 'cache-control': 'no-cache' })
+    }
+  })
+})
+
+describe('check-npm-published run through a symlink', () => {
+  let root
+
+  beforeEach(() => {
+    root = mkdtempSync(path.join(tmpdir(), 'npm-published-'))
+  })
+
+  afterEach(() => rmSync(root, { recursive: true, force: true }))
+
+  it('runs its body, so a missing version exits with the usage error', () => {
+    const link = path.join(root, 'linked-check.mjs')
+    symlinkSync(SCRIPT, link)
+
+    // No version argument: the script stops before any registry read.
+    const run = spawnSync(process.execPath, [link], { encoding: 'utf8' })
+
+    expect(run.status).toBe(2)
+    expect(run.stderr).toContain('usage: check-npm-published.mjs <version>')
   })
 })
