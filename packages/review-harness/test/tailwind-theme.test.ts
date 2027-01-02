@@ -41,6 +41,7 @@ describe('themeLeaves', () => {
     expect(find(real, '--size-control-md').sort()).toEqual([
       'height:control-md',
       'minHeight:control-md',
+      'width:control-md',
     ])
     expect(real.filter((l) => l.key === 'colors').length).toBeGreaterThan(100)
   })
