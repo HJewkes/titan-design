@@ -6,6 +6,7 @@ import type { ThemeMode } from '../../../../theme/tokens/semantic'
 import type { TooltipPlacement } from '../../tooltip'
 import { thinLabels } from '../kit/thinMath'
 import { toNumber } from './line-chart-model'
+import type { ChartLabels } from './line-readout-model'
 import type { LineGeometry, LineSeries, LineTick, ProjectedPoint, ProjectedSeries } from './types'
 import type { LineChartFacet } from './useLineChart'
 
@@ -133,19 +134,55 @@ export function gutterLabels(
   return spreadLabels([...rules, ...ends], LABEL_HEIGHT, geometry.height)
 }
 
-/**
- * The x labels, at least `gap` px apart. Round dates can fall so far apart that one or none is
- * left, which says nothing about the span; the first and the last reading are labelled then.
- */
-export function xAxisLabels(geometry: LineGeometry, gap: number): LineTick[] {
-  const thin = (ticks: LineTick[]) => thinLabels(ticks, (tick) => tick.position, gap)
-  const round = thin(geometry.xTicks)
-  if (round.length > 1) return round
+/** Room for a date with its year, which is wider than the tight gap: "Aug 20, 2026" is 74 px. */
+const DATED_LABEL_WIDTH = 80
+
+export interface XAxisLabel extends LineTick {
+  text: string
+  /** The px box the text is centred in. */
+  width: number
+}
+
+/** Labels at least `width` px apart. One that repeats the text before it is dropped. */
+function placeLabels(
+  ticks: LineTick[],
+  width: number,
+  format: (value: number) => string
+): XAxisLabel[] {
+  return thinLabels(ticks, (tick) => tick.position, width)
+    .map((tick) => ({ ...tick, width, text: format(tick.value) }))
+    .filter((label, i, all) => label.text !== all[i - 1]?.text)
+}
+
+/** The first and the last reading, or the one there is. */
+function endTicks(geometry: LineGeometry): LineTick[] {
   const readings = geometry.series
     .flatMap((s) => s.points)
     .map((p) => ({ value: toNumber(p.point.x), position: p.x }))
     .sort((a, b) => a.position - b.position)
-  const ends = thin([...readings.slice(0, 1), ...readings.slice(1).slice(-1)])
+  return [...readings.slice(0, 1), ...readings.slice(1).slice(-1)]
+}
+
+const spansYears = (ticks: LineTick[]): boolean =>
+  new Set(ticks.map((tick) => new Date(tick.value).getFullYear())).size > 1
+
+/**
+ * The x labels, at least `gap` px apart. Round dates can fall so far apart, or read so alike, that
+ * one or none is left, which says nothing about the span; the first and the last reading are
+ * labelled then, with their years when those differ.
+ */
+export function xAxisLabels(
+  geometry: LineGeometry,
+  gap: number,
+  { xTick, xTickWithYear }: Pick<ChartLabels, 'xTick' | 'xTickWithYear'>
+): XAxisLabel[] {
+  const round = placeLabels(geometry.xTicks, gap, xTick)
+  if (round.length > 1) return round
+  const ticks = endTicks(geometry)
+  const ends =
+    xTickWithYear && spansYears(ticks)
+      ? placeLabels(ticks, Math.max(gap, DATED_LABEL_WIDTH), xTickWithYear)
+      : placeLabels(ticks, gap, xTick)
   return ends.length > round.length ? ends : round
 }
 
