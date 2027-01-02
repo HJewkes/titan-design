@@ -884,6 +884,7 @@ export function Carousel(input: CarouselProps): react_jsx_runtime.JSX.Element | 
 
 // @public (undocumented)
 export interface CarouselProps extends ViewProps {
+    align?: 'start' | 'center';
     children?: React__default.ReactNode;
     // (undocumented)
     className?: string;
