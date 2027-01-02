@@ -2,16 +2,15 @@
  * ESLint rule: no-raw-device-data-in-chat
  *
  * The in-app chat design (VW-391/VW-393) renders AI SDK `data-*` message
- * parts, whose shape an agent picks freely. That is a new path for a raw
- * device frame to reach a surface, opened before the Chat component family
- * that would carry it exists (VW-394) — so this rule holds the line at zero
- * from the start rather than auditing it in later.
+ * parts, whose shape an agent picks freely. That is a path for a raw device
+ * frame to reach a surface, so this rule guards the live Chat component
+ * family that renders those parts (VW-394).
  *
  * It mirrors the SEMANTICS of voltras-mcp's `no-protocol-detail` (NF-07):
  * device values have a shape, not a spelling, so the checks below match
- * shapes rather than known instances. Scoped in eslint.config.js to
- * `src/components/custom/Chat/**` only — that glob is empty today and is
- * the contract this rule exists to hold.
+ * shapes rather than known instances. Scoped in eslint.config.js to the
+ * `.ts` and `.tsx` files under `src/components/custom/Chat/` only, tests and
+ * stories included.
  *
  * Four independent checks:
  *   - `Buffer.*`, `new Uint8Array(...)`, `new ArrayBuffer(...)` inside a
