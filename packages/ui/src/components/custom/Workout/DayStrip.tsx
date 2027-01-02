@@ -1,13 +1,16 @@
 import { Platform, Pressable, Text, View, type ViewProps } from 'react-native'
 import { cn } from '../../../utils/cn'
 
+/** How a day's workout stands; each has its own edge colour. */
 export type DayStripStatus = 'done' | 'today' | 'missed' | 'skipped' | 'planned'
 
+/** One day of a {@link DayStrip}. */
 export interface DayStripDay {
   /** Unique in the strip, such as the date. */
   id: string
   /** The short name of the day, such as `Mon` or `Today`. */
   day: string
+  /** Draws the day's name bold. */
   isToday?: boolean
   /** The workout's short name, or what the day is without one, such as `Rest`. */
   name: string
@@ -25,8 +28,11 @@ export interface DayStripDay {
   onPress?: () => void
 }
 
+/** Props of {@link DayStrip}. */
 export interface DayStripProps extends Omit<ViewProps, 'children'> {
+  /** The days, in order. */
   days: readonly DayStripDay[]
+  /** Additional className on the row. */
   className?: string
 }
 

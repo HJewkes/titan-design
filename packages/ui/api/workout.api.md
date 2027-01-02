@@ -212,6 +212,32 @@ export const DashboardShell: typeof WorkoutShell;
 export type DashboardShellProps = WorkoutShellProps;
 
 // @public
+export function DayStrip(input: DayStripProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface DayStripDay {
+    day: string;
+    id: string;
+    isFree?: boolean;
+    isSelected?: boolean;
+    isToday?: boolean;
+    label: string;
+    name: string;
+    note?: string;
+    onPress?: () => void;
+    status?: DayStripStatus;
+}
+
+// @public
+export interface DayStripProps extends Omit<ViewProps, 'children'> {
+    className?: string;
+    days: readonly DayStripDay[];
+}
+
+// @public
+export type DayStripStatus = 'done' | 'today' | 'missed' | 'skipped' | 'planned';
+
+// @public
 export const DEFAULT_LOSS_CEILING_PCT = 40;
 
 // @public @deprecated (undocumented)
