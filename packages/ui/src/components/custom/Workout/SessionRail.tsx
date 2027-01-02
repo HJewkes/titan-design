@@ -56,7 +56,7 @@ export interface SessionRailProps extends ViewProps {
   exercises: SessionRailExercise[]
   /** Fractional sets completed (live) — drives the header's pace bar + sets label. */
   setsDone?: number
-  /** Live elapsed time in ms — drives the header's ⏱ readout and pace marker. */
+  /** Live elapsed time in ms — drives the header's elapsed readout and pace marker. */
   elapsedMs?: number
   /** Optional time budget in ms → header pace marker + ` / budget`. */
   budgetMs?: number

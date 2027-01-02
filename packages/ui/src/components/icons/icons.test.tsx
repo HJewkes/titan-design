@@ -29,6 +29,7 @@ import {
   DatabaseIcon,
   ChartIcon,
   PlayIcon,
+  TimerIcon,
   VolumeOffIcon,
 } from './icons'
 import { TriangleDownIcon, TriangleUpIcon } from './statusIcons'
@@ -67,6 +68,7 @@ describe('icon primitives', () => {
       DatabaseIcon,
       ChartIcon,
       PlayIcon,
+      TimerIcon,
       VolumeOffIcon,
     ].forEach((Icon) => {
       const { container, unmount } = render(<Icon />)
