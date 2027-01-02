@@ -56,7 +56,11 @@ const positives: [string, string, RegExp, Story?][] = [
     'caps-label-looks',
     /^column header 14px is larger than body cell text 12px$/,
   ],
-  ['tf-under', 'text-floor', /^8\.5px text under the 10px floor \(error tier\)$/],
+  [
+    'tf-under',
+    'text-floor',
+    /^8\.5px text under the 10px floor \(error tier\)$/,
+  ],
   [
     'sz-five',
     'sizes-per-component',
