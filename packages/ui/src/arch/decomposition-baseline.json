@@ -215,7 +215,7 @@
     "props": 14
   },
   "components/ui/carousel/Carousel.tsx": {
-    "file-lines": 338
+    "file-lines": 278
   },
   "components/ui/charts/bar-list/BarList.tsx#BarList": {
     "props": 15
