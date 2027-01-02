@@ -101,12 +101,12 @@
     "complexity": 17
   },
   "components/custom/Workout/StrengthTrendChart.tsx": {
-    "file-lines": 559
+    "file-lines": 554
   },
   "components/custom/Workout/StrengthTrendChart.tsx#StrengthTrendChart": {
     "complexity": 19,
-    "component-lines": 361,
-    "function-lines": 361
+    "component-lines": 355,
+    "function-lines": 355
   },
   "components/custom/Workout/TrainingStatusPage.tsx": {
     "file-lines": 272

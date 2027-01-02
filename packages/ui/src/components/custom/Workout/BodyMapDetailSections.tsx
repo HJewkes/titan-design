@@ -33,6 +33,7 @@ const MINI_CHART_HEIGHT = 60
 const CAPTION: TextStyle = { fontSize: 10, fontFamily: 'Inter, sans-serif', fontWeight: '600' }
 const ROW_NAME: TextStyle = { fontSize: 13, fontFamily: 'Inter, sans-serif', fontWeight: '600' }
 const ROW_DETAIL: TextStyle = { fontSize: 12, fontFamily: 'Inter, sans-serif' }
+export const CLOSE_GLYPH: TextStyle = { fontSize: 22, lineHeight: 22 }
 
 /** A row's two-column header line: flex lives in the style object, spacing in classes. */
 const SPLIT_ROW = {
