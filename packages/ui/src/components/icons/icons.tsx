@@ -3,7 +3,7 @@ import { SvgIcon, type IconProps } from './SvgIcon'
 export { SearchIcon, DatabaseIcon, ChartIcon } from './consoleIcons'
 export { CheckMark, type CheckMarkProps } from './CheckMark'
 export { CircleCheckIcon, OctagonXIcon, CircleDashedIcon } from './statusIcons'
-export { PlayIcon, VolumeOffIcon } from './mediaIcons'
+export { PlayIcon, TimerIcon, VolumeOffIcon } from './mediaIcons'
 export { EllipsisIcon } from './navIcons'
 
 /**

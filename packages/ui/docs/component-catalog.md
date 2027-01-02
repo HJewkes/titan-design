@@ -209,7 +209,7 @@ Generated from `src/arch/component-catalog.json` by `pnpm catalog`. Do not edit 
 | TempoDisplay | candidate | custom/Workout | — | metricText | custom-workout-tempodisplay--active-tempo-conditions |
 | Tile | candidate | ui/tile | Tile — a compact label-over-value stat, now a wrapper over the `CardStat` preset. | — | components-atoms-tile--default |
 | Timeline | candidate | ui/charts | Timeline: events on one time axis, with an optional playhead and a pan window. | EmptyState, Skeleton, Typography | components-organisms-timeline--default |
-| TimerReadout | candidate | custom/TimerReadout | Atom · TimerReadout — a small textual timer (⏱ + mono, right-justified) built on [useTimer]. | Typography | components-molecules-timerreadout--countdown-running |
+| TimerReadout | candidate | custom/TimerReadout | Atom · TimerReadout — a small textual timer (stopwatch icon + mono, right-justified) built on [useTimer]. | Typography | components-molecules-timerreadout--countdown-running |
 | TipTrigger | review | ui/tooltip | One tip that opens on hover (web), focus (keyboard) and press (native) — the three affordances share a single open state, because RNW ends a wrapper's hover the moment a nested Pressable claims the pointer. | Tooltip | — |
 | Toast | stable | ui/toast | Standalone Toast component (for static rendering without provider). | Surface | components-molecules-toast--all-statuses |
 | ToolBadge | candidate | custom/Session | A tool family as a one-character glyph in a neutral pill. | Pill | custom-session-toolbadge--default |
