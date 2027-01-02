@@ -1,7 +1,7 @@
 // A stand-in for react-native in the `native` vitest project: each primitive is a host element
 // named as on iOS. react-native itself is Flow source that vitest cannot parse. It records the
 // props each host received, because the DOM these tests mount into cannot show them.
-import { forwardRef, type ComponentType, type ReactNode } from 'react'
+import { forwardRef, useImperativeHandle, type ComponentType, type ReactNode } from 'react'
 
 interface HostProps {
   children?: ReactNode
@@ -50,13 +50,22 @@ export function definedIds(): string[] {
   return [...new Set(names.map(({ name }) => name as string))].sort()
 }
 
+/** The size of the app's window, and where every host element says it is in it. */
+export const windowSize = { width: 390, height: 844 }
+export const windowRect = { x: 100, y: 300, width: 80, height: 40 }
+const measureInWindow = (done: (...rect: number[]) => void) =>
+  done(windowRect.x, windowRect.y, windowRect.width, windowRect.height)
+
+export const useWindowDimensions = () => ({ ...windowSize })
+
 export function host(name: string) {
   // Lowercase, or react-dom warns that the element is a miscased component.
   const Tag = name.toLowerCase() as unknown as ComponentType<{
     children?: ReactNode
     'data-testid'?: string
   }>
-  return forwardRef<unknown, object>(function Host(input, _ref) {
+  return forwardRef<unknown, object>(function Host(input, ref) {
+    useImperativeHandle(ref, () => ({ measureInWindow }))
     const { children, ...props } = input as HostProps
     const { testID } = props
     record(name, props)
@@ -70,6 +79,7 @@ export const Text = host('RCTText')
 export const Pressable = host('RCTView')
 export const ScrollView = host('RCTScrollView')
 export const Image = host('RCTImageView')
+export const Modal = host('RCTModalHostView')
 
 export const Platform = {
   OS: 'ios',
