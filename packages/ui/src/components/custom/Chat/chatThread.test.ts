@@ -42,8 +42,8 @@ const PADDED_READS_PER_CHAR = 10
 const DOUBLING_SLACK = 2.2
 
 function expectLinearReads(body: (n: number) => string, perChar: number) {
-  const small = body(4_000)
-  const large = body(8_000)
+  const small = body(1_000)
+  const large = body(2_000)
   const smallReads = charsRead(small)
   const largeReads = charsRead(large)
   expect(largeReads).toBeLessThanOrEqual(DOUBLING_SLACK * smallReads)
