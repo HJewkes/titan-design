@@ -4221,6 +4221,13 @@
         },
         {
           "default": "true",
+          "description": "Draw the muscle buttons under the figure, its only screen-reader control.",
+          "name": "showLegend",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "true",
           "description": "Draw the Front/Back buttons.",
           "name": "showViewToggle",
           "required": false,

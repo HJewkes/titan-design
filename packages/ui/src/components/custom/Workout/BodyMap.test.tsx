@@ -68,6 +68,13 @@ describe('BodyMap', () => {
       expect(screen.queryByTestId('body-map-legend')).not.toBeInTheDocument()
     })
 
+    it('draws only the figure when its legend is turned off', () => {
+      render(<BodyMap data={data} view="front" showLegend={false} />)
+      expect(screen.getByTestId('body-map-svg')).toBeInTheDocument()
+      expect(screen.queryByTestId('body-map-legend')).not.toBeInTheDocument()
+      expect(screen.queryByText('No training data')).not.toBeInTheDocument()
+    })
+
     it('renders the SVG body for both front and back views', () => {
       const { rerender, container } = render(<BodyMap data={data} view="front" />)
       expect(container.querySelector('svg')).toBeInTheDocument()
