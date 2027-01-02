@@ -1158,6 +1158,9 @@
   "custom-workout-goals-goalcard--status-goal-met dark": {
     "#888684|#2c2a28": 3
   },
+  "custom-workout-goals-goalcard--status-missed dark": {
+    "#888684|#2c2a28": 3
+  },
   "custom-workout-goals-goalpriorityindex--default dark": {
     "#888684|#252321": 3
   },
