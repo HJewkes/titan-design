@@ -10,7 +10,7 @@ import {
   type ThemeMode,
   type Variant,
 } from '@titan-design/review-schema'
-import { storyUrl } from './round.ts'
+import { storyUrl, withArg } from './round.ts'
 import { AUTO_FALLBACK_HEIGHT, frameHeight, isAuto } from './sections.ts'
 import {
   openChromiumShooter,
@@ -36,9 +36,9 @@ const LAUNCH_HINT =
 
 export class FrameRenderError extends Error {}
 
-/** One static frame: a story variant at one width, in the theme that applied. */
+/** One static frame: a story variant at one width, or one scale candidate, in the theme that applied. */
 export interface FrameRecord {
-  /** The file stem, `<width>-<variant key>-<story name>`; the same name the post-submit capture writes. */
+  /** The file stem: a `frameKey`, or a `scaleCandidateKey` for a scale candidate. */
   key: string
   variant: string
   storyId: string
@@ -83,6 +83,18 @@ export function frameKey(variant: StoryVariant, width: number): string {
   return `${width}-${variant.key}-${variant.storyId.split('--').pop()}`
 }
 
+/**
+ * `<variant key>-<arg>-<candidate>`: the console looks a scale candidate up by exactly this, so it
+ * carries no width or story name, unlike the post-submit `scaleCaptureFileName`.
+ */
+export function scaleCandidateKey(
+  variantKey: string,
+  arg: string,
+  candidate: string | number | boolean
+): string {
+  return `${variantKey}-${arg}-${String(candidate).replace(/[^A-Za-z0-9_-]+/g, '_')}`
+}
+
 /** The canvas a story is rendered on; the shot itself is cropped to `#storybook-root`. */
 export function captureViewportHeight(manifest: Manifest, variant: Variant): number {
   const height = frameHeight(manifest, variant)
@@ -112,19 +124,40 @@ function assertInside(file: string, dir: string): string {
   return resolvedFile
 }
 
+function widthShots(manifest: Manifest, variant: StoryVariant): Omit<Shot, 'file'>[] {
+  return manifest.widths.map((width) => ({
+    variant,
+    key: frameKey(variant, width),
+    viewport: frameViewport(manifest, variant, width),
+  }))
+}
+
+/** One shot per scale candidate, at the scale's frame size with the candidate's arg set. */
+function scaleShots(variant: StoryVariant): Omit<Shot, 'file'>[] {
+  if (!variant.scale) return []
+  const { arg, frame, candidates } = variant.scale
+  return candidates.map((candidate) => ({
+    variant: withArg(variant, arg, candidate),
+    key: scaleCandidateKey(variant.key, arg, candidate),
+    viewport: frame,
+  }))
+}
+
+/** Two frames under one key would share a file, and the later would replace the earlier. */
+function assertDistinctKeys(shots: Pick<Shot, 'key'>[]): void {
+  const keys = shots.map((s) => s.key)
+  const repeated = [...new Set(keys.filter((key, i) => keys.indexOf(key) !== i))]
+  if (repeated.length)
+    throw new FrameRenderError(`more than one frame would be written as: ${repeated.join(', ')}`)
+}
+
 /** Every frame's file, checked before a browser starts, so a refusal writes nothing. */
 function plannedShots(manifest: Manifest, dir: string): Shot[] {
-  return manifest.variants.filter(isStoryVariant).flatMap((variant) =>
-    manifest.widths.map((width) => {
-      const key = frameKey(variant, width)
-      return {
-        variant,
-        key,
-        viewport: frameViewport(manifest, variant, width),
-        file: assertInside(join(dir, `${key}.png`), dir),
-      }
-    })
-  )
+  const shots = manifest.variants
+    .filter(isStoryVariant)
+    .flatMap((variant) => [...widthShots(manifest, variant), ...scaleShots(variant)])
+  assertDistinctKeys(shots)
+  return shots.map((shot) => ({ ...shot, file: assertInside(join(dir, `${shot.key}.png`), dir) }))
 }
 
 async function servedStoryIds(storybookUrl: string): Promise<Set<string>> {
@@ -229,7 +262,8 @@ async function stageFrames(
 }
 
 /**
- * Renders every story frame the manifest names, at every width, to static PNGs under
+ * Renders every story frame the manifest names, at every width, and every scale candidate at its
+ * scale's frame size, to static PNGs under
  * `<roundsDir>/<roundId>/frames/<key>.png`, each with its element map `<key>.targets.json`, and
  * writes `frames.json` beside them. No server: it needs only a running Storybook on loopback.
  * Image variants are already static files beside the round and are not copied. A story the Storybook does not serve, or a declared

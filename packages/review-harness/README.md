@@ -775,12 +775,19 @@ read somewhere no Storybook is running (the console's rounds view). They land be
 
 ```
 <round-dir>/frames/<width>-<key>-<story-name>.png   one per story variant per width
-<round-dir>/frames/<width>-<key>-<story-name>.targets.json   that frame's element map
+<round-dir>/frames/<key>-<arg>-<candidate>.png      one per candidate of a `scale` variant
+<round-dir>/frames/<frame key>.targets.json         that frame's element map
 <round-dir>/frames/frames.json                      the index (titan-review/frames@1)
 ```
 
-The file name is the same one the post-submit capture writes, so a frame has one name in both
-places. `frames.json` lists `unit`, `round`, `storybookUrl`, the `manifestSha256` of the
+A per-width file name is the same one the post-submit capture writes, so that frame has one name
+in both places. A variant with a `scale` (TD-1007) also gets one frame per candidate, shot at
+`scale.frame` with the candidate set as `scale.arg`. Its key is `<key>-<arg>-<candidate>`, with each
+run of characters outside `A-Za-z0-9_-` in the candidate written as `_` (`1.5` becomes `1_5`). The
+console looks a candidate up by that key, so it has no width or story name, unlike the capture's
+name for the same shot. Two frames that would share a key are refused before a browser opens.
+
+`frames.json` lists `unit`, `round`, `storybookUrl`, the `manifestSha256` of the
 `round.json` the frames were rendered for, and one record per frame: `key` (the file stem),
 `variant`, `storyId`, `theme` (`light` or `dark`, as it applied on `<html>`), `viewport`
 (`{width, height}`), `file` (relative to the round directory) and `sha256` of the PNG. A variant
@@ -818,8 +825,9 @@ loopback host (any other host is refused before anything is read) and headless C
 the same shooter as the post-submit capture. The contrast gate shares its story loading
 (`renderStory`, `STORY_ROOT`) but opens its own 1x page. It refuses a story the Storybook does
 not serve before a browser opens, naming each missing id. `frameKey(variant, width)` gives a
-frame's stem, `framesDir(roundsDir, roundId)` its directory, and `readFramesIndex(dir)` reads
-an index back. The `open` and `storyIds` options inject the browser and the story list for
+frame's stem, `scaleCandidateKey(variantKey, arg, candidate)` a scale candidate's,
+`framesDir(roundsDir, roundId)` the frames directory, and `readFramesIndex(dir)` reads an index
+back. The `open` and `storyIds` options inject the browser and the story list for
 tests. Errors are `FrameRenderError`, which the CLI reports as a usage error (exit 2).
 
 ## Calibration
