@@ -9,6 +9,7 @@ import { interactionPageSource } from './interaction-page.mjs'
 export const FOCUS_RING_MISSING = 'focus-ring-missing'
 export const FOCUS_RING_CLIPPED = 'focus-ring-clipped'
 export const FOCUS_RING_OBSCURED = 'focus-ring-obscured'
+export const FOCUS_RING_UNCHECKED = 'focus-ring-unchecked'
 export const STATE_NO_CHANGE = 'state-no-change'
 export const STATE_SHIFT = 'state-shift'
 export const HOVER_ONLY_CONTENT = 'hover-only-content'
@@ -18,6 +19,7 @@ export const KINDS = Object.freeze([
   FOCUS_RING_MISSING,
   FOCUS_RING_CLIPPED,
   FOCUS_RING_OBSCURED,
+  FOCUS_RING_UNCHECKED,
   STATE_NO_CHANGE,
   STATE_SHIFT,
   HOVER_ONLY_CONTENT,
@@ -27,6 +29,7 @@ export const RULES = Object.freeze({
   [FOCUS_RING_MISSING]: 'DR-IX-03',
   [FOCUS_RING_CLIPPED]: 'DR-IX-03',
   [FOCUS_RING_OBSCURED]: 'DR-IX-03',
+  [FOCUS_RING_UNCHECKED]: 'DR-IX-03',
   [STATE_NO_CHANGE]: 'DR-IX-05',
   [STATE_SHIFT]: 'DR-IX-12',
   [HOVER_ONLY_CONTENT]: 'DR-IX-08',
@@ -160,23 +163,51 @@ export function contrastRatio(a, b) {
   return (hi + 0.05) / (lo + 0.05)
 }
 
-// The ring's change ratio: against the rest border for a border ring, else the backdrop.
+function whyNoBackdrop(backdrop) {
+  if (!backdrop) return 'no ancestor background found'
+  const state = parseColour(backdrop) ? 'is translucent' : 'cannot be read'
+  return `backdrop ${backdrop} ${state}`
+}
+
+// The opaque colour `colour` shows as. A translucent one shows `behind`, so it is null without one.
+function flatten(colour, behind) {
+  if (colour.a === 1) return colour
+  return behind ? parseColour(compositeOver(colour, behind)) : null
+}
+
+// The ring's change ratio, or why it has none; null when the ring colour itself does not parse.
+// The rest colour (`base`) and the ring (`shown`) each flatten over the backdrop, never over each
+// other: on focus the ring replaces the rest border, which is then no longer painted.
 function ringContrast(ring, backdrop) {
-  const base = parseColour(ring.via === 'border' ? ring.before : backdrop)
+  const parsed = parseColour(backdrop)
+  const behind = parsed?.a === 1 ? parsed : null
+  const isBorder = ring.via === 'border'
+  const rest = isBorder ? parseColour(ring.before) : behind
+  if (isBorder && !rest) return { why: `rest border ${ring.before} cannot be read` }
+  const base = rest && flatten(rest, behind)
+  if (!base) return { why: whyNoBackdrop(backdrop) }
   const colour = typeof ring.colour === 'string' ? parseColour(ring.colour) : ring.colour
-  if (!base || !colour || base.a < 1) return null
-  const shown = colour.a < 1 ? compositeOver(colour, base) : colour
+  if (!colour) return null
+  const shown = flatten(colour, behind)
+  if (!shown) return { why: whyNoBackdrop(backdrop) }
   return { ratio: contrastRatio(shown, base), shown: toHex(shown), base: toHex(base) }
 }
 
-function missingDetail(ring, backdrop) {
-  if (!ring) return 'no focus indicator: outline, box-shadow and border match rest'
+function faintDetail(ring, c) {
+  if (!c || c.ratio >= MIN_RING_CONTRAST) return null
+  const ratio = `${c.ratio.toFixed(2)}:1 (limit ${MIN_RING_CONTRAST}:1)`
+  return `${ring.via} ring ${c.shown} on ${c.base} at ${ratio}`
+}
+
+// At most one `[kind, detail]` about the ring itself: missing (none, thin or faint) or unchecked.
+function ringCheck(ring, backdrop) {
+  if (!ring)
+    return [FOCUS_RING_MISSING, 'no focus indicator: outline, box-shadow and border match rest']
   if (ring.width < MIN_RING_PX)
-    return `${ring.via} ring ${ring.width}px wide (limit ${MIN_RING_PX}px)`
+    return [FOCUS_RING_MISSING, `${ring.via} ring ${ring.width}px wide (limit ${MIN_RING_PX}px)`]
   const c = ringContrast(ring, backdrop)
-  if (c && c.ratio < MIN_RING_CONTRAST)
-    return `${ring.via} ring ${c.shown} on ${c.base} at ${c.ratio.toFixed(2)}:1 (limit ${MIN_RING_CONTRAST}:1)`
-  return null
+  if (c?.why) return [FOCUS_RING_UNCHECKED, `${ring.via} ring contrast not checked: ${c.why}`]
+  return [FOCUS_RING_MISSING, faintDetail(ring, c)]
 }
 
 function clipDetail(ring, drawer) {
@@ -208,14 +239,17 @@ function chainRing(rest, focus) {
   return rings.filter(Boolean).reduce((a, b) => (!a || b.width > a.width ? b : a), null)
 }
 
-/** DR-IX-03: a focus state with no 2px, 3:1 ring, a clipped ring, or a fully covered target. */
+/**
+ * DR-IX-03: a focus state with no 2px, 3:1 ring, a ring whose contrast cannot be checked, a clipped
+ * ring, or a fully covered target.
+ */
 export function judgeFocus(target) {
   const { rest, focus } = target.states ?? {}
   if (!rest || !focus?.focus) return []
   const ring = chainRing(rest, focus)
   const drawer = focus.focus.chain?.[ring?.at ?? 0]
   const checks = [
-    [FOCUS_RING_MISSING, missingDetail(ring, drawer?.backdrop)],
+    ringCheck(ring, drawer?.backdrop),
     [FOCUS_RING_CLIPPED, ring && ring.width >= MIN_RING_PX ? clipDetail(ring, drawer) : null],
     [FOCUS_RING_OBSCURED, obscuredDetail(focus.focus)],
   ]
