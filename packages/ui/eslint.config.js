@@ -160,10 +160,10 @@ module.exports = tseslint.config(
   },
 
   // The in-app chat design (VW-391/VW-393) renders AI SDK `data-*` message
-  // parts before the Chat component family exists to carry them — this rule
-  // holds the path at zero from the start. Scoped narrowly: the glob is empty
-  // today and is the contract (VW-394). See no-raw-device-data-in-chat.js for
-  // what it flags and why; it mirrors voltras-mcp's no-protocol-detail (NF-07).
+  // parts, and this rule guards the live Chat component family that carries
+  // them (VW-394). Scoped narrowly to that family; the glob includes its tests
+  // and stories. See no-raw-device-data-in-chat.js for what it flags and why;
+  // it mirrors voltras-mcp's no-protocol-detail (NF-07).
   {
     files: ['src/components/custom/Chat/**/*.{ts,tsx}'],
     rules: {
@@ -193,10 +193,10 @@ module.exports = tseslint.config(
   // for contrast/CVD, and won't move when the ramps are re-spaced — the v0.10.0
   // surface work re-spaced the dark ramp and left every hardcoded colour behind.
   //
-  // Errors, but RATCHETED: each file's existing count is recorded in
+  // Errors, but RATCHETED: each file's allowance is recorded in
   // raw-color-baseline.json and only occurrences beyond it fail. New colour is
   // blocked immediately; the backlog burns down file by file. A rule that failed
-  // on all ~250 existing violations would just get switched off.
+  // on every existing violation at once would just get switched off.
   //
   // src/theme/** is exempt — it IS the colour system.
   {
@@ -409,14 +409,12 @@ module.exports = tseslint.config(
 
   // A module-scope `const t = getSemanticColors('dark')` captures the dark
   // palette at import time, so the component can never follow the theme. The
-  // token-pure selector above has banned it per family since E2, which leaves
-  // 35 component files (all of Fatigue, 29 of 54 Workout, Gauge, TimerReadout,
-  // Treemap, 4 ui files) frozen — VW-88 gap 2.
+  // token-pure selector above bans it only in the families enrolled there
+  // (VW-88 gap 2).
   //
-  // Errored across every component family, but RATCHETED like no-raw-color:
-  // today's offenders are recorded per file in frozen-theme-baseline.json,
-  // keyed by frozen value, and only calls beyond the allowance fail. New frozen
-  // theme is blocked immediately; the backlog migrates in batches (VW-316).
+  // Errored across every component family, with the same ratchet mechanism as
+  // no-raw-color: any allowance lives in frozen-theme-baseline.json, keyed by
+  // file and frozen value, and only calls beyond it fail.
   //
   // Stories and tests are exempt for the same reason as everywhere else: a
   // concrete value IS the point there (`toHaveStyle` cannot match the `var()`
@@ -436,9 +434,9 @@ module.exports = tseslint.config(
   // A lower tier importing from a higher one compiles fine but breaks the
   // dependency direction the family split depends on (VW-88 gap 1).
   //
-  // Errored, but RATCHETED like no-raw-color: main carries 7 existing upward
-  // imports (recorded in tier-import-baseline.json, VW-315) — new ones are
-  // blocked immediately and the backlog burns down file by file.
+  // Errored, but RATCHETED like no-raw-color: existing upward imports are
+  // recorded in tier-import-baseline.json (VW-315) — new ones are blocked
+  // immediately and the backlog burns down file by file.
   //
   // src/lab/** is exempt — see no-upward-tier-import.js and the
   // no-device-internals exemption above for the same rationale.
@@ -475,11 +473,10 @@ module.exports = tseslint.config(
   // before its migration task removes it (DEPRECATIONS.md). Nothing checked
   // that promise (VW-88 gap 6) — a docblock is just a comment.
   //
-  // Errored, but RATCHETED like no-raw-color: main carries 59 existing
-  // consumers across 45 files of StatusDot/Tile/MetricCell/BaseBadge/etc.
-  // (recorded in deprecated-import-baseline.json, VW-318) — new ones are
-  // blocked immediately and the backlog burns down file by file as each
-  // migrates to the replacement named in its @deprecated tag.
+  // Errored, but RATCHETED like no-raw-color: existing consumers are recorded
+  // in deprecated-import-baseline.json (VW-318) — new ones are blocked
+  // immediately and the backlog burns down file by file as each migrates to
+  // the replacement named in its @deprecated tag.
   {
     files: ['src/**/*.{ts,tsx}'],
     rules: {
