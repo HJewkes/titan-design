@@ -66,6 +66,10 @@ export function seriesStroke(series: LineSeries, index: number, mode: ThemeMode)
   return palette[index % palette.length] as string
 }
 
+/** A legend replaces every end label; otherwise each series has one unless it opts out. */
+export const hasEndLabel = (series: LineSeries, showLegend: boolean): boolean =>
+  !showLegend && series.showEndLabel !== false
+
 export const isDashed = (series: LineSeries): boolean => series.stroke === 'dashed'
 
 const lastFinite = (series: ProjectedSeries): ProjectedPoint | undefined =>
@@ -107,7 +111,7 @@ function spreadLabels(labels: GutterLabel[], gap: number, max: number): GutterLa
 /** Reference labels, and end labels when shown, each at its line and spread so none overlaps. */
 export function gutterLabels(
   facet: LineChartFacet,
-  showEndLabels: boolean,
+  showLegend: boolean,
   mode: ThemeMode
 ): GutterLabel[] {
   const { geometry } = facet
@@ -118,7 +122,7 @@ export function gutterLabels(
   }))
   const ends = geometry.series.flatMap((s, i) => {
     const end = lastFinite(s)
-    if (!showEndLabels || !end || end.y === null) return []
+    if (!hasEndLabel(s.series, showLegend) || !end || end.y === null) return []
     const stroke = seriesStroke(s.series, i, mode)
     return [
       { key: s.series.id, y: end.y, text: s.series.label, stroke, dashed: isDashed(s.series) },

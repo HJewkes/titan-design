@@ -282,6 +282,29 @@ describe('LineChart rules and gutter', () => {
     expect(screen.getByTestId('line-chart-legend').textContent).toBe('TotalPackage APackage B')
   })
 
+  it('gives the gutter back to the plot when no series has an end label', () => {
+    const unnamed = TWO_SERIES.map((s) => ({ ...s, showEndLabel: false }))
+    const { container, rerender } = renderTwoSeries({ series: unnamed })
+    expect(screen.queryAllByTestId('line-chart-end-label')).toHaveLength(0)
+    expect(gridlineEnd(container)).toBe(WIDTH - Y_GUTTER - EDGE_PAD)
+    const named = {
+      xScale: 'linear',
+      metricLabel: 'Requests',
+      width: WIDTH,
+      height: HEIGHT,
+    } as const
+    rerender(<LineChart {...named} series={[unnamed[0], TWO_SERIES[1]]} animate={false} />)
+    expect(screen.getByTestId('line-chart-end-label').textContent).toBe('Beta')
+    expect(gridlineEnd(container)).toBeLessThan(WIDTH - Y_GUTTER - EDGE_PAD)
+  })
+
+  it('keeps the gutter for a reference line with the end labels off', () => {
+    const series = TWO_SERIES.map((s) => ({ ...s, showEndLabel: false }))
+    const { container } = renderTwoSeries({ series, referenceLines: [{ y: 9, label: 'Budget' }] })
+    expect(screen.getByTestId('line-chart-reference-label').textContent).toBe('Budget')
+    expect(gridlineEnd(container)).toBeLessThan(WIDTH - Y_GUTTER - EDGE_PAD)
+  })
+
   it('has ticks on a normal domain, and paints a label for them', () => {
     const { series, xScale, referenceLines } = byName('Default')
     const geometry = projectSeries(series.map(cleanSeries), {

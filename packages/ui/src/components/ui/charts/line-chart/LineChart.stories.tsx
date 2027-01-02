@@ -2,9 +2,10 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { byName, lineFixtures } from './fixtures'
 import { LineChart } from './LineChart'
-import type { LineChartProps } from './types'
+import type { LineChartProps, LineSeries } from './types'
 
-type Args = Omit<LineChartProps, 'series' | 'metricLabel'> & { fixture: string }
+type Args = Omit<LineChartProps, 'series' | 'metricLabel'> &
+  Pick<LineSeries, 'curve' | 'showEndLabel'> & { fixture: string }
 
 const meta: Meta<Args> = {
   title: 'Components/Organisms/LineChart',
@@ -16,6 +17,8 @@ const meta: Meta<Args> = {
     isLoading: false,
     animate: true,
     showLegend: false,
+    curve: 'smooth',
+    showEndLabel: true,
   },
   argTypes: {
     fixture: { control: 'select', options: lineFixtures.map((fixture) => fixture.name) },
@@ -25,6 +28,8 @@ const meta: Meta<Args> = {
     isLoading: { control: 'boolean' },
     animate: { control: 'boolean' },
     showLegend: { control: 'boolean' },
+    curve: { control: 'inline-radio', options: ['smooth', 'linear'] },
+    showEndLabel: { control: 'boolean' },
     defaultActivePointId: { control: 'text' },
     onPointPress: { control: false },
     onActivePointChange: { control: false },
@@ -40,18 +45,19 @@ const meta: Meta<Args> = {
           '[Skeleton](?path=/docs/components-atoms-skeleton--docs) while `isLoading`, and ' +
           '[EmptyState](?path=/docs/components-molecules-emptystate--docs) when no series has a ' +
           'finite value. The `fixture` control switches the data; `xScale` left unset follows the ' +
-          'fixture. Error does not apply: the consumer renders an Alert in place of the chart. ' +
+          'fixture. `curve` and `showEndLabel` are fields of each series; the controls set them on all. ' +
+          'Error does not apply: the consumer renders an Alert in place of the chart. ' +
           'Disabled does not apply to a picture, and the tab stop stays so reading is never blocked.',
       },
     },
   },
-  render: ({ fixture, xScale, ...args }) => {
+  render: ({ fixture, xScale, curve, showEndLabel, ...args }) => {
     const data = byName(fixture)
     return (
       <LineChart
         key={fixture}
         {...args}
-        series={data.series}
+        series={data.series.map((s) => ({ ...s, curve, showEndLabel }))}
         xScale={xScale ?? data.xScale}
         metricLabel={data.metricLabel}
         unit={data.unit}

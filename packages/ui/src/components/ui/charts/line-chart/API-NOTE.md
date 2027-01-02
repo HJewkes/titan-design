@@ -37,7 +37,8 @@ Each amendment records where `main` differs from the Round 0 text, and the rule 
 
 ## Props
 
-- `series: LineSeries[]`; `LineSeries = { id: string; label: string; points: LinePoint[]; color?: ColorToken; stroke?: 'solid' | 'dashed' }`
+- `series: LineSeries[]`; `LineSeries = { id: string; label: string; points: LinePoint[]; color?: ColorToken; stroke?: 'solid' | 'dashed'; curve?: 'smooth' | 'linear'; showEndLabel?: boolean }`
+  (`curve` and `showEndLabel` are per series, as `stroke` is, so LineChart's own props do not grow)
 - `LinePoint = { id?: string; x: number | Date; y: number | null; missing?: string (A8); segmentKey?: string }`
 - `width: number`, `height: number`, `size?: 'full' | 'compact'`
 - `xScale?: 'time' | 'linear'` (default `time`), `formatX?`, `formatY?: (y: number) => string`, `unit?: string`
