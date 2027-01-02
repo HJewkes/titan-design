@@ -235,6 +235,31 @@ describe('compaction placement', () => {
     expect(kinds([markAt(9_999)])).toEqual(['prompt', 'assistant', 'tool', 'compaction'])
   })
 
+  const withSidechain = (seq: number) => [
+    turnOf({
+      index: 0,
+      user: message({ seq: 0, byteOffset: 0 }),
+      assistant: [message({ role: 'assistant', seq: 2, byteOffset: 100 })],
+      toolCalls: [
+        call({ id: 'side', seq, byteOffset: 900, sidechain: true }),
+        call({ id: 'x', seq: 3, byteOffset: 200 }),
+      ],
+    }),
+  ]
+  const idsWithSidechain = (seq: number, offset: number) =>
+    buildReplayEvents({
+      turns: withSidechain(seq),
+      tokens: { points: [], compactions: [markAt(offset)] },
+    }).map((e) => e.id)
+
+  it('ignores the byte offset of a sidechain call that comes earlier in seq order', () => {
+    expect(idsWithSidechain(1, 150)).toEqual(['m:0', 't:1', 'm:2', 'c:150', 't:3'])
+  })
+
+  it('sits last when only a sidechain call has a greater byte offset', () => {
+    expect(idsWithSidechain(4, 250)).toEqual(['m:0', 'm:2', 't:3', 't:4', 'c:250'])
+  })
+
   it('merges a mark with the compaction opener that follows it into one event', () => {
     const opener = message({ seq: 5, byteOffset: 300 })
     const compacted = [
