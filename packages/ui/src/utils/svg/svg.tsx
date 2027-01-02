@@ -22,6 +22,7 @@ export const ClipPath = 'clipPath'
 export const Pattern = 'pattern'
 export const Filter = 'filter'
 export const FeDropShadow = 'feDropShadow'
+export const FeGaussianBlur = 'feGaussianBlur'
 /** Words inside an `Svg`. Named apart from react-native's `Text`, which cannot go there. */
 export const SvgText = 'text'
 /** The accessible name inside an `Svg`. Native has no such element: there the label is on `Svg`. */

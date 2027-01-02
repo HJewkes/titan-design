@@ -44,6 +44,8 @@ export const STATUS_TOKEN = {
   // goal is success green, beating it is the `ahead` blue.
   goal_met: 'status-success',
   beyond_goal: 'status-info',
+  // Muted, never red, as the milestone hero draws a missed target.
+  missed: 'text-tertiary',
 } as const satisfies Record<GoalTrajectoryStatus, ColorToken>
 
 /** How much of the deload magenta the column carries over the plane: the owner's pick, round 7. */

@@ -3,20 +3,21 @@ import { ScrollView, Text, View, type ViewProps } from 'react-native'
 import { cn } from '../../../utils/cn'
 import { Chip, type ChipColor, type ChipSize } from '../chip'
 import { Skeleton } from '../skeleton'
-import type { ChipGroupItem } from './chipGroupTypes'
+import type { ChipGroupItem, ChipGroupVariant } from './chipGroupTypes'
 import type { RevealSelected } from './useRevealSelected'
 
 // Room for the half of the 44px hit box that overhangs each face, so neither the next row nor
-// the scroller's clip edge cuts it: sm faces are 22px tall, md 30, lg 38.
+// the scroller's clip edge cuts it: sm faces are 22px tall, md 30, lg 38; touch needs none.
 export const crossAxisRoom: Record<ChipSize, { rows: string; scroller: string }> = {
   sm: { rows: 'gap-y-3', scroller: 'py-3' },
   md: { rows: 'gap-y-2', scroller: 'py-2' },
   lg: { rows: 'gap-y-2', scroller: 'py-1' },
+  touch: { rows: 'gap-y-2', scroller: '' },
 }
 
 const LOADING_WIDTHS = [48, 72, 64, 88]
 
-function accessibleName(item: ChipGroupItem): string {
+function accessibleName(item: ChipGroupItem<string | number>): string {
   return Number.isFinite(item.count) ? `${item.label}, ${item.count}` : item.label
 }
 
@@ -51,11 +52,12 @@ export function ScrollRow({
   )
 }
 
-export function GroupChip<T extends string>({
+export function GroupChip<T extends string | number>({
   item,
   id,
   size,
   color,
+  variant,
   formatCount,
   isSelected,
   isEnabled,
@@ -67,6 +69,7 @@ export function GroupChip<T extends string>({
   id: string
   size: ChipSize
   color: ChipColor
+  variant: ChipGroupVariant
   formatCount: (count: number) => string
   isSelected: boolean
   isEnabled: boolean
@@ -78,7 +81,8 @@ export function GroupChip<T extends string>({
     <Chip
       id={id}
       size={size}
-      color={color}
+      variant={variant}
+      color={variant === 'outline' && !isSelected ? 'default' : color}
       isSelected={isSelected}
       isDisabled={!isEnabled}
       onPress={onSelect}
@@ -120,4 +124,4 @@ export function ChipGroupSkeleton({
   )
 }
 
-const sizeHeights: Record<ChipSize, number> = { sm: 22, md: 30, lg: 38 }
+const sizeHeights: Record<ChipSize, number> = { sm: 22, md: 30, lg: 38, touch: 44 }

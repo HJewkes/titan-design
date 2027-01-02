@@ -21,6 +21,16 @@ export interface LineSeries {
   points: LinePoint[]
   color?: ColorToken
   stroke?: 'solid' | 'dashed'
+  /**
+   * How the line runs between two readings. `smooth` (default) curves through them; `linear` is
+   * straight, for readings with nothing measured in between, such as one load per workout.
+   */
+  curve?: 'smooth' | 'linear'
+  /**
+   * Name the series at its line's end (default true). When no series does and there is no
+   * reference line, the plot takes the gutter. Name the series elsewhere when there are several.
+   */
+  showEndLabel?: boolean
 }
 
 export interface LineReference {

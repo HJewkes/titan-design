@@ -14,6 +14,7 @@
 import { useId } from 'react'
 import { primitiveColors } from '../../../theme/tokens/primitives'
 import { useOnSurfaceColor } from '../../ui/surface'
+import { Path, Defs, Filter, FeGaussianBlur } from '../../../utils/svg'
 import { alpha } from '../../../utils/colors'
 
 /** A point as `[x_px, magnitude_px]` — magnitude is height off the axis baseline (≥ 0). */
@@ -66,7 +67,7 @@ export interface GhostBloomProps {
   lineWidth?: number
 }
 
-/** The ghost fan + the paper-treated tinted current line. Render inside an `<svg>`. */
+/** The ghost fan + the paper-treated tinted current line. Render inside an `Svg`. */
 export function GhostBloom({
   current,
   ghosts = [],
@@ -87,15 +88,15 @@ export function GhostBloom({
 
   return (
     <>
-      <defs>
-        <filter id={blurId} x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation={BLUR_STD_DEV} />
-        </filter>
-      </defs>
+      <Defs>
+        <Filter id={blurId} x="-50%" y="-50%" width="200%" height="200%">
+          <FeGaussianBlur stdDeviation={BLUR_STD_DEV} />
+        </Filter>
+      </Defs>
 
       {/* prior reps — faded ghosts (absolute time → the fan reads as drift). */}
       {ghostDs.map((d, i) => (
-        <path
+        <Path
           key={i}
           d={d}
           fill="none"
@@ -106,7 +107,7 @@ export function GhostBloom({
       ))}
 
       {/* ground treatment — a paper-inspired line contact, never a hard black outline. */}
-      <path
+      <Path
         d={curD}
         fill="none"
         stroke={alpha(primitiveColors.black, 0.3)}
@@ -117,7 +118,7 @@ export function GhostBloom({
       />
 
       {/* the crisp tinted line. */}
-      <path
+      <Path
         d={curD}
         fill="none"
         stroke={tint}

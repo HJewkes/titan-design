@@ -14,6 +14,7 @@ import {
   type TempoLivePhase,
   type TempoLiveState,
 } from './tempoDisplayModel'
+import { inlineFont } from '../../../theme/inline-font'
 
 export function TempoValue({
   value,
@@ -64,7 +65,7 @@ function CellFill({ color, pct }: { color: string; pct: number }) {
 }
 
 /** Monospace stack for the live readout so digit widths never shift. */
-const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+const MONO = inlineFont('mono', 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace')
 /** Widest readout the cell must hold: sign · two whole digits · point · tenths, e.g. "-12.3". */
 const READOUT_MAX_CHARS = 5
 

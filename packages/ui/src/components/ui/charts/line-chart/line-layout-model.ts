@@ -4,7 +4,10 @@ import { resolveColor } from '../../../../theme/resolve-color'
 import { categoricalPalette } from '../../../../theme/tokens/primitives'
 import type { ThemeMode } from '../../../../theme/tokens/semantic'
 import type { TooltipPlacement } from '../../tooltip'
-import type { LineSeries, ProjectedPoint, ProjectedSeries } from './types'
+import { thinLabels } from '../kit/thinMath'
+import { toNumber } from './line-chart-model'
+import type { ChartLabels } from './line-readout-model'
+import type { LineGeometry, LineSeries, LineTick, ProjectedPoint, ProjectedSeries } from './types'
 import type { LineChartFacet } from './useLineChart'
 
 /** Where the plot sits inside the chart box, in px. `right` is the label gutter. */
@@ -66,6 +69,10 @@ export function seriesStroke(series: LineSeries, index: number, mode: ThemeMode)
   return palette[index % palette.length] as string
 }
 
+/** A legend replaces every end label; otherwise each series has one unless it opts out. */
+export const hasEndLabel = (series: LineSeries, showLegend: boolean): boolean =>
+  !showLegend && series.showEndLabel !== false
+
 export const isDashed = (series: LineSeries): boolean => series.stroke === 'dashed'
 
 const lastFinite = (series: ProjectedSeries): ProjectedPoint | undefined =>
@@ -107,7 +114,7 @@ function spreadLabels(labels: GutterLabel[], gap: number, max: number): GutterLa
 /** Reference labels, and end labels when shown, each at its line and spread so none overlaps. */
 export function gutterLabels(
   facet: LineChartFacet,
-  showEndLabels: boolean,
+  showLegend: boolean,
   mode: ThemeMode
 ): GutterLabel[] {
   const { geometry } = facet
@@ -118,13 +125,65 @@ export function gutterLabels(
   }))
   const ends = geometry.series.flatMap((s, i) => {
     const end = lastFinite(s)
-    if (!showEndLabels || !end || end.y === null) return []
+    if (!hasEndLabel(s.series, showLegend) || !end || end.y === null) return []
     const stroke = seriesStroke(s.series, i, mode)
     return [
       { key: s.series.id, y: end.y, text: s.series.label, stroke, dashed: isDashed(s.series) },
     ]
   })
   return spreadLabels([...rules, ...ends], LABEL_HEIGHT, geometry.height)
+}
+
+/** Room for a date with its year, which is wider than the tight gap: "Aug 20, 2026" is 74 px. */
+const DATED_LABEL_WIDTH = 80
+
+export interface XAxisLabel extends LineTick {
+  text: string
+  /** The px box the text is centred in. */
+  width: number
+}
+
+/** Labels at least `width` px apart. One that repeats the text before it is dropped. */
+function placeLabels(
+  ticks: LineTick[],
+  width: number,
+  format: (value: number) => string
+): XAxisLabel[] {
+  return thinLabels(ticks, (tick) => tick.position, width)
+    .map((tick) => ({ ...tick, width, text: format(tick.value) }))
+    .filter((label, i, all) => label.text !== all[i - 1]?.text)
+}
+
+/** The first and the last reading, or the one there is. */
+function endTicks(geometry: LineGeometry): LineTick[] {
+  const readings = geometry.series
+    .flatMap((s) => s.points)
+    .map((p) => ({ value: toNumber(p.point.x), position: p.x }))
+    .sort((a, b) => a.position - b.position)
+  return [...readings.slice(0, 1), ...readings.slice(1).slice(-1)]
+}
+
+const spansYears = (ticks: LineTick[]): boolean =>
+  new Set(ticks.map((tick) => new Date(tick.value).getFullYear())).size > 1
+
+/**
+ * The x labels, at least `gap` px apart. Round dates can fall so far apart, or read so alike, that
+ * one or none is left, which says nothing about the span; the first and the last reading are
+ * labelled then, with their years when those differ.
+ */
+export function xAxisLabels(
+  geometry: LineGeometry,
+  gap: number,
+  { xTick, xTickWithYear }: Pick<ChartLabels, 'xTick' | 'xTickWithYear'>
+): XAxisLabel[] {
+  const round = placeLabels(geometry.xTicks, gap, xTick)
+  if (round.length > 1) return round
+  const ticks = endTicks(geometry)
+  const ends =
+    xTickWithYear && spansYears(ticks)
+      ? placeLabels(ticks, Math.max(gap, DATED_LABEL_WIDTH), xTickWithYear)
+      : placeLabels(ticks, gap, xTick)
+  return ends.length > round.length ? ends : round
 }
 
 /** An active point nearer the top than this shows its readout below, where there is room. */

@@ -6,31 +6,41 @@ import { useControllableState } from '../../../hooks/useControllableState'
 import type { HitTargetLimit } from '../../../utils/hit-target'
 import { ChipGroupContext } from '../chip/chipGroupContext'
 import { indexForKey, tabStopIndex } from './chipGroupModel'
-import type { ChipGroupProps } from './chipGroupTypes'
+import type { ChipSize } from '../chip'
+import type { ChipGroupOverflow, ChipGroupProps } from './chipGroupTypes'
 import { ChipGroupSkeleton, GroupChip, ScrollRow, crossAxisRoom } from './ChipGroupParts'
 import { useRevealSelected } from './useRevealSelected'
 
-export type { ChipGroupItem, ChipGroupOverflow, ChipGroupProps } from './chipGroupTypes'
+export type {
+  ChipGroupItem,
+  ChipGroupOverflow,
+  ChipGroupProps,
+  ChipGroupVariant,
+} from './chipGroupTypes'
 
 // The 8px gap is also how far each hit box reaches toward the neighbouring chip (TD-10).
 const ROW_LIMIT: HitTargetLimit = { axis: 'horizontal', outset: 8 }
 
 /**
  * ChipGroup — a single-select filter row of chips, each with an optional count. It is a
- * radio group: one chip is always selected, arrow keys move the selection, and only the
+ * radio group: one chip is selected once a choice is made, arrow keys move the selection, and only the
  * selected chip is a Tab stop.
+ *
+ * For a choice that acts at once, such as sending an answer, use `Chip`s instead: here an arrow
+ * key picks, and a key press must not send anything.
  *
  * @example
  * <ChipGroup label="Kind" items={items} defaultValue="all" overflow="scroll" />
  */
-export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>) {
+export function ChipGroup<T extends string | number = string>(props: ChipGroupProps<T>) {
   const { items, value, defaultValue, onValueChange, isLoading = false, overflow = 'wrap' } = props
-  const { size = 'md', color = 'primary', formatCount = formatCompact } = props
+  const { size = 'md', color = 'primary', variant = 'subtle' } = props
+  const { formatCount = formatCompact } = props
   const baseId = useId()
-  const [current, setCurrent] = useControllableState<T | undefined>({
+  const [current, setCurrent] = useControllableState<T | null | undefined>({
     value,
-    defaultValue: defaultValue ?? items[0]?.value,
-    onChange: onValueChange as ((next: T | undefined) => void) | undefined,
+    defaultValue: defaultValue === undefined ? items[0]?.value : defaultValue,
+    onChange: onValueChange as ((next: T | null | undefined) => void) | undefined,
   })
   const selectedIndex = items.findIndex((item) => item.value === current)
   const { scrollRef, onScroll, onViewportLayout, onItemLayout } = useRevealSelected(
@@ -60,6 +70,7 @@ export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>) {
       id={`${baseId}-${index}`}
       size={size}
       color={color}
+      variant={variant}
       formatCount={formatCount}
       isSelected={index === selectedIndex}
       isEnabled={enabled[index]}
@@ -72,7 +83,7 @@ export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>) {
   ))
 
   return (
-    <GroupFrame {...props} onKeyDown={handleKeyDown}>
+    <GroupFrame {...withoutGroupProps(props)} onKeyDown={handleKeyDown}>
       {overflow === 'scroll' ? (
         <ScrollRow
           chips={chips}
@@ -88,18 +99,22 @@ export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>) {
   )
 }
 
-function GroupFrame<T extends string>({
+interface GroupFrameProps extends ViewProps {
+  label: string
+  overflow?: ChipGroupOverflow
+  size?: ChipSize
+  onKeyDown: (event: { key: string; preventDefault: () => void }) => void
+}
+
+function GroupFrame({
   label,
   overflow = 'wrap',
   size = 'md',
   className,
   onKeyDown,
   children,
-  ...rest
-}: ChipGroupProps<T> & {
-  onKeyDown: (event: { key: string; preventDefault: () => void }) => void
-}) {
-  const viewProps = withoutGroupProps(rest)
+  ...viewProps
+}: GroupFrameProps) {
   return (
     <ChipGroupContext.Provider value={ROW_LIMIT}>
       <View
@@ -120,17 +135,20 @@ function GroupFrame<T extends string>({
 }
 
 // The group's own props must not reach the radiogroup View as unknown DOM attributes.
-function withoutGroupProps<T extends string>(rest: Omit<ChipGroupProps<T>, 'label'>): ViewProps {
+function withoutGroupProps<T extends string | number>(
+  props: ChipGroupProps<T>
+): Omit<GroupFrameProps, 'onKeyDown'> {
   const {
     items: _items,
     value: _value,
     defaultValue: _defaultValue,
     onValueChange: _onValueChange,
     color: _color,
+    variant: _variant,
     isDisabled: _isDisabled,
     isLoading: _isLoading,
     formatCount: _formatCount,
-    ...viewProps
-  } = rest
-  return viewProps
+    ...frameProps
+  } = props
+  return frameProps
 }

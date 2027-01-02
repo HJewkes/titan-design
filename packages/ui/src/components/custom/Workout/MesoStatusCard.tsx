@@ -11,6 +11,7 @@ import {
   MESO_ACCENT_GRADIENT_LIGHT,
 } from '../../../theme/extracted-colors-dataviz'
 import { liftStyle } from '../../../theme/lift'
+import { inlineFont } from '../../../theme/inline-font'
 import { alpha } from '../../../utils/colors'
 import { CoachingCallout, NextTargetCallout } from './MesoStatusCard.parts'
 
@@ -151,7 +152,7 @@ function MesoStatusPill({ badge }: { badge: MesoStatusBadge }) {
       <Text
         style={{
           fontSize: 10,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
           fontWeight: '700',
           letterSpacing: 0.3,
           color: colors.text,
@@ -170,7 +171,7 @@ function MesoMetricItem({ metric }: { metric: MesoStatusMetric }) {
         className="text-text-tertiary"
         style={{
           fontSize: 10,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
           fontWeight: '600',
           letterSpacing: 0.5,
           textTransform: 'uppercase',
@@ -182,7 +183,7 @@ function MesoMetricItem({ metric }: { metric: MesoStatusMetric }) {
         className="text-text-primary mt-0.5"
         style={{
           fontSize: 13,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
           fontWeight: '600',
         }}
       >
@@ -213,7 +214,7 @@ function Gauge({ gauge }: { gauge: MesoStatusGauge }) {
           className="text-text-secondary"
           style={{
             fontSize: 10,
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: inlineFont('sans'),
             fontWeight: '500',
             letterSpacing: 0.5,
             textTransform: 'uppercase',
@@ -226,7 +227,7 @@ function Gauge({ gauge }: { gauge: MesoStatusGauge }) {
             className="text-text-tertiary"
             style={{
               fontSize: 10,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
               fontWeight: '500',
             }}
           >
@@ -302,7 +303,7 @@ function MesoStatusHeader({
           style={{
             flexShrink: 1,
             fontSize: 15,
-            fontFamily: '"Space Grotesk", sans-serif',
+            fontFamily: inlineFont('heading'),
             fontWeight: '700',
           }}
           testID="meso-status-card-name"
@@ -315,7 +316,7 @@ function MesoStatusHeader({
         className="text-text-secondary mt-stack-sm"
         style={{
           fontSize: 12,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
         }}
         testID="meso-status-card-subtitle"
       >
@@ -326,7 +327,7 @@ function MesoStatusHeader({
           className="mt-0.5"
           style={{
             fontSize: 11,
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: inlineFont('sans'),
             color: basisColor,
           }}
           testID="meso-status-card-basis"

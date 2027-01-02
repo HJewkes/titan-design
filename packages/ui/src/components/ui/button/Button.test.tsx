@@ -187,6 +187,63 @@ describe('Button geometry resolves to the control tokens', () => {
   })
 })
 
+// The two sizes the phone app is used at with gloves on (VW-1302).
+describe('Button at the gym sizes', () => {
+  const classesOf = (element: HTMLElement) =>
+    (capturedByNode.get(element) ?? '').split(/\s+/).filter(Boolean)
+
+  it.each([
+    ['touch', '44px'],
+    ['xl', '52px'],
+  ] as const)('%s is at least %s high, with a 17px heading label', (size, height) => {
+    render(
+      <Button size={size} variant="subtle">
+        <ButtonText>Log set</ButtonText>
+      </Button>
+    )
+    const button = screen.getByRole('button', { name: 'Log set' })
+    expect(resolveAll(spacingClassesAt(button))).toEqual(['16px', '8px', height])
+    expect(classesOf(screen.getByText('Log set'))).toEqual(
+      expect.arrayContaining(['font-heading', 'font-bold', 'text-[17px]'])
+    )
+  })
+
+  it('is square for a sign, whose own size wins', () => {
+    render(
+      <Button size="xl" isIconButton accessibilityLabel="Reps, more">
+        <ButtonText className="text-[26px]">+</ButtonText>
+      </Button>
+    )
+    const button = screen.getByRole('button', { name: 'Reps, more' })
+    expect(classesOf(button)).toEqual(expect.arrayContaining(['w-control-xl', 'h-control-xl']))
+    expect(classesOf(screen.getByText('+'))).toContain('text-[26px]')
+    expect(classesOf(screen.getByText('+'))).not.toContain('text-[17px]')
+  })
+
+  it('leaves the label of the other sizes as it was', () => {
+    render(
+      <Button size="lg">
+        <ButtonText>Save</ButtonText>
+      </Button>
+    )
+    expect(classesOf(screen.getByText('Save'))).toEqual(['font-semibold', 'text-inherit'])
+  })
+
+  it.each([
+    ['subtle', 'primary', 'on-brand-primary-subtle'],
+    ['subtle', 'neutral', 'text-primary'],
+    ['ghost', 'neutral', 'text-secondary'],
+  ] as const)('reads %s %s in %s', async (variant, color, token) => {
+    const { container } = render(
+      <Button size="touch" variant={variant} color={color}>
+        <ButtonText>Not now</ButtonText>
+      </Button>
+    )
+    expect(screen.getByRole('button').style.color).toBe(`var(--color-${token})`)
+    expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
 // TD-789 3b: a fill or mark tone as label text missed 4.5:1 on the grey 100 and 200 planes.
 describe('Button tone labels', () => {
   const tones = [

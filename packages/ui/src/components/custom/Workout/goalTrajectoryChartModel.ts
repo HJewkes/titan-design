@@ -22,6 +22,7 @@ export const STATUS_LABEL: Record<GoalTrajectoryStatus, string> = {
   stalled: 'Stalled',
   goal_met: 'Goal met',
   beyond_goal: 'Beyond goal',
+  missed: 'Missed',
 }
 
 /**
@@ -30,7 +31,7 @@ export const STATUS_LABEL: Record<GoalTrajectoryStatus, string> = {
  * `ahead` blue. Both tones and both words are shared with `GoalMilestoneTile`,
  * which derives the same verdict from the same helper.
  */
-export const REACH_STATUS = { met: 'on_track', beyond: 'ahead' } as const satisfies Record<
+const REACH_STATUS = { met: 'on_track', beyond: 'ahead' } as const satisfies Record<
   Exclude<GoalReach, 'short'>,
   GoalTrajectoryStatus
 >
@@ -42,11 +43,15 @@ const REACH_LABEL = { met: 'Goal met', beyond: 'Beyond goal' } as const
  * than re-deriving the same verdict from the numbers — its committed value and
  * ours can differ, and the read model is the one that knows.
  */
-const OUTCOME_REACH = { goal_met: 'met', beyond_goal: 'beyond' } as const
+const OUTCOME_REACH: Partial<Record<GoalTrajectoryStatus, GoalReach>> = {
+  goal_met: 'met',
+  beyond_goal: 'beyond',
+  missed: 'short',
+}
 
 /** The reach a status already states, or null when it only states pace. */
 export function outcomeReach(status: GoalTrajectoryStatus): GoalReach | null {
-  return status === 'goal_met' || status === 'beyond_goal' ? OUTCOME_REACH[status] : null
+  return OUTCOME_REACH[status] ?? null
 }
 
 /** The best reading in the goal's direction, judged against the committed target. */

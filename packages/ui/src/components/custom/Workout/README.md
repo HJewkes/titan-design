@@ -14,7 +14,7 @@ SupersetWrapper · InputBar · SetsRepsLoad · ExerciseIndicator · SetBar
 
 **Molecules** — compose atoms, own a little local state:
 VelocityStrip · DualVelocityStrip · SetRow · TempoDisplay · RestTimer · MesoProgressBar ·
-WeekRow · WorkoutCard · SetStrip · ExerciseHeading · ExerciseCardHeading
+WeekRow · DayStrip · WorkoutCard · SetStrip · ExerciseHeading · ExerciseCardHeading
 
 **Organisms** — full features, often with their own data contract:
 ExerciseCard · SessionRail · MesoCard · MesoStatusCard · GoalCard (GoalLiftCard · PrimaryGoalCard) · GoalMuscleCard · PrHistoryModal ·
@@ -150,8 +150,8 @@ split.
   ramp. A test asserts none of the three is a status colour.
 
 - **The goal verdict has one definition** — `valueReach` / `milestoneReach` in
-  `goalMilestone.ts`, unless the read model states it. `goal_met` and
-  `beyond_goal` are outcome statuses (voltras-mcp VW-400): `outcomeReach()` turns
+  `goalMilestone.ts`, unless the read model states it. `goal_met`,
+  `beyond_goal` and `missed` are outcome statuses (voltras-mcp VW-400): `outcomeReach()` turns
   one into the verdict directly, and only a pace status falls through to the
   comparison. Its committed value and ours can differ, and it is the one that
   knows. A reading short of the committed target leaves the pace

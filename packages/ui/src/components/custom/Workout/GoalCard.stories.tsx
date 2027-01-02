@@ -38,6 +38,7 @@ const meta: Meta<typeof GoalCard> = {
         'stalled',
         'goal_met',
         'beyond_goal',
+        'missed',
       ],
     },
     priority: { control: 'inline-radio', options: ['specialize', 'maintain', 'deprioritize'] },
@@ -86,6 +87,11 @@ export const StatusGoalMet: Story = { args: { ...S.onTrack, status: 'goal_met' }
 
 /** `status="beyond_goal"` — the same, for a target the read model says was beaten. */
 export const StatusBeyondGoal: Story = { args: { ...S.onTrack, status: 'beyond_goal' } }
+
+/** `status="missed"` — the block ended short of the target: muted, never red. */
+export const StatusMissed: Story = {
+  args: { ...S.onTrack, status: 'missed', milestone: { ...S.onTrack.milestone, currentWeek: 7 } },
+}
 
 /**
  * Phone width. The card still fills its container — the container is what is

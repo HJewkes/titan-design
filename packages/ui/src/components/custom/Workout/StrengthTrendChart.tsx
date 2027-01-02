@@ -4,6 +4,7 @@ import { View, Text, Pressable, Animated, Easing, type ViewProps } from 'react-n
 import { cn } from '../../../utils/cn'
 import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 import { alpha } from '../../../utils/colors'
 import { roundWeight } from '../../../utils/workout-format'
@@ -317,7 +318,7 @@ export function StrengthTrendChart({
         >
           <Text
             className="text-text-tertiary"
-            style={{ fontSize: 12, fontFamily: 'Inter, sans-serif' }}
+            style={{ fontSize: 12, fontFamily: inlineFont('sans') }}
           >
             No strength data yet
           </Text>
@@ -366,7 +367,7 @@ export function StrengthTrendChart({
                   width: PLOT_LEFT - 4,
                   textAlign: 'right',
                   fontSize: 9,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: inlineFont('sans'),
                 }}
               >
                 {line.label}
@@ -492,7 +493,7 @@ export function StrengthTrendChart({
               className="text-text-tertiary"
               style={{
                 fontSize: 10,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
               }}
             >
               {selectedCoord.point.sessionLabel ?? selectedCoord.point.date}
@@ -501,7 +502,7 @@ export function StrengthTrendChart({
               className="text-text-primary mt-0.5"
               style={{
                 fontSize: 13,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
                 fontWeight: '700',
               }}
             >
@@ -513,7 +514,7 @@ export function StrengthTrendChart({
                   // optical: 1px keeps the delta tight under its value line.
                   marginTop: 1,
                   fontSize: 10,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: inlineFont('sans'),
                   color:
                     selectedCoord.point.e1rm - geometry.actual[selected - 1].point.e1rm >= 0
                       ? colors.success
@@ -552,7 +553,7 @@ export function StrengthTrendChart({
                 width: 48,
                 textAlign: 'center',
                 fontSize: 10,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
               }}
             >
               {boundary.label}
@@ -577,7 +578,7 @@ export function StrengthTrendChart({
           <Text
             style={{
               fontSize: 11,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
               fontWeight: '600',
               color: trend.positive ? colors.success : colors.error,
             }}
@@ -603,7 +604,7 @@ export function StrengthTrendChart({
           />
           <Text
             className="text-text-secondary"
-            style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}
+            style={{ fontSize: 10, fontFamily: inlineFont('sans') }}
           >
             Actual
           </Text>
@@ -620,7 +621,7 @@ export function StrengthTrendChart({
           />
           <Text
             className="text-text-secondary"
-            style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}
+            style={{ fontSize: 10, fontFamily: inlineFont('sans') }}
           >
             Projected
           </Text>
@@ -629,7 +630,7 @@ export function StrengthTrendChart({
           <Text style={{ fontSize: 12, color: colors.warning }}>★</Text>
           <Text
             className="text-text-secondary"
-            style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}
+            style={{ fontSize: 10, fontFamily: inlineFont('sans') }}
           >
             PR
           </Text>

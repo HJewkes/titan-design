@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   arrowStyles,
   portalPosition,
+  tipCardPosition,
   tooltipPositionStyles,
   type TooltipPlacement,
 } from './tooltipPosition'
@@ -61,5 +62,40 @@ describe('placement class maps', () => {
       expect(arrowStyles[placement]).toContain('-surface-overlay')
       expect(tooltipPositionStyles[placement]).toMatch(/(top|bottom|left|right)-full/)
     }
+  })
+})
+
+describe('tipCardPosition', () => {
+  const card = { width: 120, height: 50 }
+  const screen = { width: 390, height: 800 }
+  const at = (placement: TooltipPlacement, anchor = rect) =>
+    tipCardPosition({ anchor, card, screen, placement })
+  const moved = (left: number, top: number) => ({
+    ...rect,
+    left,
+    top,
+    right: left + rect.width,
+    bottom: top + rect.height,
+  })
+
+  it.each<[TooltipPlacement, { left: number; top: number }]>([
+    ['top', { left: 180, top: 42 }],
+    ['top-start', { left: 200, top: 42 }],
+    ['top-end', { left: 160, top: 42 }],
+    ['bottom', { left: 180, top: 148 }],
+    ['left', { left: 72, top: 95 }],
+  ])('opens on the asked side for %s', (placement, expected) => {
+    expect(at(placement)).toEqual(expected)
+  })
+
+  it('takes the other side when the asked one has no room', () => {
+    expect(at('top', moved(200, 20)).top).toBe(68)
+    expect(at('bottom', moved(200, 750)).top).toBe(692)
+    expect(at('right', moved(300, 100)).left).toBe(172)
+  })
+
+  it('stays on the screen beside a trigger at either edge', () => {
+    expect(at('top', moved(0, 300)).left).toBe(8)
+    expect(at('top', moved(310, 300)).left).toBe(390 - 8 - 120)
   })
 })

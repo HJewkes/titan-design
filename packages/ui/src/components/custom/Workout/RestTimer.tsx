@@ -1,6 +1,7 @@
 // Font mapping: font-heading=Space Grotesk, font-body=Nunito Sans (UI), font-sans=Inter (body)
 import { View, Text, Pressable } from 'react-native'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 import { alpha } from '../../../utils/colors'
 import { useTimer } from '../../../hooks/useTimer'
@@ -48,7 +49,7 @@ function RestActions({ onAddTime, onSkip }: { onAddTime: () => void; onSkip: () 
       >
         <Text
           className="text-text-secondary"
-          style={{ fontSize: 11, fontFamily: 'Inter, sans-serif', fontWeight: '600' }}
+          style={{ fontSize: 11, fontFamily: inlineFont('sans'), fontWeight: '600' }}
         >
           +30s
         </Text>
@@ -68,7 +69,7 @@ function RestActions({ onAddTime, onSkip }: { onAddTime: () => void; onSkip: () 
         <Text
           style={{
             fontSize: 11,
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: inlineFont('sans'),
             fontWeight: '600',
             color: sem['on-brand-primary-subtle'],
           }}
@@ -128,7 +129,7 @@ function RestTimerRing({
       {nextSetInfo != null && (
         <Text
           className="text-text-secondary"
-          style={{ fontSize: 13, fontFamily: 'Inter, sans-serif' }}
+          style={{ fontSize: 13, fontFamily: inlineFont('sans') }}
           testID="rest-timer-next-set"
         >
           {nextSetInfo}

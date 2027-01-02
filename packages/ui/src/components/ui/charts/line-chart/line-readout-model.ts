@@ -5,6 +5,11 @@ import type { LineChartProps, LineSeries, ProjectedPoint } from './types'
 const tickNumber = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 })
 const valueNumber = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
 const tickDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' })
+const tickDateWithYear = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+})
 const pointDate = new Intl.DateTimeFormat('en-US', {
   month: 'short',
   day: 'numeric',
@@ -14,6 +19,8 @@ const pointDate = new Intl.DateTimeFormat('en-US', {
 
 export interface ChartLabels {
   xTick: (value: number) => string
+  /** A tick with its year, for two that fall in different years; only the default dates have one. */
+  xTickWithYear?: (value: number) => string
   yTick: (value: number) => string
   x: (value: number) => string
   y: (value: number) => string
@@ -29,6 +36,7 @@ export function chartLabels({ xScale, formatX, formatY }: LabelProps): ChartLabe
   const tick = (x: number) => (linear ? tickNumber.format(x) : tickDate.format(x))
   return {
     xTick: custom ?? tick,
+    xTickWithYear: custom || linear ? undefined : (x: number) => tickDateWithYear.format(x),
     x: custom ?? (linear ? value : (x: number) => pointDate.format(x)),
     yTick: formatY ?? ((y: number) => tickNumber.format(y)),
     y: formatY ?? value,

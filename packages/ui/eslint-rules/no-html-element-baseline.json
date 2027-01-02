@@ -1,37 +1,4 @@
 {
-  "src/components/custom/Fatigue/DualGhostSpark.tsx": {
-    "svg": 1
-  },
-  "src/components/custom/Fatigue/DualGhostSparkParts.tsx": {
-    "g": 1,
-    "text": 2
-  },
-  "src/components/custom/Fatigue/GhostBand.tsx": {
-    "g": 2,
-    "rect": 1
-  },
-  "src/components/custom/Fatigue/GhostBandParts.tsx": {
-    "clipPath": 1,
-    "defs": 1,
-    "g": 1,
-    "linearGradient": 1,
-    "rect": 4,
-    "stop": 4,
-    "text": 1
-  },
-  "src/components/custom/Fatigue/GhostBloom.tsx": {
-    "defs": 1,
-    "feGaussianBlur": 1,
-    "filter": 1,
-    "path": 3
-  },
-  "src/components/custom/Fatigue/GhostSpark.tsx": {
-    "svg": 2
-  },
-  "src/components/ui/progress/Progress.tsx": {
-    "circle": 2,
-    "svg": 1
-  },
   "src/components/ui/tooltip/TooltipParts.tsx": {
     "div": 1
   }

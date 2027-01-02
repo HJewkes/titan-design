@@ -44,6 +44,57 @@ export function portalPosition(rect: TriggerRect, placement: TooltipPlacement): 
   return positions[cardinal] ?? positions.top
 }
 
+/** Least room between a tip card and the screen's edge. */
+const SCREEN_MARGIN = 8
+
+interface Size {
+  width: number
+  height: number
+}
+
+export interface TipCardInput {
+  anchor: TriggerRect
+  card: Size
+  screen: Size
+  placement: TooltipPlacement
+}
+
+const within = (start: number, length: number, screen: number): number =>
+  Math.max(SCREEN_MARGIN, Math.min(start, screen - SCREEN_MARGIN - length))
+
+/** Opens before the anchor unless only the far side has room; both are measured along one axis. */
+function besideAnchor(near: number, far: number, length: number, screen: number, before: boolean) {
+  const start = near - PORTAL_GAP - length
+  const end = far + PORTAL_GAP
+  const fitsBefore = start >= SCREEN_MARGIN
+  const fitsAfter = end + length <= screen - SCREEN_MARGIN
+  return (before ? fitsBefore || !fitsAfter : !fitsAfter && fitsBefore) ? start : end
+}
+
+/**
+ * Where a native tip card goes, in px from the screen's top left. It takes the other side of its
+ * trigger when the asked one has no room, and never leaves the screen when it can fit on it.
+ */
+export function tipCardPosition({ anchor, card, screen, placement }: TipCardInput) {
+  const [side, align] = placement.split('-')
+  if (side === 'left' || side === 'right') {
+    const before = side === 'left'
+    const left = besideAnchor(anchor.left, anchor.right, card.width, screen.width, before)
+    const top = anchor.top + (anchor.height - card.height) / 2
+    return {
+      left: within(left, card.width, screen.width),
+      top: within(top, card.height, screen.height),
+    }
+  }
+  const centred = anchor.left + (anchor.width - card.width) / 2
+  const aligned = align === 'end' ? anchor.right - card.width : anchor.left
+  const top = besideAnchor(anchor.top, anchor.bottom, card.height, screen.height, side === 'top')
+  return {
+    left: within(align ? aligned : centred, card.width, screen.width),
+    top: within(top, card.height, screen.height),
+  }
+}
+
 // The arrow is a border triangle, so it takes the same surface token as the box.
 export const arrowStyles: Record<TooltipPlacement, string> = {
   top: 'bottom-0 left-1/2 -translate-x-1/2 translate-y-full border-l-transparent border-r-transparent border-b-transparent border-t-surface-overlay',

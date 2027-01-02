@@ -3,6 +3,7 @@ import { View, Text, type ViewProps } from 'react-native'
 import { cn } from '../../../utils/cn'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../surface'
+import { CircularProgressRing } from './CircularProgressRing'
 import { progressColor, type ProgressColor } from './progressColor'
 
 export { progressColor, type ProgressColor }
@@ -182,6 +183,9 @@ export interface CircularProgressProps extends ViewProps {
   className?: string
 }
 
+/** The arc a spinning ring shows. */
+const INDETERMINATE_SHARE = 0.25
+
 /**
  * Circular progress indicator component.
  *
@@ -205,10 +209,6 @@ export function CircularProgress({
 }: CircularProgressProps) {
   const surfaceMode = useSurfaceMode()
   const percentage = Math.min(Math.max((value / max) * 100, 0), 100)
-  const radius = (size - strokeWidth) / 2
-  const circumference = 2 * Math.PI * radius
-  const strokeDashoffset = circumference - (percentage / 100) * circumference
-  const center = size / 2
   // Fixed: a `size × size` px box. Fill: fill the parent, staying square, and let
   // the `0 0 size size` viewBox scale the geometry to fit (a responsive ring).
   const boxStyle = fill ? { width: '100%' as const, aspectRatio: 1 } : { width: size, height: size }
@@ -219,45 +219,22 @@ export function CircularProgress({
       style={boxStyle}
       accessibilityRole="progressbar"
       accessibilityLabel={progressName(accessibilityLabel)}
+      // In whole percent: React Native cuts `now` to an integer, and a timer's value is a share of 1.
       accessibilityValue={{
         min: 0,
-        max: max,
-        now: isIndeterminate ? undefined : value,
+        max: 100,
+        now: isIndeterminate ? undefined : Math.round(percentage),
       }}
       {...props}
     >
-      {/* SVG implementation for web — width/height 100% so it scales with `boxStyle`. */}
       <View className={cn(isIndeterminate && 'animate-spin')} style={boxStyle}>
-        <svg
-          width="100%"
-          height="100%"
-          viewBox={`0 0 ${size} ${size}`}
-          style={{ position: 'absolute' }}
-        >
-          {/* Background track */}
-          <circle
-            cx={center}
-            cy={center}
-            r={radius}
-            fill="none"
-            stroke={getSemanticColors(surfaceMode)['hairline-default']}
-            strokeWidth={strokeWidth}
-          />
-          {/* Progress arc */}
-          <circle
-            cx={center}
-            cy={center}
-            r={radius}
-            fill="none"
-            stroke={progressColor(color, surfaceMode)}
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            strokeDasharray={circumference}
-            strokeDashoffset={isIndeterminate ? circumference * 0.75 : strokeDashoffset}
-            transform={`rotate(-90 ${center} ${center})`}
-            style={{ transition: 'stroke-dashoffset 300ms cubic-bezier(0.22, 1, 0.36, 1)' }}
-          />
-        </svg>
+        <CircularProgressRing
+          size={size}
+          strokeWidth={strokeWidth}
+          share={isIndeterminate ? INDETERMINATE_SHARE : percentage / 100}
+          trackColor={getSemanticColors(surfaceMode)['hairline-default']}
+          color={progressColor(color, surfaceMode)}
+        />
       </View>
 
       {/* Center: custom children take precedence over the showValue readout. */}

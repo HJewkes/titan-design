@@ -4,7 +4,6 @@ import { View } from 'react-native'
 import { useSurfaceMode } from '../../surface'
 import { Tooltip } from '../../tooltip'
 import { Typography } from '../../typography'
-import { thinLabels } from '../kit/thinMath'
 import {
   isDashed,
   LABEL_START,
@@ -15,6 +14,8 @@ import {
   SWATCH_START,
   type GutterLabel,
   type PlotFrame,
+  type XAxisLabel,
+  xAxisLabels,
 } from './line-layout-model'
 import type { ChartLabels, PointReadout } from './line-readout-model'
 import type { LineGeometry, LineSeries, ProjectedPoint } from './types'
@@ -38,13 +39,12 @@ interface AxisLabelsProps extends LabelLayerProps {
 }
 
 export function AxisLabels({ geometry, frame, width, labels, xLabelGap }: AxisLabelsProps) {
-  const { xTicks, yTicks, height } = geometry
-  const xLeft = (position: number) =>
-    Math.min(Math.max(frame.left + position - xLabelGap / 2, 0), Math.max(width - xLabelGap, 0))
-  // Ticks closer than the label's own precision repeat its text; the repeat is dropped.
-  const xLabels = thinLabels(xTicks, (tick) => tick.position, xLabelGap)
-    .map((tick) => ({ ...tick, text: labels.xTick(tick.value) }))
-    .filter((label, i, kept) => label.text !== kept[i - 1]?.text)
+  const { yTicks, height } = geometry
+  const xLeft = (label: XAxisLabel) =>
+    Math.min(
+      Math.max(frame.left + label.position - label.width / 2, 0),
+      Math.max(width - label.width, 0)
+    )
   return (
     <>
       {yTicks.map((tick) => (
@@ -59,18 +59,18 @@ export function AxisLabels({ geometry, frame, width, labels, xLabelGap }: AxisLa
           {labels.yTick(tick.value)}
         </Typography>
       ))}
-      {xLabels.map((tick) => (
+      {xAxisLabels(geometry, xLabelGap, labels).map((label) => (
         <Typography
-          key={tick.value}
+          key={label.value}
           testID="line-chart-x-label"
           variant="caption"
           color="secondary"
           align="center"
           truncate
           className={TIGHT}
-          style={{ left: xLeft(tick.position), width: xLabelGap, top: frame.top + height + 6 }}
+          style={{ left: xLeft(label), width: label.width, top: frame.top + height + 6 }}
         >
-          {tick.text}
+          {label.text}
         </Typography>
       ))}
     </>

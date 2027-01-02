@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { View, Text } from 'react-native'
 import { alpha } from '../../../utils/colors'
+import { inlineFont } from '../../../theme/inline-font'
 
 /** Splits `text` into nodes, bolding any segment that exactly matches a highlight. */
 function renderCoachingText(text: string, highlights?: string[]): ReactNode {
@@ -42,7 +43,7 @@ export function CoachingCallout({
         style={{
           fontSize: 12,
           lineHeight: 17,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
         }}
       >
         {renderCoachingText(coaching.text, coaching.highlights)}
@@ -76,7 +77,7 @@ export function NextTargetCallout({
         style={{
           flexShrink: 1,
           fontSize: 12,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
           fontWeight: '600',
           color: success,
         }}

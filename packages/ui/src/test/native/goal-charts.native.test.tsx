@@ -9,7 +9,7 @@ import {
 import { GoalWeekColumnsChart } from '../../components/custom/Workout/GoalWeekColumnsChart'
 import { DEPTH } from '../../components/custom/Workout/GoalTrajectoryPlotDefs'
 import { SetLossStrip } from '../../components/custom/Workout/SetLossStrip'
-import { hostProps, propsOf, webElements } from './react-native-stub'
+import { definedIds, hostProps, propsOf, referencedIds, webElements } from './react-native-stub'
 
 const actuals = [
   { weekIndex: 1, value: 175 },
@@ -38,25 +38,6 @@ const mini = {
   status: 'behind' as const,
   width: 400,
   height: 64,
-}
-
-const allProps = () => [...hostProps.values()].flat()
-
-/** Ids the drawing points at, by fill, clip or filter. */
-function referenced(): string[] {
-  const refs = allProps().flatMap(({ fill, clipPath, filter }) => [
-    (fill as { brushRef?: string } | null | undefined)?.brushRef,
-    clipPath as string | undefined,
-    filter as string | undefined,
-  ])
-  return [...new Set(refs.filter((ref) => ref !== undefined))].sort()
-}
-
-function defined(): string[] {
-  const names = ['LinearGradient', 'ClipPath', 'Pattern', 'Filter'].flatMap(
-    (element) => hostProps.get(`RNSVG${element}`) ?? []
-  )
-  return [...new Set(names.map(({ name }) => name as string))].sort()
 }
 
 /** Opacity of a gradient's first stop, which react-native-svg packs into the colour's top byte. */
@@ -106,8 +87,8 @@ describe('goal charts on native', () => {
   ])('$name draws only native elements and finds every def it points at', ({ draw, refs }) => {
     const { container } = render(draw())
     expect(webElements(container)).toEqual([])
-    expect(referenced().length).toBeGreaterThanOrEqual(refs)
-    expect(defined()).toEqual(expect.arrayContaining(referenced()))
+    expect(referencedIds().length).toBeGreaterThanOrEqual(refs)
+    expect(definedIds()).toEqual(expect.arrayContaining(referencedIds()))
     // react-native-svg warns when it drops a colour, stop, clip or filter it cannot read.
     expect(warn).not.toHaveBeenCalled()
   })
@@ -132,7 +113,7 @@ describe('goal charts on native', () => {
   it('draws the finished line and points at once', () => {
     render(<GoalTrajectoryChart {...chart} />)
     expect(propsOf('goal-trajectory-chart-actual-line').strokeDasharray ?? null).toBeNull()
-    expect(allProps().filter(({ opacity }) => opacity === 0)).toEqual([])
+    expect([...hostProps.values()].flat().filter(({ opacity }) => opacity === 0)).toEqual([])
   })
 
   it('sets the axis words in one font', () => {

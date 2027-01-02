@@ -2,8 +2,10 @@ import { describe, it, expect } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { alpha } from '../../../utils/colors'
 
 import { GoalLiftCard, goalLiftStatusLabel, type GoalLiftCardProps } from './GoalLiftCard'
+import { WEEK_COLUMN } from './GoalTrajectoryMini'
 
 const baseProps: GoalLiftCardProps = {
   name: 'BENCH PRESS',
@@ -118,6 +120,7 @@ describe('GoalLiftCard', () => {
       // The read model's outcome statuses (voltras-mcp VW-400).
       ['goal_met', 'Goal met'],
       ['beyond_goal', 'Beyond goal'],
+      ['missed', 'Missed'],
     ]
 
     for (const [status, label] of cases) {
@@ -133,6 +136,43 @@ describe('GoalLiftCard', () => {
       render(<GoalLiftCard {...baseProps} status="goal_met" />)
       expect(screen.getAllByTestId('goal-milestone-hero')[0]).toHaveTextContent('Reached goal')
       expect(screen.getAllByTestId('goal-milestone-hero')[0]).not.toHaveTextContent('to goal')
+    })
+
+    it('says how far short a missed goal ended, muted', () => {
+      render(<GoalLiftCard {...baseProps} status="missed" statusForm="pill" />)
+      const [hero] = screen.getAllByTestId('goal-milestone-hero')
+      expect(hero).toHaveTextContent('5 lb short of goal')
+      expect(hero).toHaveStyle({ color: getSemanticColors('dark')['text-tertiary'] })
+      expect(screen.getByTestId('goal-card-trend')).toBeInTheDocument()
+    })
+
+    it.each([
+      ['reached', 100],
+      ['passed', 97.5],
+    ])('keeps a missed goal missed when a reading %s the number', (_how, target) => {
+      // The read model judged it on something the card does not hold, such as the reps.
+      const props = {
+        ...baseProps,
+        milestone: { ...baseProps.milestone, load: target },
+        committed: target,
+        // `GoalCard`'s own prop, passed through: the chart draws only at a measured width.
+        chartWidth: 408,
+      }
+      render(<GoalLiftCard {...props} status="missed" statusForm="pill" />)
+      const muted = getSemanticColors('dark')['text-tertiary']
+      const [hero] = screen.getAllByTestId('goal-milestone-hero')
+      expect(screen.getByTestId('goal-card-status')).toHaveTextContent('Missed')
+      expect(hero).not.toHaveTextContent('Reached goal')
+      expect(hero).toHaveStyle({ color: muted })
+      expect(screen.getByTestId('goal-trajectory-mini-line')).toHaveAttribute(
+        'stroke',
+        alpha(muted, WEEK_COLUMN.lineAlpha)
+      )
+    })
+
+    it('collapses a missed goal to a named light', () => {
+      render(<GoalLiftCard {...baseProps} status="missed" statusForm="dot" />)
+      expect(screen.getByRole('img', { name: 'Missed' })).toBeInTheDocument()
     })
 
     it('tones the two outcomes as the derived verdict already did', () => {

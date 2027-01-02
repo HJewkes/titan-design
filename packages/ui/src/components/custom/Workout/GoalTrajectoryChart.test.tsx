@@ -586,9 +586,9 @@ describe('GoalTrajectoryChart outcome statuses', () => {
     { weekIndex: 2, value: 178 },
   ]
 
-  function lineStrokeFor(status: GoalTrajectoryStatus): string | null {
+  function lineStrokeFor(status: GoalTrajectoryStatus, readings = shortOfIt): string | null {
     const { unmount } = render(
-      <GoalTrajectoryChart {...baseProps} actuals={shortOfIt} status={status} />
+      <GoalTrajectoryChart {...baseProps} actuals={readings} status={status} />
     )
     const stroke = screen.getByTestId('goal-trajectory-chart-actual-line').getAttribute('stroke')
     unmount()
@@ -598,6 +598,14 @@ describe('GoalTrajectoryChart outcome statuses', () => {
   it('paints goal_met success green and beyond_goal the ahead blue', () => {
     expect(lineStrokeFor('goal_met')).toBe(dark['status-success'])
     expect(lineStrokeFor('beyond_goal')).toBe(dark['status-info'])
+  })
+
+  it('mutes a missed goal, whatever the readings reached', () => {
+    expect(outcomeReach('missed')).toBe('short')
+    for (const last of [178, baseProps.committed, baseProps.committed + 5]) {
+      const readings = [...shortOfIt, { weekIndex: 3, value: last }]
+      expect(lineStrokeFor('missed', readings)).toBe(dark['text-tertiary'])
+    }
   })
 
   it('names them in the accessible summary', () => {
@@ -612,6 +620,7 @@ describe('GoalTrajectoryChart outcome statuses', () => {
     }
     expect(summaryFor('goal_met')).toContain('Status: Goal met')
     expect(summaryFor('beyond_goal')).toContain('Status: Beyond goal')
+    expect(summaryFor('missed')).toContain('Status: Missed')
   })
 
   it('believes the read model over its own comparison', () => {

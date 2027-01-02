@@ -1,4 +1,5 @@
 import { primitiveColors } from '../../../theme/tokens/primitives'
+import { G, Rect, Defs, LinearGradient, Stop, ClipPath, SvgText } from '../../../utils/svg'
 import { FONT_UI, PHASE_AXIS_COLOR, PHASE_AXIS_BASE_COLOR } from './fatigue-tokens'
 import { PHASE_LABEL, labelFits, type BandExtent, type GhostBandRun } from './ghostBandRuns'
 
@@ -21,19 +22,19 @@ export function GhostBandDefs({
   height,
 }: BandGeometry & { clipId: string; wellId: string; extent: BandExtent }) {
   return (
-    <defs>
-      <clipPath id={clipId}>
-        <rect x={extent.bandLeft} y={top} width={extent.bandW} height={height} rx={2} />
-      </clipPath>
+    <Defs>
+      <ClipPath id={clipId}>
+        <Rect x={extent.bandLeft} y={top} width={extent.bandW} height={height} rx={2} />
+      </ClipPath>
       {/* The WELL — dark under the top lip, falling off fast, with a faint light line on
           the floor. SVG has no `inset` box-shadow, so a recess is a gradient. */}
-      <linearGradient id={wellId} x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor={WELL_SHADE} stopOpacity={0.6} />
-        <stop offset="42%" stopColor={WELL_SHADE} stopOpacity={0.12} />
-        <stop offset="88%" stopColor={WELL_SHADE} stopOpacity={0.02} />
-        <stop offset="100%" stopColor={WELL_FLOOR_LIGHT} stopOpacity={0.07} />
-      </linearGradient>
-    </defs>
+      <LinearGradient id={wellId} x1="0" y1="0" x2="0" y2="1">
+        <Stop offset="0%" stopColor={WELL_SHADE} stopOpacity={0.6} />
+        <Stop offset="42%" stopColor={WELL_SHADE} stopOpacity={0.12} />
+        <Stop offset="88%" stopColor={WELL_SHADE} stopOpacity={0.02} />
+        <Stop offset="100%" stopColor={WELL_FLOOR_LIGHT} stopOpacity={0.07} />
+      </LinearGradient>
+    </Defs>
   )
 }
 
@@ -49,8 +50,8 @@ export function GhostBandRunRects({
   return (
     <>
       {runs.map((run, i) => (
-        <g key={i}>
-          <rect
+        <G key={i}>
+          <Rect
             x={run.left}
             y={top}
             width={run.width}
@@ -58,7 +59,7 @@ export function GhostBandRunRects({
             fill={PHASE_AXIS_BASE_COLOR[run.phase]}
             data-testid="ghost-band-base"
           />
-          <rect
+          <Rect
             x={run.left}
             y={top}
             width={run.width}
@@ -66,7 +67,7 @@ export function GhostBandRunRects({
             fill={`url(#${wellId})`}
             data-testid="ghost-band-well"
           />
-          <rect
+          <Rect
             x={run.left}
             y={top}
             width={run.fillWidth}
@@ -74,7 +75,7 @@ export function GhostBandRunRects({
             fill={PHASE_AXIS_COLOR[run.phase]}
             data-testid="ghost-band-fill"
           />
-        </g>
+        </G>
       ))}
     </>
   )
@@ -88,7 +89,7 @@ export function GhostBandLabels({ runs, top, height }: BandGeometry & { runs: Gh
         const label = PHASE_LABEL[run.phase]
         if (!label || !labelFits(label, run.width)) return null
         return (
-          <text
+          <SvgText
             key={i}
             x={run.left + run.width / 2}
             y={top + height / 2}
@@ -101,7 +102,7 @@ export function GhostBandLabels({ runs, top, height }: BandGeometry & { runs: Gh
             fontFamily={FONT_UI}
           >
             {label}
-          </text>
+          </SvgText>
         )
       })}
     </>

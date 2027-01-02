@@ -1,6 +1,6 @@
 // Font mapping: font-heading=Space Grotesk, font-body=Nunito Sans (UI), font-sans=Inter (body)
 import type { GoalMilestoneGap, GoalValueMetric } from '../../../utils/workout-format'
-import type { GoalDirection } from './GoalTrajectoryChartGeometry'
+import type { GoalDirection, GoalTrajectoryStatus } from './GoalTrajectoryChartGeometry'
 
 export type { GoalMilestoneGap, GoalValueMetric }
 
@@ -151,19 +151,28 @@ export function isMilestoneMet(
   return milestoneGap(target, latest, direction)?.kind === 'none'
 }
 
-/** An explicit state wins; otherwise a met target is hit, and a finished block without it is missed. */
+/** The muted words after the distance to the target, or none where a missed block says it alone. */
+export function gapSuffix(state: GoalMilestoneState, status: GoalTrajectoryStatus): string | null {
+  if (state === 'upcoming') return 'to goal'
+  return status === 'missed' ? 'short of goal' : null
+}
+
+/** An explicit state or a `missed` status wins; otherwise a met target is hit, and a finished block without it is missed. */
 export function deriveMilestoneState({
   state,
+  status,
   met,
   currentWeek,
   goalWeek,
 }: {
   state?: GoalMilestoneState
+  status?: GoalTrajectoryStatus
   met: boolean
   currentWeek?: number
   goalWeek: number
 }): GoalMilestoneState {
   if (state) return state
+  if (status === 'missed') return 'missed'
   if (met) return 'hit'
   return currentWeek !== undefined && currentWeek > goalWeek ? 'missed' : 'upcoming'
 }

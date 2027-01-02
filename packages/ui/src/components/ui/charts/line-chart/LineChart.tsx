@@ -6,7 +6,7 @@ import { View } from 'react-native'
 import { cn } from '../../../../utils/cn'
 import { Skeleton } from '../../skeleton'
 import { facetSeries } from './line-chart-model'
-import { densityFor, plotFrame, type PlotFrame } from './line-layout-model'
+import { densityFor, hasEndLabel, plotFrame, type PlotFrame } from './line-layout-model'
 import { chartLabels, pointName, readPoint } from './line-readout-model'
 import { LineChartPlaceholder } from './LineChartPlaceholder'
 import { LinePlot } from './LinePlot'
@@ -56,7 +56,7 @@ function LineChartPicture(props: LineChartPictureProps) {
           height={height}
           labels={labels}
           xLabelGap={densityFor(width).xLabelGap}
-          showEndLabels={!showLegend}
+          showLegend={showLegend}
           animate={props.animate}
           t={props.t}
           active={active}
@@ -109,7 +109,8 @@ export function LineChart({
 }: LineChartProps) {
   // One plot until facets land: beyond six series only the first facet is drawn.
   const visible = useMemo(() => facetSeries(series)[0] ?? [], [series])
-  const hasGutterLabels = !showLegend || (referenceLines?.length ?? 0) > 0
+  const hasGutterLabels =
+    visible.some((s) => hasEndLabel(s, showLegend)) || (referenceLines?.length ?? 0) > 0
   const frame = plotFrame({ width, height, hasGutterLabels, hasLegend: showLegend })
   const chart = useLineChart({
     series: visible,

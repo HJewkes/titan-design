@@ -1,4 +1,5 @@
 import { View, Text } from 'react-native'
+import { inlineFont } from '../../../theme/inline-font'
 
 export function SectionCard({
   title,
@@ -22,7 +23,7 @@ export function SectionCard({
         className="text-text-tertiary"
         style={{
           fontSize: 11,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
           fontWeight: '600',
           letterSpacing: 0.6,
           textTransform: 'uppercase',

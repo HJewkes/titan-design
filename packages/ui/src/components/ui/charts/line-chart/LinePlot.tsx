@@ -40,8 +40,8 @@ export interface LinePlotProps {
   labels: ChartLabels
   /** Least px between two x labels. */
   xLabelGap: number
-  /** Direct end labels; a legend replaces them when false. */
-  showEndLabels: boolean
+  /** A legend replaces the direct end labels. */
+  showLegend: boolean
   animate: boolean
   /** Seconds into the entrance, from a seek clock; omit for the wall-clock CSS entrance. */
   t?: number
@@ -195,7 +195,7 @@ function PlotSvg(props: LinePlotProps & { gutter: GutterLabel[]; mode: ThemeMode
 export function LinePlot(props: LinePlotProps) {
   const { facet, frame, active, readout } = props
   const mode = useSurfaceMode()
-  const gutter = gutterLabels(facet, props.showEndLabels, mode)
+  const gutter = gutterLabels(facet, props.showLegend, mode)
   const layer = { geometry: facet.geometry, frame }
   return (
     <View testID="line-chart-plot" style={{ width: props.width, height: props.height }}>
