@@ -197,9 +197,12 @@ export function domChecks({ touch, spacingVars, smallText }) {
   }
   function insideHorizontalScroller(el) {
     for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
-      if (scrollsX(getComputedStyle(n)) && n.scrollWidth > n.clientWidth) return true
+      if (isHorizontalScroller(n)) return true
     }
     return false
+  }
+  function isHorizontalScroller(el) {
+    return scrollsX(getComputedStyle(el)) && el.scrollWidth > el.clientWidth
   }
 
   function checkContainerOverflow() {
@@ -278,9 +281,9 @@ export function domChecks({ touch, spacingVars, smallText }) {
     if (!anc) return null
     const t = textBox(el)
     const a = anc.getBoundingClientRect()
-    const out =
-      t.left < a.left - 1 || t.right > a.right + 1 || t.top < a.top - 1 || t.bottom > a.bottom + 1
-    return out ? anc : null
+    const cutX = !isHorizontalScroller(anc) && (t.left < a.left - 1 || t.right > a.right + 1)
+    const cutY = t.top < a.top - 1 || t.bottom > a.bottom + 1
+    return cutX || cutY ? anc : null
   }
 
   function checkTextOverlap() {
