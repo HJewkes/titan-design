@@ -101,6 +101,17 @@ describe('pointIdAtCursor', () => {
     )
   })
 
+  it('names the latest time at or before the cursor by its source index when out of order', () => {
+    const points = [point(10), point(30), point(20)]
+    expect(pointIdAtCursor(points, 25)).toBe('context@2')
+    expect(pointIdAtCursor(points, 99)).toBe('context@1')
+    expect(pointIdAtCursor(points, 5)).toBeNull()
+  })
+
+  it('takes the later source index when two points share the latest time', () => {
+    expect(pointIdAtCursor([point(20), point(30), point(20)], 25)).toBe('context@2')
+  })
+
   it('is null for a null or NaN cursor', () => {
     expect(pointIdAtCursor([point(1)], null)).toBeNull()
     expect(pointIdAtCursor([point(1)], Number.NaN)).toBeNull()
