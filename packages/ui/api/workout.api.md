@@ -143,6 +143,7 @@ export interface BodyMapProps extends ViewProps {
     onMusclePress?: (muscleGroup: MuscleGroup) => void;
     onViewChange?: (view: 'front' | 'back') => void;
     showEmptyText?: boolean;
+    showLegend?: boolean;
     showViewToggle?: boolean;
     size?: BodyMapSize;
     view: 'front' | 'back';

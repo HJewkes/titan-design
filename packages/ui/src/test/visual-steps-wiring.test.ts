@@ -30,6 +30,15 @@ function stepsOf(job: string): string[] {
     .map((step) => step.trim())
 }
 
+/** Whether a whole line of the step, less any list dash, is `line`; a commented-out copy is not. */
+function hasLine(step: string, line: string): boolean {
+  return step.split('\n').some((raw) => raw.trim().replace(/^- /, '') === line)
+}
+
+function hasKey(step: string, key: string): boolean {
+  return step.split('\n').some((raw) => raw.trim().replace(/^- /, '').startsWith(`${key}:`))
+}
+
 function visualSteps(): string[] {
   const ci = fs.readFileSync(CI_PATH, 'utf-8')
   return stepsOf(jobBlock(ci, 'visual') ?? '')
@@ -39,20 +48,26 @@ describe('visual job steps', () => {
   it('runs the token-resolution spec under the rendered-UI paths gate', () => {
     const steps = visualSteps()
 
-    const tokens = steps.find((step) => step.includes(TOKENS_RUN))
+    const tokens = steps.find((step) => hasLine(step, TOKENS_RUN))
 
     expect(tokens).toBeDefined()
-    expect(tokens).toContain(PATHS_GATE)
-    expect(tokens).not.toMatch(/continue-on-error/)
+    expect(hasLine(tokens!, PATHS_GATE)).toBe(true)
+    expect(hasKey(tokens!, 'continue-on-error')).toBe(false)
   })
 
   it('runs the token-resolution spec after Layer 3', () => {
     const steps = visualSteps()
 
-    const layer3 = steps.findIndex((step) => step.includes(LAYER_3_RUN))
-    const tokens = steps.findIndex((step) => step.includes(TOKENS_RUN))
+    const layer3 = steps.findIndex((step) => hasLine(step, LAYER_3_RUN))
+    const tokens = steps.findIndex((step) => hasLine(step, TOKENS_RUN))
 
     expect(layer3).toBeGreaterThanOrEqual(0)
     expect(tokens).toBeGreaterThan(layer3)
+  })
+
+  it('does not count a command that appears only in a comment inside the step', () => {
+    const step = ['- name: Token resolution', `  # ${TOKENS_RUN}`, '  run: echo skipped'].join('\n')
+
+    expect(hasLine(step, TOKENS_RUN)).toBe(false)
   })
 })

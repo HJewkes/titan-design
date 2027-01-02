@@ -1,10 +1,9 @@
 // Font mapping: font-heading=Space Grotesk, font-body=Nunito Sans (UI), font-sans=Inter (body)
 import { useMemo } from 'react'
-import { View, Text, Pressable, Animated, Easing, type ViewProps } from 'react-native'
+import { View, Text, Animated, Easing, type ViewProps } from 'react-native'
 import { type ExtendedBodyPart, type Slug } from 'react-native-body-highlighter'
 import { cn } from '../../../utils/cn'
-import { resolveColor } from '../../../theme/resolve-color'
-import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semantic'
+import type { ThemeMode } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
 import { getGlowShadow } from '../../../theme/elevation'
 import { useEasedValue } from './useEasedValue'
@@ -15,12 +14,11 @@ import {
   MUSCLE_DISPLAY_NAMES,
   SIMPLE_DISPLAY_NAMES,
   DETAILED_TO_SIMPLE,
-  VOLUME_STATUS_LABELS,
   getHeatmapColor,
   isMoreSevere,
-  volumeStatusDotStyle,
   type VolumeStatus,
 } from './muscleTaxonomy'
+import { BodyMapLegend, type LegendEntry } from './BodyMapLegend'
 import { BodyMapViewToggle } from './BodyMapViewToggle'
 import { figurePress } from './bodyMapPress'
 import { Body, PressFreeBody, unlitBodyProps } from './bodyHighlighter'
@@ -73,17 +71,9 @@ export interface BodyMapProps extends ViewProps {
   showViewToggle?: boolean
   /** Write "No training data" when `data` is empty. Turn off where another face has the data. */
   showEmptyText?: boolean
+  /** Draw the muscle buttons under the figure, its only screen-reader control. Turn off where the screen lists the muscles itself. */
+  showLegend?: boolean
   className?: string
-}
-
-interface LegendEntry {
-  key: string
-  name: string
-  status: VolumeStatus
-  intensity: number
-  sets: number
-  /** Detailed group reported to onMusclePress. */
-  muscle: MuscleGroup
 }
 
 /**
@@ -172,6 +162,7 @@ export function BodyMap({
   size = 'phone',
   showViewToggle = true,
   showEmptyText = true,
+  showLegend = true,
   className,
   ...props
 }: BodyMapProps) {
@@ -246,74 +237,14 @@ export function BodyMap({
           No training data
         </Text>
       )}
-      {legend.length > 0 && (
-        <View
-          className="flex-row flex-wrap"
-          style={{ marginTop: 10 * ramp, gap: 6 * ramp, justifyContent: 'center' }}
-          testID="body-map-legend"
-        >
-          {legend.map((entry) => (
-            <MuscleButton
-              key={entry.key}
-              entry={entry}
-              highlighted={highlightedMuscle === entry.muscle}
-              onMusclePress={onMusclePress}
-              ramp={ramp}
-            />
-          ))}
-        </View>
+      {!!showLegend && (
+        <BodyMapLegend
+          entries={legend}
+          highlightedMuscle={highlightedMuscle}
+          onMusclePress={onMusclePress}
+          ramp={ramp}
+        />
       )}
     </View>
-  )
-}
-
-interface MuscleButtonProps {
-  entry: LegendEntry
-  highlighted: boolean
-  onMusclePress?: (muscleGroup: MuscleGroup) => void
-  ramp: number
-}
-
-function MuscleButton({ entry, highlighted, onMusclePress, ramp }: MuscleButtonProps) {
-  const mode = useSurfaceMode()
-  const dot = volumeStatusDotStyle(entry.status, getHeatmapColor(entry.status, mode), 1.5 * ramp)
-  const brandPrimary = getSemanticColors(mode)['brand-primary']
-  const label = `${entry.name}, ${VOLUME_STATUS_LABELS[entry.status]}, ${entry.sets} sets this week`
-  return (
-    <Pressable
-      onPress={() => onMusclePress?.(entry.muscle)}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      aria-pressed={highlighted}
-      className="bg-surface-raised"
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5 * ramp,
-        paddingHorizontal: 8 * ramp,
-        paddingVertical: 3 * ramp,
-        borderRadius: 9999,
-        borderWidth: 1,
-        borderColor: highlighted ? brandPrimary : resolveColor('hairline-default'),
-      }}
-      testID={`body-map-muscle-${entry.key}`}
-    >
-      <View
-        style={{ width: 7 * ramp, height: 7 * ramp, borderRadius: 9999, ...dot }}
-        accessibilityElementsHidden
-        testID={`body-map-muscle-dot-${entry.key}`}
-      />
-      <Text
-        className="text-text-primary"
-        style={{
-          fontSize: 11 * ramp,
-          fontFamily: 'Inter, sans-serif',
-          fontWeight: '500',
-        }}
-        accessibilityElementsHidden
-      >
-        {entry.name}
-      </Text>
-    </Pressable>
   )
 }
