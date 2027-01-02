@@ -4,6 +4,7 @@ import {
   FOCUS_RING_CLIPPED,
   FOCUS_RING_MISSING,
   FOCUS_RING_OBSCURED,
+  FOCUS_RING_UNCHECKED,
   HOVER_ONLY_CONTENT,
   KINDS,
   RULES,
@@ -76,8 +77,10 @@ describe('interaction module contract', () => {
     expect(RULES[STATE_SHIFT]).toBe('DR-IX-12')
     expect(RULES[HOVER_ONLY_CONTENT]).toBe('DR-IX-08')
     expect(
-      [FOCUS_RING_MISSING, FOCUS_RING_CLIPPED, FOCUS_RING_OBSCURED].map((k) => RULES[k])
-    ).toEqual(['DR-IX-03', 'DR-IX-03', 'DR-IX-03'])
+      [FOCUS_RING_MISSING, FOCUS_RING_CLIPPED, FOCUS_RING_OBSCURED, FOCUS_RING_UNCHECKED].map(
+        (k) => RULES[k]
+      )
+    ).toEqual(['DR-IX-03', 'DR-IX-03', 'DR-IX-03', 'DR-IX-03'])
   })
 
   it('gives no finding for a target that changes in every state and moves nothing', () => {
@@ -300,6 +303,183 @@ describe('judgeFocus: focus-ring-* (DR-IX-03)', () => {
 
   it('skips a target the Tab did not land on', () => {
     expect(judgeFocus(target({ focus: null }))).toEqual([])
+  })
+})
+
+describe('judgeFocus: ring contrast over a translucent or unknown base (DR-IX-03)', () => {
+  const ORANGE = 'rgb(255, 121, 0)'
+  const DIM = 'rgb(40, 40, 40)'
+  const CLEAR = 'rgba(0, 0, 0, 0)'
+  const bordered = (colour, width = '2px') => ({
+    ...NO_RING,
+    borderTopWidth: width,
+    borderTopColor: colour,
+  })
+  const over = (backdrop) => ({ chain: [{ ...DRAWER, backdrop }] })
+  const judgeBorder = (before, after, detail = {}) =>
+    judgeFocus(
+      target({
+        rest: state({ ring: [bordered(before)] }),
+        focus: focusState({ ring: [bordered(after)] }, detail),
+      })
+    )
+  const found = (kind, detail) => [{ kind, selector: '[data-testid="t"]', detail }]
+
+  it('accepts a ring over a transparent rest border that clears 3:1 on the backdrop', () => {
+    expect(judgeBorder(CLEAR, ORANGE)).toEqual([])
+  })
+
+  it('flags a ring over a transparent rest border that is under 3:1 on the backdrop', () => {
+    const findings = judgeBorder(CLEAR, DIM)
+
+    expect(findings.map((f) => f.kind)).toEqual([FOCUS_RING_MISSING])
+    expect(findings[0].detail).toMatch(
+      /^border ring #282828 on #111111 at 1\.\d\d:1 \(limit 3:1\)$/
+    )
+  })
+
+  it('composites a translucent rest border over the backdrop before judging', () => {
+    const findings = judgeBorder('rgba(255, 255, 255, 0.5)', ORANGE)
+
+    expect(findings.map((f) => f.kind)).toEqual([FOCUS_RING_MISSING])
+    expect(findings[0].detail).toMatch(/^border ring #ff7900 on #888888 at /)
+  })
+
+  it('says a ring over a transparent rest border was not checked without a backdrop', () => {
+    expect(judgeBorder(CLEAR, ORANGE, over(null))).toEqual(
+      found(FOCUS_RING_UNCHECKED, 'border ring contrast not checked: no ancestor background found')
+    )
+  })
+
+  it('says an outline ring over a translucent backdrop was not checked', () => {
+    const detail = over('rgba(0, 0, 0, 0.5)')
+
+    expect(judgeFocus(target({ focus: focusState({}, detail) }))).toEqual(
+      found(
+        FOCUS_RING_UNCHECKED,
+        'outline ring contrast not checked: backdrop rgba(0, 0, 0, 0.5) is translucent'
+      )
+    )
+  })
+
+  it('says a shadow ring over an unreadable backdrop was not checked', () => {
+    const ring = [{ ...NO_RING, boxShadow: 'rgb(255, 121, 0) 0px 0px 0px 2px' }]
+
+    expect(judgeFocus(target({ focus: focusState({ ring }, over('oklab(0.2 0 0)')) }))).toEqual(
+      found(
+        FOCUS_RING_UNCHECKED,
+        'box-shadow ring contrast not checked: backdrop oklab(0.2 0 0) cannot be read'
+      )
+    )
+  })
+
+  it('judges a ring over an opaque rest border without needing a backdrop', () => {
+    expect(judgeBorder('rgb(60, 60, 60)', ORANGE, over(null))).toEqual([])
+  })
+
+  it('reports only the width of a thin ring whose contrast cannot be checked', () => {
+    const ring = [{ ...OUTLINE_RING, outlineWidth: '1px' }]
+
+    const findings = judgeFocus(target({ focus: focusState({ ring }, over(null)) }))
+
+    expect(findings.map((f) => f.kind)).toEqual([FOCUS_RING_MISSING])
+  })
+})
+
+describe('judgeFocus: translucent ring colour (DR-IX-03)', () => {
+  const VIVID = 'rgba(255, 121, 0, 0.8)'
+  const FAINT = 'rgba(255, 255, 255, 0.2)'
+  const bordered = (colour) => ({ ...NO_RING, borderTopWidth: '2px', borderTopColor: colour })
+  const drawn = {
+    outline: (colour) => [NO_RING, { ...OUTLINE_RING, outlineColor: colour }],
+    'box-shadow': (colour) => [NO_RING, { ...NO_RING, boxShadow: `${colour} 0px 0px 0px 2px` }],
+    border: (colour) => [bordered('rgba(0, 0, 0, 0)'), bordered(colour)],
+  }
+  const judgeRing = ([before, after]) =>
+    judgeFocus(target({ rest: state({ ring: [before] }), focus: focusState({ ring: [after] }) }))
+
+  it.each(Object.keys(drawn))('accepts a translucent %s ring that clears 3:1', (via) => {
+    expect(judgeRing(drawn[via](VIVID))).toEqual([])
+  })
+
+  it.each(Object.keys(drawn))('reports the real ratio of a faint translucent %s ring', (via) => {
+    const findings = judgeRing(drawn[via](FAINT))
+
+    expect(findings.map((f) => f.detail)).toEqual([
+      `${via} ring #414141 on #111111 at 1.85:1 (limit 3:1)`,
+    ])
+  })
+
+  it('flags a translucent ring by what it shows over the backdrop, not the replaced border', () => {
+    const ring = [bordered('rgb(60, 60, 60)'), bordered('rgba(255, 255, 255, 0.4)')]
+
+    expect(judgeRing(ring).map((f) => f.detail)).toEqual([
+      'border ring #707070 on #3c3c3c at 2.23:1 (limit 3:1)',
+    ])
+  })
+})
+
+describe('judgeFocus: ring and rest border alpha by backdrop (DR-IX-03)', () => {
+  const ORANGE = 'rgb(255, 121, 0)'
+  const HALF_ORANGE = 'rgba(255, 121, 0, 0.5)'
+  const WHITE = 'rgb(255, 255, 255)'
+  const HALF_WHITE = 'rgba(255, 255, 255, 0.5)'
+  const DARK = 'rgb(17, 17, 17)'
+  const VEIL = 'rgba(0, 0, 0, 0.5)'
+  const OKLAB = 'oklab(0.2 0 0)'
+
+  const faint = (via, shown, base, ratio) => [
+    FOCUS_RING_MISSING,
+    `${via} ring ${shown} on ${base} at ${ratio}:1 (limit 3:1)`,
+  ]
+  const skipped = (via, why) => [FOCUS_RING_UNCHECKED, `${via} ring contrast not checked: ${why}`]
+  const NO_BACKDROPS = [
+    [VEIL, `backdrop ${VEIL} is translucent`],
+    [null, 'no ancestor background found'],
+    [OKLAB, `backdrop ${OKLAB} cannot be read`],
+  ]
+
+  const bordered = (colour) => ({ ...NO_RING, borderTopWidth: '2px', borderTopColor: colour })
+  const judged = (before, after, backdrop) =>
+    judgeFocus(
+      target({
+        rest: state({ ring: [before] }),
+        focus: focusState({ ring: [after] }, { chain: [{ ...DRAWER, backdrop }] }),
+      })
+    ).map((f) => [f.kind, f.detail])
+  const expected = (finding) => (finding ? [finding] : [])
+
+  const onWhite = faint('border', '#ff7900', '#ffffff', '2.63')
+  it.each([
+    [WHITE, ORANGE, DARK, onWhite],
+    [WHITE, HALF_ORANGE, DARK, null],
+    [HALF_WHITE, ORANGE, DARK, faint('border', '#ff7900', '#888888', '1.35')],
+    [HALF_WHITE, HALF_ORANGE, DARK, faint('border', '#884509', '#888888', '2.04')],
+    ...NO_BACKDROPS.flatMap(([backdrop, why]) => [
+      [WHITE, ORANGE, backdrop, onWhite],
+      [WHITE, HALF_ORANGE, backdrop, skipped('border', why)],
+      [HALF_WHITE, ORANGE, backdrop, skipped('border', why)],
+      [HALF_WHITE, HALF_ORANGE, backdrop, skipped('border', why)],
+    ]),
+  ])('judges rest border %s, ring %s, backdrop %s', (rest, ring, backdrop, finding) => {
+    expect(judged(bordered(rest), bordered(ring), backdrop)).toEqual(expected(finding))
+  })
+
+  const drawn = {
+    outline: (colour) => ({ ...OUTLINE_RING, outlineColor: colour }),
+    'box-shadow': (colour) => ({ ...NO_RING, boxShadow: `${colour} 0px 0px 0px 2px` }),
+  }
+  it.each(
+    Object.keys(drawn).flatMap((via) => [
+      [via, ORANGE, DARK, null],
+      [via, HALF_ORANGE, DARK, faint(via, '#884509', '#111111', '2.61')],
+      ...NO_BACKDROPS.flatMap(([backdrop, why]) => [
+        [via, ORANGE, backdrop, skipped(via, why)],
+        [via, HALF_ORANGE, backdrop, skipped(via, why)],
+      ]),
+    ])
+  )('judges a %s ring %s over backdrop %s', (via, ring, backdrop, finding) => {
+    expect(judged(NO_RING, drawn[via](ring), backdrop)).toEqual(expected(finding))
   })
 })
 
