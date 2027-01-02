@@ -6,7 +6,8 @@ import { useControllableState } from '../../../hooks/useControllableState'
 import type { HitTargetLimit } from '../../../utils/hit-target'
 import { ChipGroupContext } from '../chip/chipGroupContext'
 import { indexForKey, tabStopIndex } from './chipGroupModel'
-import type { ChipGroupProps } from './chipGroupTypes'
+import type { ChipSize } from '../chip'
+import type { ChipGroupOverflow, ChipGroupProps } from './chipGroupTypes'
 import { ChipGroupSkeleton, GroupChip, ScrollRow, crossAxisRoom } from './ChipGroupParts'
 import { useRevealSelected } from './useRevealSelected'
 
@@ -82,7 +83,7 @@ export function ChipGroup<T extends string | number = string>(props: ChipGroupPr
   ))
 
   return (
-    <GroupFrame {...props} onKeyDown={handleKeyDown}>
+    <GroupFrame {...withoutGroupProps(props)} onKeyDown={handleKeyDown}>
       {overflow === 'scroll' ? (
         <ScrollRow
           chips={chips}
@@ -98,18 +99,22 @@ export function ChipGroup<T extends string | number = string>(props: ChipGroupPr
   )
 }
 
-function GroupFrame<T extends string | number>({
+interface GroupFrameProps extends ViewProps {
+  label: string
+  overflow?: ChipGroupOverflow
+  size?: ChipSize
+  onKeyDown: (event: { key: string; preventDefault: () => void }) => void
+}
+
+function GroupFrame({
   label,
   overflow = 'wrap',
   size = 'md',
   className,
   onKeyDown,
   children,
-  ...rest
-}: ChipGroupProps<T> & {
-  onKeyDown: (event: { key: string; preventDefault: () => void }) => void
-}) {
-  const viewProps = withoutGroupProps(rest)
+  ...viewProps
+}: GroupFrameProps) {
   return (
     <ChipGroupContext.Provider value={ROW_LIMIT}>
       <View
@@ -131,8 +136,8 @@ function GroupFrame<T extends string | number>({
 
 // The group's own props must not reach the radiogroup View as unknown DOM attributes.
 function withoutGroupProps<T extends string | number>(
-  rest: Omit<ChipGroupProps<T>, 'label'>
-): ViewProps {
+  props: ChipGroupProps<T>
+): Omit<GroupFrameProps, 'onKeyDown'> {
   const {
     items: _items,
     value: _value,
@@ -143,7 +148,7 @@ function withoutGroupProps<T extends string | number>(
     isDisabled: _isDisabled,
     isLoading: _isLoading,
     formatCount: _formatCount,
-    ...viewProps
-  } = rest
-  return viewProps
+    ...frameProps
+  } = props
+  return frameProps
 }
