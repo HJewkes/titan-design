@@ -29,6 +29,10 @@ describe('the package entry', () => {
         'CompareSchema',
         'CELL_TONES',
         'packetProblems',
+        'storyUrl',
+        'urlParamProblems',
+        'StorybookBuildSchema',
+        'STORYBOOK_BUILD_SCHEMA_ID',
       ])
     )
   })

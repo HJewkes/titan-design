@@ -2485,6 +2485,15 @@
         ],
         "additionalProperties": false
       }
+    },
+    "supersedes": {
+      "minItems": 1,
+      "maxItems": 50,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      }
     }
   },
   "required": [
