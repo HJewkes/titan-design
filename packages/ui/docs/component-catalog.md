@@ -129,6 +129,7 @@ Generated from `src/arch/component-catalog.json` by `pnpm catalog`. Do not edit 
 | NavItem | candidate | shell | Shell S2 · NavItem — one category button in the {@link SideNav }: a 20px glyph over an uppercase micro-label in a 46×46 target. | Typography | shell-navitem--active |
 | NavMore | candidate | shell | Shell S2 · NavMore — the bottom bar's last cell when the nav has more categories than the bar holds. | Drawer, NavItem, SideNav, navIcons | shell-navmore--default |
 | NetworkGraph | candidate | ui/charts | A directed graph of things and the relations between them, on a layout the caller picks. | EmptyState, NetworkGraphCanvas, NetworkGraphParts, Skeleton | components-organisms-networkgraph--default |
+| NumberStepper | candidate | ui/number-stepper | NumberStepper — a number between a less and a more button, each 52 px for a gloved hand. | Button | components-molecules-numberstepper--default |
 | OpenLoops | candidate | custom/ActiveWork | OpenLoops — the initiative's hanging threads from the session ledger: each loop's kind, age and auto-linked text. | Divider, Eyebrow, MarkdownProse, Pill, Typography | custom-activework-openloops--default |
 | Page | candidate | ui/page | A page container for a view's content region: a gutter, an optional width cap, a header slot and a scroller. | Typography | components-molecules-page--default |
 | Pill | stable | ui/pill | The single pill primitive: a capsule of tone-coloured label with optional leading and trailing slots. | — | components-atoms-pill--all-sizes |
