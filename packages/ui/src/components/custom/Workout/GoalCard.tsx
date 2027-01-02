@@ -470,15 +470,14 @@ function CompactBody({
 }
 
 /**
- * The summary, told what the read model already knows. Without this the hero
- * reads "5 lb to goal" under a badge reading "Goal met" whenever the numbers we
- * hold trail the outcome the read model has ruled on — the card contradicting
- * itself, which is the thing the shared verdict exists to prevent.
+ * The summary, told what the card was told, so badge, hero and chart read one verdict. The card's
+ * own `status` replaces the milestone's, and an outcome it states also settles the reach over
+ * anything the milestone says or its numbers imply: otherwise the hero reads "5 lb to goal" under
+ * a badge reading "Goal met", or "1 lb to goal" in green under "Missed".
  */
-function statedMilestone(props: GoalCardProps): GoalCardMilestone {
-  const { milestone } = props
-  const stated = outcomeReach(props.status)
-  return stated && !milestone.reach ? { ...milestone, reach: stated } : milestone
+function statedMilestone({ milestone, status }: GoalCardProps): GoalCardMilestone {
+  const stated = outcomeReach(status)
+  return { ...milestone, status, ...(stated && { reach: stated, state: undefined }) }
 }
 
 /**
