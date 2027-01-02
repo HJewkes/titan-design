@@ -386,6 +386,37 @@ describe('judgeFocus: ring contrast over a translucent or unknown base (DR-IX-03
   })
 })
 
+describe('judgeFocus: translucent ring colour (DR-IX-03)', () => {
+  const VIVID = 'rgba(255, 121, 0, 0.8)'
+  const FAINT = 'rgba(255, 255, 255, 0.2)'
+  const bordered = (colour) => ({ ...NO_RING, borderTopWidth: '2px', borderTopColor: colour })
+  const drawn = {
+    outline: (colour) => [NO_RING, { ...OUTLINE_RING, outlineColor: colour }],
+    'box-shadow': (colour) => [NO_RING, { ...NO_RING, boxShadow: `${colour} 0px 0px 0px 2px` }],
+    border: (colour) => [bordered('rgba(0, 0, 0, 0)'), bordered(colour)],
+  }
+  const judgeRing = ([before, after]) =>
+    judgeFocus(target({ rest: state({ ring: [before] }), focus: focusState({ ring: [after] }) }))
+
+  it.each(Object.keys(drawn))('accepts a translucent %s ring that clears 3:1', (via) => {
+    expect(judgeRing(drawn[via](VIVID))).toEqual([])
+  })
+
+  it.each(Object.keys(drawn))('reports the real ratio of a faint translucent %s ring', (via) => {
+    const findings = judgeRing(drawn[via](FAINT))
+
+    expect(findings.map((f) => f.detail)).toEqual([
+      `${via} ring #414141 on #111111 at 1.85:1 (limit 3:1)`,
+    ])
+  })
+
+  it('accepts a translucent border ring over an opaque rest border that clears 3:1', () => {
+    const ring = [bordered('rgb(60, 60, 60)'), bordered('rgba(255, 255, 255, 0.9)')]
+
+    expect(judgeRing(ring)).toEqual([])
+  })
+})
+
 describe('judgeHoverOnly: hover-only-content (DR-IX-08)', () => {
   it('flags text that hover reveals and focus does not', () => {
     const hover = state({ look: [LOOK_HOVER], texts: ['Save', 'Saves a draft'] })

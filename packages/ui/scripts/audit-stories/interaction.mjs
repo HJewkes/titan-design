@@ -188,7 +188,7 @@ function ringContrast(ring, backdrop) {
   if (why) return { why }
   const colour = typeof ring.colour === 'string' ? parseColour(ring.colour) : ring.colour
   if (!colour) return null
-  const shown = colour.a < 1 ? compositeOver(colour, under) : colour
+  const shown = colour.a < 1 ? parseColour(compositeOver(colour, under)) : colour
   return { ratio: contrastRatio(shown, base), shown: toHex(shown), base: toHex(base) }
 }
 
