@@ -48,18 +48,21 @@ export function contextSeries(tokens: TokenTimeline): {
   }
 }
 
-/** The id `contextSeries` gave the last point at or before the cursor, or null before the first. */
+/**
+ * The id `contextSeries` gave the point with the latest time at or before the cursor, or null when
+ * there is none. Points may be in any order; equal times go to the later one.
+ */
 export function pointIdAtCursor(
   points: TimelineTokenPoint[],
   cursor: number | null
 ): string | null {
   const at = usableCursor(cursor)
   if (at === null) return null
-  const count = countAtOrBefore(
-    points.map((p) => p.atMs),
-    at
-  )
-  return count === 0 ? null : pointId(count - 1)
+  let latest: { atMs: number; index: number } | null = null
+  for (const [index, { atMs }] of points.entries()) {
+    if (atMs <= at && (latest === null || atMs >= latest.atMs)) latest = { atMs, index }
+  }
+  return latest === null ? null : pointId(latest.index)
 }
 
 function errorsPerFamily(
