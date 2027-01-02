@@ -151,16 +151,14 @@ describe('GoalLiftCard', () => {
       ['passed', 97.5],
     ])('keeps a missed goal missed when a reading %s the number', (_how, target) => {
       // The read model judged it on something the card does not hold, such as the reps.
-      render(
-        <GoalLiftCard
-          {...baseProps}
-          milestone={{ ...baseProps.milestone, load: target }}
-          committed={target}
-          status="missed"
-          statusForm="pill"
-          chartWidth={408}
-        />
-      )
+      const props = {
+        ...baseProps,
+        milestone: { ...baseProps.milestone, load: target },
+        committed: target,
+        // `GoalCard`'s own prop, passed through: the chart draws only at a measured width.
+        chartWidth: 408,
+      }
+      render(<GoalLiftCard {...props} status="missed" statusForm="pill" />)
       const muted = getSemanticColors('dark')['text-tertiary']
       const [hero] = screen.getAllByTestId('goal-milestone-hero')
       expect(screen.getByTestId('goal-card-status')).toHaveTextContent('Missed')
