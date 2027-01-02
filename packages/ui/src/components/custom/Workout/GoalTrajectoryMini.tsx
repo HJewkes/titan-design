@@ -8,6 +8,7 @@ import { useMemo } from 'react'
 import { View, type ViewProps } from 'react-native'
 import { useSurface } from '../../ui/surface'
 import { alpha } from '../../../utils/colors'
+import { Svg, G, Path, Circle, Rect, Line } from '../../../utils/svg'
 import { formatMilestoneLoad } from '../../../utils/workout-format'
 import {
   PLANE_OVERHANG,
@@ -29,13 +30,11 @@ import {
   DEFAULT_LEFT_SHADOW_SPREAD,
   PLANE_RADIUS,
   PlaneLip,
-  PlotDefs,
-  planeBox,
   starMark,
   trajectoryPalette,
-  useDefIds,
   type LayerProps,
 } from './GoalTrajectoryPlot'
+import { PlotDefs, planeBox, useDefIds } from './GoalTrajectoryPlotDefs'
 import { REACH_STATUS, trajectoryReach } from './GoalTrajectoryChart'
 import {
   drawStyle,
@@ -122,7 +121,7 @@ export function miniWeekAxis(data: GoalTrajectoryMiniData, width: number) {
 function CommittedRule({ geometry, palette }: LayerProps) {
   const { plot, committedY } = geometry
   return (
-    <line
+    <Line
       data-testid="goal-trajectory-mini-committed-line"
       x1={plot.left}
       x2={plot.right}
@@ -142,7 +141,7 @@ function CommittedRule({ geometry, palette }: LayerProps) {
 function MiniLine({ geometry, palette, entrance }: LayerProps & { entrance: EntranceState }) {
   if (!geometry.linePath) return null
   return (
-    <path
+    <Path
       data-testid="goal-trajectory-mini-line"
       d={geometry.linePath}
       fill="none"
@@ -162,7 +161,7 @@ function MiniNextTarget({ geometry, palette }: LayerProps) {
   return (
     <>
       {!!next.leadPath && (
-        <path
+        <Path
           d={next.leadPath}
           fill="none"
           stroke={palette.status}
@@ -171,7 +170,7 @@ function MiniNextTarget({ geometry, palette }: LayerProps) {
           strokeDasharray="4 4"
         />
       )}
-      <circle
+      <Circle
         data-testid="goal-trajectory-mini-next-target"
         cx={next.x}
         cy={next.y}
@@ -187,7 +186,7 @@ function MiniNextTarget({ geometry, palette }: LayerProps) {
 function MiniPoint({ coord, palette }: { coord: ActualCoord; palette: LayerProps['palette'] }) {
   if (coord.isPR) {
     return (
-      <path
+      <Path
         data-testid="goal-trajectory-mini-pr-star"
         {...starMark(coord.x, coord.y, MINI_MARKS.star)}
         fill={palette.star}
@@ -195,7 +194,7 @@ function MiniPoint({ coord, palette }: { coord: ActualCoord; palette: LayerProps
     )
   }
   return (
-    <circle
+    <Circle
       data-testid="goal-trajectory-mini-dot"
       cx={coord.x}
       cy={coord.y}
@@ -209,12 +208,12 @@ function MiniPoint({ coord, palette }: { coord: ActualCoord; palette: LayerProps
 
 function MiniPoints({ geometry, palette, entrance }: LayerProps & { entrance: EntranceState }) {
   return (
-    <g style={popStyle(entrance)}>
+    <G style={popStyle(entrance)}>
       <MiniNextTarget geometry={geometry} palette={palette} />
       {geometry.actuals.map((coord) => (
         <MiniPoint key={coord.index} coord={coord} palette={palette} />
       ))}
-    </g>
+    </G>
   )
 }
 
@@ -222,14 +221,14 @@ function PlaneFill({ geometry, palette, ids }: LayerProps & { ids: ReturnType<ty
   const box = planeBox(geometry.plane)
   return (
     <>
-      <rect
+      <Rect
         data-testid="goal-trajectory-mini-plane"
         {...box}
         rx={PLANE_RADIUS}
         fill={palette.plane}
       />
-      <rect {...box} fill={`url(#${ids.top})`} />
-      <rect {...box} fill={`url(#${ids.left})`} />
+      <Rect {...box} fill={`url(#${ids.top})`} />
+      <Rect {...box} fill={`url(#${ids.left})`} />
     </>
   )
 }
@@ -246,17 +245,17 @@ function MiniPlot(props: MiniPlotProps) {
   const ids = useDefIds()
   const layer = { geometry, palette }
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       <PlotDefs ids={ids} {...layer} leftShadowSpread={DEFAULT_LEFT_SHADOW_SPREAD} />
-      <g clipPath={`url(#${ids.clip})`}>
+      <G clipPath={`url(#${ids.clip})`}>
         <PlaneFill {...layer} ids={ids} />
         {currentWeek !== undefined && <CurrentWeekColumn {...layer} week={currentWeek} />}
         <CommittedRule {...layer} />
         <MiniLine {...layer} entrance={props.entrance} />
         <MiniPoints {...layer} entrance={props.entrance} />
         <PlaneLip {...layer} />
-      </g>
-    </svg>
+      </G>
+    </Svg>
   )
 }
 

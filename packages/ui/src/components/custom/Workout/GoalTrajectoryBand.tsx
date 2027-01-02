@@ -4,6 +4,7 @@
  * reachable for the Explore stories only.
  */
 import { useId } from 'react'
+import { G, Path, Rect, Defs, LinearGradient, Stop, ClipPath } from '../../../utils/svg'
 import {
   bandColumns,
   bandPathAt,
@@ -56,19 +57,19 @@ function CentreFade({ geometry, hue, fade, curve }: BandLayerProps) {
   const edge = EDGE_OPACITY[fade as Exclude<BandFade, 'none'>]
   return (
     <>
-      <defs>
-        <linearGradient id={ids.fill} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={hue} stopOpacity={edge} />
-          <stop offset="0.5" stopColor={hue} stopOpacity={BAND_OPACITY} />
-          <stop offset="1" stopColor={hue} stopOpacity={edge} />
-        </linearGradient>
-        <clipPath id={ids.clip}>
-          <path d={bandPathAt(geometry.bandSlices, 1, curve)} />
-        </clipPath>
-      </defs>
-      <g data-testid="goal-trajectory-chart-band" clipPath={`url(#${ids.clip})`}>
+      <Defs>
+        <LinearGradient id={ids.fill} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor={hue} stopOpacity={edge} />
+          <Stop offset="0.5" stopColor={hue} stopOpacity={BAND_OPACITY} />
+          <Stop offset="1" stopColor={hue} stopOpacity={edge} />
+        </LinearGradient>
+        <ClipPath id={ids.clip}>
+          <Path d={bandPathAt(geometry.bandSlices, 1, curve)} />
+        </ClipPath>
+      </Defs>
+      <G data-testid="goal-trajectory-chart-band" clipPath={`url(#${ids.clip})`}>
         {bandColumns(geometry.bandSlices, curve).map((column) => (
-          <rect
+          <Rect
             key={column.x}
             data-testid="goal-trajectory-chart-band-column"
             x={column.x}
@@ -79,7 +80,7 @@ function CentreFade({ geometry, hue, fade, curve }: BandLayerProps) {
             shapeRendering="crispEdges"
           />
         ))}
-      </g>
+      </G>
     </>
   )
 }
@@ -88,13 +89,13 @@ function AcrossFade({ geometry, hue, curve }: BandLayerProps) {
   const { fill } = useBandIds()
   return (
     <>
-      <defs>
-        <linearGradient id={fill} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor={hue} stopOpacity={BAND_OPACITY} />
-          <stop offset="1" stopColor={hue} stopOpacity={EDGE_OPACITY['across-20']} />
-        </linearGradient>
-      </defs>
-      <path
+      <Defs>
+        <LinearGradient id={fill} x1="0" y1="0" x2="1" y2="0">
+          <Stop offset="0" stopColor={hue} stopOpacity={BAND_OPACITY} />
+          <Stop offset="1" stopColor={hue} stopOpacity={EDGE_OPACITY['across-20']} />
+        </LinearGradient>
+      </Defs>
+      <Path
         data-testid="goal-trajectory-chart-band"
         d={bandPathAt(geometry.bandSlices, 1, curve)}
         fill={`url(#${fill})`}
@@ -107,7 +108,7 @@ function Fill(props: BandLayerProps) {
   if (props.fade === 'across-20') return <AcrossFade {...props} />
   if (props.fade !== 'none') return <CentreFade {...props} />
   return (
-    <path
+    <Path
       data-testid="goal-trajectory-chart-band"
       d={props.geometry.bandPath}
       fill={props.hue}
@@ -125,7 +126,7 @@ function Fill(props: BandLayerProps) {
  */
 function BandEdge({ geometry, hue, dashed }: BandLayerProps) {
   return (
-    <path
+    <Path
       data-testid="goal-trajectory-chart-band-edge"
       d={geometry.bandEdgePath}
       fill="none"

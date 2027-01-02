@@ -6,8 +6,6 @@ import type { ComponentProps, ComponentType } from 'react'
 import * as NativeSvg from 'react-native-svg'
 import { resolveColor } from '../../theme/resolve-color'
 
-type SvgElement = 'svg' | 'g' | 'path' | 'circle' | 'ellipse' | 'rect' | 'line' | 'polygon' | 'mask'
-
 type NativeProps = Record<string, unknown>
 
 /** `data-testid` is the DOM's name for `testID`. */
@@ -26,7 +24,7 @@ function nativeProps(props: object): NativeProps {
  */
 const WHOLE_STROKE = { strokeDasharray: undefined, strokeDashoffset: undefined }
 
-function nativeElement<T extends SvgElement>(name: T, component: unknown) {
+function nativeElement<T extends keyof JSX.IntrinsicElements>(name: T, component: unknown) {
   const Component = component as ComponentType<NativeProps>
   function NativeElement(props: ComponentProps<T>) {
     return <Component {...nativeProps(props)} />
@@ -72,6 +70,14 @@ export const Rect = nativeElement('rect', NativeSvg.Rect)
 export const Line = nativeElement('line', NativeSvg.Line)
 export const Polygon = nativeElement('polygon', NativeSvg.Polygon)
 export const Mask = nativeElement('mask', NativeSvg.Mask)
+export const Defs = nativeElement('defs', NativeSvg.Defs)
+export const LinearGradient = nativeElement('linearGradient', NativeSvg.LinearGradient)
+export const Stop = nativeElement('stop', NativeSvg.Stop)
+export const ClipPath = nativeElement('clipPath', NativeSvg.ClipPath)
+export const Pattern = nativeElement('pattern', NativeSvg.Pattern)
+export const Filter = nativeElement('filter', NativeSvg.Filter)
+export const FeDropShadow = nativeElement('feDropShadow', NativeSvg.FeDropShadow)
+export const SvgText = nativeElement('text', NativeSvg.Text)
 
 export function Title(_props: ComponentProps<'title'>) {
   return null

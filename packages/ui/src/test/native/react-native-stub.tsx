@@ -23,6 +23,13 @@ export function propsOf(key: string): HostProps {
   return props
 }
 
+/** Elements under `root` that only a browser can mount. */
+export function webElements(root: HTMLElement): string[] {
+  return [...root.querySelectorAll('*')]
+    .map((node) => node.localName)
+    .filter((name) => !/^(rct|rnsvg)/.test(name))
+}
+
 export function host(name: string) {
   // Lowercase, or react-dom warns that the element is a miscased component.
   const Tag = name.toLowerCase() as unknown as ComponentType<{
@@ -67,8 +74,16 @@ export const Touchable = { Mixin: { touchableGetInitialState: () => ({}) } }
 export const TurboModuleRegistry = { getEnforcing: () => ({}) }
 export const PixelRatio = { get: () => 2 }
 export const findNodeHandle = () => null
-/** Passes a colour through, so a test reads the string the component asked for. */
-export const processColor = (color: unknown) => ({ color })
+/** As react-native: one number with alpha in the top byte, or undefined for a colour a phone cannot paint. */
+export function processColor(color: unknown): number | undefined {
+  const text = String(color)
+  const hex = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(text)
+  if (hex) return parseInt((hex[2] ?? 'ff') + hex[1], 16)
+  const rgb = /^rgba?\(([\d.]+), ?([\d.]+), ?([\d.]+)(?:, ?([\d.]+))?\)$/.exec(text)
+  if (!rgb) return undefined
+  const [r, g, b, a = 1] = rgb.slice(1).map((part) => (part === undefined ? undefined : +part))
+  return [Math.round(a * 255), r, g, b].reduce<number>((sum, part) => sum * 256 + (part ?? 0), 0)
+}
 
 /** Default export of `react-native/Libraries/Utilities/codegenNativeComponent`. */
 export default host

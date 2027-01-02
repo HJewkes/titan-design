@@ -1,6 +1,7 @@
 // The GoalTrajectoryChart entrance (VW-385): band, rules and gridlines are there from
 // the first frame; the line draws left to right, then its shadow and the points arrive.
 import { useEffect, useState, type CSSProperties } from 'react'
+import { Platform } from 'react-native'
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion'
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)'
@@ -12,7 +13,7 @@ export const ENTRANCE = {
 } as const
 
 export interface EntranceState {
-  /** False when motion is off or reduced: every layer renders its final state. */
+  /** False when motion is off or reduced, and off the web, which alone has CSS transitions: every layer renders its final state. */
   enabled: boolean
   /** Flips true one frame after mount, which starts the CSS transitions. */
   played: boolean
@@ -24,7 +25,7 @@ export interface EntranceState {
  */
 export function useTrajectoryEntrance(animate: boolean): EntranceState {
   const reduced = usePrefersReducedMotion()
-  const enabled = animate && !reduced
+  const enabled = animate && !reduced && Platform.OS === 'web'
   const [started, setStarted] = useState(false)
   useEffect(() => {
     if (!enabled) return

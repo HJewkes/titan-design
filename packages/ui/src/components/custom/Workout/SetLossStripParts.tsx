@@ -4,6 +4,7 @@ import { View, type ViewStyle } from 'react-native'
 import { resolveColor, type ColorToken } from '../../../theme/resolve-color'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
 import { alpha } from '../../../utils/colors'
+import { Svg, Rect } from '../../../utils/svg'
 import { roundWeight, formatVelocityLoss } from '../../../utils/workout-format'
 import { TriangleDownIcon, TriangleUpIcon } from '../../icons'
 import { Indicator } from '../../ui/indicator'
@@ -75,12 +76,10 @@ function NoDataHatch({ width, height, index }: { width: number; height: number; 
       style={{ width, height, borderWidth: 1, borderColor: resolveColor(MUTED_FILL) }}
       testID={`set-loss-nodata-${String(index)}`}
     >
-      {/* eslint-disable titan/no-html-element -- the hatch is the web <svg> tile GoalTrajectoryCalibrating draws; charts move to react-native-svg together */}
-      <svg width="100%" height="100%" aria-hidden="true">
+      <Svg width="100%" height="100%" aria-hidden="true">
         <HatchPattern id={id} stroke={stroke} />
-        <rect width="100%" height="100%" fill={`url(#${id})`} />
-      </svg>
-      {/* eslint-enable titan/no-html-element */}
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
     </View>
   )
 }

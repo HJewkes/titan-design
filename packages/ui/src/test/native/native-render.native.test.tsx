@@ -5,19 +5,12 @@ import type { ComponentType } from 'react'
 import * as icons from '../../components/icons'
 import { LineChart } from '../../components/ui/charts/line-chart'
 import { resolveColor } from '../../theme/resolve-color'
-import { hostProps, propsOf } from './react-native-stub'
+import { hostProps, propsOf, webElements } from './react-native-stub'
 
 const { SvgIcon: _base, ...rest } = icons
 const glyphs = Object.entries<unknown>(rest).filter(
   (entry): entry is [string, ComponentType<icons.IconProps>] => typeof entry[1] === 'function'
 )
-
-/** Elements that only a browser can mount. */
-function webElements(root: HTMLElement): string[] {
-  return [...root.querySelectorAll('*')]
-    .map((node) => node.localName)
-    .filter((name) => !/^(rct|rnsvg)/.test(name))
-}
 
 const points = [1, 2, 3].map((x) => ({ id: `p${String(x)}`, x, y: x * 10 }))
 const chart = {
@@ -53,7 +46,7 @@ describe('LineChart on native', () => {
     const line = propsOf('line-chart-path')
     expect(line.d).toMatch(/^M/)
     expect(line.strokeDasharray ?? null).toBeNull()
-    expect(JSON.stringify(line.stroke)).toMatch(/#[0-9a-f]{6}/i)
+    expect(line.stroke).toEqual({ type: 0, payload: expect.any(Number) })
   })
 
   it('moves the active point to a touch and presses it on release', () => {

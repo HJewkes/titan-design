@@ -1,10 +1,9 @@
 // Font mapping: font-heading=Space Grotesk, font-body=Nunito Sans (UI), font-sans=Inter (body)
 /**
- * The SVG layer of {@link GoalTrajectoryChart} (VW-385). A DOM `<svg>`, the path
- * CircularProgress, GhostBloom and SvgIcon already take; all maths comes from
+ * The SVG layer of {@link GoalTrajectoryChart} (VW-385). All maths comes from
  * `deriveTrajectoryGeometry`, so this file only paints.
  */
-import { useId } from 'react'
+import { Svg, G, Path, Circle, Rect, Line, SvgText } from '../../../utils/svg'
 import { roundWeight } from '../../../utils/workout-format'
 import { ICON_VIEWBOX, STAR_ICON_BOX, STAR_ICON_PATH } from '../../icons'
 import type { RuleLabelSpec } from './goalTrajectoryRuleLabels'
@@ -23,6 +22,7 @@ import {
   popStyle,
   type EntranceState,
 } from './goalTrajectoryMotion'
+import { PlotDefs, planeBox, useDefIds, type PlaneBox } from './GoalTrajectoryPlotDefs'
 import { PLANE_RADIUS, type TrajectoryPalette } from './goalTrajectoryPlotTokens'
 
 export {
@@ -36,13 +36,6 @@ export {
   type ReferenceLabelSide,
   type TrajectoryPalette,
 } from './goalTrajectoryPlotTokens'
-
-/** The locked depth recipe (2026-09-17): line shadow "1a" and the plane's inner shadows. */
-export const DEPTH = {
-  lineShadow: { dy: 2, blur: 3, opacity: 0.45 },
-  topInner: { opacity: 0.22, spread: 0.12 },
-  leftInner: { opacity: 0.16 },
-} as const
 
 export const DEFAULT_LEFT_SHADOW_SPREAD = 0.04
 const FONT_FAMILY = 'Inter, sans-serif'
@@ -70,71 +63,6 @@ export interface LayerProps {
   palette: TrajectoryPalette
 }
 
-export interface DefIds {
-  shadow: string
-  top: string
-  left: string
-  clip: string
-}
-
-export function useDefIds(): DefIds {
-  const base = useId().replace(/[^a-zA-Z0-9]/g, '')
-  return {
-    shadow: `gtc-shadow-${base}`,
-    top: `gtc-top-${base}`,
-    left: `gtc-left-${base}`,
-    clip: `gtc-clip-${base}`,
-  }
-}
-
-export function PlotDefs({
-  ids,
-  geometry,
-  palette,
-  leftShadowSpread,
-}: LayerProps & { ids: DefIds; leftShadowSpread: number }) {
-  const { plane } = geometry
-  const { lineShadow, topInner, leftInner } = DEPTH
-  return (
-    <defs>
-      <filter id={ids.shadow} x="-5%" y="-40%" width="110%" height="180%">
-        <feDropShadow
-          dx={0}
-          dy={lineShadow.dy}
-          stdDeviation={lineShadow.blur}
-          floodColor={palette.shade}
-          floodOpacity={lineShadow.opacity * palette.shadeScale}
-        />
-      </filter>
-      <linearGradient id={ids.top} x1="0" y1="0" x2="0" y2="1">
-        <stop
-          offset="0"
-          stopColor={palette.shade}
-          stopOpacity={topInner.opacity * palette.shadeScale}
-        />
-        <stop offset={topInner.spread} stopColor={palette.shade} stopOpacity={0} />
-      </linearGradient>
-      <linearGradient id={ids.left} x1="0" y1="0" x2="1" y2="0">
-        <stop
-          offset="0"
-          stopColor={palette.shade}
-          stopOpacity={leftInner.opacity * palette.shadeScale}
-        />
-        <stop offset={leftShadowSpread} stopColor={palette.shade} stopOpacity={0} />
-      </linearGradient>
-      <clipPath id={ids.clip}>
-        <rect {...planeBox(plane)} rx={PLANE_RADIUS} />
-      </clipPath>
-    </defs>
-  )
-}
-
-type PlaneBox = GoalTrajectoryGeometry['plane']
-
-export function planeBox(plane: PlaneBox): PlaneBox {
-  return { x: plane.x, y: plane.y, width: plane.width, height: plane.height }
-}
-
 /** The floor gridline lands on the plane's bottom edge, where it reads as the lip. */
 function isBaseline(tickY: number, plotBottom: number): boolean {
   return Math.abs(tickY - plotBottom) < 0.5
@@ -149,7 +77,7 @@ function Gridline({
   if (baseline === 'lip') return null
   const inset = baseline === 'inset-rule' ? PLANE_RADIUS : 0
   return (
-    <line
+    <Line
       data-testid={baseline ? 'goal-trajectory-chart-baseline' : 'goal-trajectory-chart-gridline'}
       x1={geometry.plot.left + inset}
       x2={geometry.plot.right - inset}
@@ -169,9 +97,9 @@ function Gridlines({
 }: LayerProps & { showLabels: boolean; baseline: PlotBaseline }) {
   const { plot, yTicks } = geometry
   return (
-    <g data-testid="goal-trajectory-chart-gridlines">
+    <G data-testid="goal-trajectory-chart-gridlines">
       {yTicks.map((tick) => (
-        <g key={tick.value}>
+        <G key={tick.value}>
           <Gridline
             geometry={geometry}
             palette={palette}
@@ -179,7 +107,7 @@ function Gridlines({
             baseline={isBaseline(tick.y, plot.bottom) ? baseline : null}
           />
           {showLabels && (
-            <text
+            <SvgText
               data-testid="goal-trajectory-chart-y-label"
               x={plot.left - LABEL_GAP}
               y={tick.y + 4}
@@ -189,11 +117,11 @@ function Gridlines({
               textAnchor="end"
             >
               {String(roundWeight(tick.value))}
-            </text>
+            </SvgText>
           )}
-        </g>
+        </G>
       ))}
-    </g>
+    </G>
   )
 }
 
@@ -214,7 +142,7 @@ export function PlaneLip({ geometry, palette }: LayerProps) {
   const d =
     roundedRectPath(box, PLANE_RADIUS) + roundedRectPath({ ...box, y: box.y - 1 }, PLANE_RADIUS)
   return (
-    <path data-testid="goal-trajectory-chart-lip" d={d} fill={palette.lip} fillRule="evenodd" />
+    <Path data-testid="goal-trajectory-chart-lip" d={d} fill={palette.lip} fillRule="evenodd" />
   )
 }
 
@@ -223,7 +151,7 @@ function DeloadAndBoundaries({ geometry, palette, height }: LayerProps & { heigh
   return (
     <>
       {geometry.deloadRects.map((rect) => (
-        <rect
+        <Rect
           key={`deload-${rect.weekIndex}`}
           data-testid="goal-trajectory-chart-deload"
           x={rect.x}
@@ -234,7 +162,7 @@ function DeloadAndBoundaries({ geometry, palette, height }: LayerProps & { heigh
         />
       ))}
       {geometry.boundaries.map((boundary) => (
-        <line
+        <Line
           key={`boundary-${boundary.weekIndex}`}
           data-testid="goal-trajectory-chart-meso-boundary"
           x1={boundary.x}
@@ -255,7 +183,7 @@ export function CurrentWeekColumn({ geometry, palette, week }: LayerProps & { we
   const span = geometry.toX(2) - geometry.toX(1)
   const { plane } = geometry
   return (
-    <rect
+    <Rect
       data-testid="goal-trajectory-chart-current-week"
       x={geometry.toX(week) - span / 2}
       y={plane.y}
@@ -271,7 +199,7 @@ function TargetRules({ geometry, palette }: LayerProps) {
   const { plot, committedY, stretchY } = geometry
   return (
     <>
-      <line
+      <Line
         data-testid="goal-trajectory-chart-committed-line"
         x1={plot.left}
         x2={plot.right}
@@ -280,7 +208,7 @@ function TargetRules({ geometry, palette }: LayerProps) {
         stroke={palette.rule}
         strokeWidth={1.5}
       />
-      <line
+      <Line
         data-testid="goal-trajectory-chart-stretch-line"
         x1={plot.left}
         x2={plot.right}
@@ -299,7 +227,7 @@ function PlacedLabels({ fill, labels }: { fill: string; labels: RuleLabelSpec[] 
   return (
     <>
       {labels.map((label) => (
-        <text
+        <SvgText
           key={label.id}
           data-testid={`goal-trajectory-chart-${label.id}`}
           x={label.x}
@@ -310,7 +238,7 @@ function PlacedLabels({ fill, labels }: { fill: string; labels: RuleLabelSpec[] 
           textAnchor={label.anchor}
         >
           {label.text}
-        </text>
+        </SvgText>
       ))}
     </>
   )
@@ -334,13 +262,13 @@ function ActualLine({
   }
   return (
     <>
-      <path
+      <Path
         data-testid="goal-trajectory-chart-actual-shadow"
         {...common}
         filter={`url(#${shadowId})`}
         style={fadeStyle(entrance, ENTRANCE.shadow)}
       />
-      <path
+      <Path
         data-testid="goal-trajectory-chart-actual-line"
         {...common}
         pathLength={1}
@@ -378,7 +306,7 @@ function ActualPoint({
 }) {
   if (coord.isPR) {
     return (
-      <path
+      <Path
         data-testid="goal-trajectory-chart-pr-star"
         {...starMark(coord.x, coord.y, star)}
         fill={palette.star}
@@ -386,7 +314,7 @@ function ActualPoint({
     )
   }
   return (
-    <circle
+    <Circle
       data-testid="goal-trajectory-chart-actual-dot"
       cx={coord.x}
       cy={coord.y}
@@ -409,7 +337,7 @@ function NextTargetMark({ geometry, palette, stroke }: LayerProps & { stroke: nu
   return (
     <>
       {next.leadPath && (
-        <path
+        <Path
           data-testid="goal-trajectory-chart-next-target-lead"
           d={next.leadPath}
           fill="none"
@@ -419,7 +347,7 @@ function NextTargetMark({ geometry, palette, stroke }: LayerProps & { stroke: nu
           strokeDasharray="6 5"
         />
       )}
-      <circle
+      <Circle
         data-testid="goal-trajectory-chart-next-target-dot"
         cx={next.x}
         cy={next.y}
@@ -443,7 +371,7 @@ function CurrentWeekMark({ geometry, palette }: LayerProps) {
   const point = geometry.currentWeekPoint
   if (!point) return null
   return (
-    <circle
+    <Circle
       data-testid="goal-trajectory-chart-current-week-point"
       cx={point.x}
       cy={point.y}
@@ -466,7 +394,7 @@ function WeekAxis({
     <>
       {weeks.map((week, i) =>
         i % stride === 0 || i === weeks.length - 1 ? (
-          <text
+          <SvgText
             key={`week-${week.index}`}
             data-testid="goal-trajectory-chart-week-label"
             x={geometry.toX(week.index)}
@@ -477,7 +405,7 @@ function WeekAxis({
             textAnchor="middle"
           >
             {`w${String(week.index)}`}
-          </text>
+          </SvgText>
         ) : null
       )}
     </>
@@ -508,16 +436,16 @@ export function GoalTrajectoryPlot(props: GoalTrajectoryPlotProps) {
   const layer = { geometry, palette }
   const box = planeBox(geometry.plane)
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
       <PlotDefs ids={ids} {...layer} leftShadowSpread={style.leftShadowSpread} />
-      <rect
+      <Rect
         data-testid="goal-trajectory-chart-plane"
         {...box}
         rx={PLANE_RADIUS}
         fill={palette.plane}
       />
       <Gridlines {...layer} showLabels={props.showYLabels} baseline={style.baseline} />
-      <g clipPath={`url(#${ids.clip})`}>
+      <G clipPath={`url(#${ids.clip})`}>
         <DeloadAndBoundaries {...layer} height={height} />
         {props.currentWeek !== undefined && (
           <CurrentWeekColumn {...layer} week={props.currentWeek} />
@@ -537,22 +465,22 @@ export function GoalTrajectoryPlot(props: GoalTrajectoryPlotProps) {
           shadowId={ids.shadow}
           entrance={props.entrance}
         />
-        <g style={popStyle(props.entrance)}>
+        <G style={popStyle(props.entrance)}>
           <NextTargetMark {...layer} stroke={style.stroke} />
           <CurrentWeekMark {...layer} />
-        </g>
+        </G>
         {geometry.actuals.map((coord) => (
-          <g key={coord.index} style={popStyle(props.entrance)}>
+          <G key={coord.index} style={popStyle(props.entrance)}>
             <ActualPoint coord={coord} palette={palette} star={style.star} />
-          </g>
+          </G>
         ))}
-        <rect data-testid="goal-trajectory-chart-inner-top" {...box} fill={`url(#${ids.top})`} />
-        <rect data-testid="goal-trajectory-chart-inner-left" {...box} fill={`url(#${ids.left})`} />
+        <Rect data-testid="goal-trajectory-chart-inner-top" {...box} fill={`url(#${ids.top})`} />
+        <Rect data-testid="goal-trajectory-chart-inner-left" {...box} fill={`url(#${ids.left})`} />
         {style.baseline === 'lip' && <PlaneLip {...layer} />}
-      </g>
+      </G>
       <PlacedLabels fill={palette.gridLabel} labels={props.gridLabels} />
       <PlacedLabels fill={palette.rule} labels={props.ruleLabels} />
       <WeekAxis {...layer} weeks={props.weeks} stride={props.weekStride} />
-    </svg>
+    </Svg>
   )
 }
