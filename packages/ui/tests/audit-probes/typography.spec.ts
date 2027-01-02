@@ -41,6 +41,7 @@ const negatives: [string, Story?][] = [
   ['ls-hero'],
   ['ls-badge'],
   ['ls-near'],
+  ['rm-measured'],
 ]
 
 const positives: [string, string, RegExp, Story?][] = [
@@ -94,6 +95,7 @@ const positives: [string, string, RegExp, Story?][] = [
     'line-style-budget',
     /^one line has 3 colours #111827, #6b7280, #2563eb \(limit 2\)$/,
   ],
+  ['rm-long', 'readable-measure', /^wrapped text averages 112 characters per line \(limit 90\)$/],
 ]
 
 for (const width of WIDTHS) {
