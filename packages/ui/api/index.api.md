@@ -4075,6 +4075,26 @@ export const NOTE_KINDS: NoteKind[];
 export type NoteKind = 'process' | 'gotcha' | 'fyi' | 'decision' | 'plan';
 
 // @public
+export function NumberStepper(input: NumberStepperProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface NumberStepperProps extends Omit<ViewProps, 'children'> {
+    className?: string;
+    isDisabled?: boolean;
+    label: string;
+    max?: number;
+    min?: number;
+    onValueChange: (value: number) => void;
+    size?: NumberStepperSize;
+    step?: number;
+    unit?: string;
+    value: number;
+}
+
+// @public
+export type NumberStepperSize = 'sm' | 'md';
+
+// @public
 export function OctagonXIcon(props: IconProps): react_jsx_runtime.JSX.Element;
 
 // @public
