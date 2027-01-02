@@ -4,6 +4,7 @@ import {
   FOCUS_RING_CLIPPED,
   FOCUS_RING_MISSING,
   FOCUS_RING_OBSCURED,
+  FOCUS_RING_UNCHECKED,
   HOVER_ONLY_CONTENT,
   KINDS,
   RULES,
@@ -76,8 +77,10 @@ describe('interaction module contract', () => {
     expect(RULES[STATE_SHIFT]).toBe('DR-IX-12')
     expect(RULES[HOVER_ONLY_CONTENT]).toBe('DR-IX-08')
     expect(
-      [FOCUS_RING_MISSING, FOCUS_RING_CLIPPED, FOCUS_RING_OBSCURED].map((k) => RULES[k])
-    ).toEqual(['DR-IX-03', 'DR-IX-03', 'DR-IX-03'])
+      [FOCUS_RING_MISSING, FOCUS_RING_CLIPPED, FOCUS_RING_OBSCURED, FOCUS_RING_UNCHECKED].map(
+        (k) => RULES[k]
+      )
+    ).toEqual(['DR-IX-03', 'DR-IX-03', 'DR-IX-03', 'DR-IX-03'])
   })
 
   it('gives no finding for a target that changes in every state and moves nothing', () => {
@@ -300,6 +303,86 @@ describe('judgeFocus: focus-ring-* (DR-IX-03)', () => {
 
   it('skips a target the Tab did not land on', () => {
     expect(judgeFocus(target({ focus: null }))).toEqual([])
+  })
+})
+
+describe('judgeFocus: ring contrast over a translucent or unknown base (DR-IX-03)', () => {
+  const ORANGE = 'rgb(255, 121, 0)'
+  const DIM = 'rgb(40, 40, 40)'
+  const CLEAR = 'rgba(0, 0, 0, 0)'
+  const bordered = (colour, width = '2px') => ({
+    ...NO_RING,
+    borderTopWidth: width,
+    borderTopColor: colour,
+  })
+  const over = (backdrop) => ({ chain: [{ ...DRAWER, backdrop }] })
+  const judgeBorder = (before, after, detail = {}) =>
+    judgeFocus(
+      target({
+        rest: state({ ring: [bordered(before)] }),
+        focus: focusState({ ring: [bordered(after)] }, detail),
+      })
+    )
+  const found = (kind, detail) => [{ kind, selector: '[data-testid="t"]', detail }]
+
+  it('accepts a ring over a transparent rest border that clears 3:1 on the backdrop', () => {
+    expect(judgeBorder(CLEAR, ORANGE)).toEqual([])
+  })
+
+  it('flags a ring over a transparent rest border that is under 3:1 on the backdrop', () => {
+    const findings = judgeBorder(CLEAR, DIM)
+
+    expect(findings.map((f) => f.kind)).toEqual([FOCUS_RING_MISSING])
+    expect(findings[0].detail).toMatch(
+      /^border ring #282828 on #111111 at 1\.\d\d:1 \(limit 3:1\)$/
+    )
+  })
+
+  it('composites a translucent rest border over the backdrop before judging', () => {
+    const findings = judgeBorder('rgba(255, 255, 255, 0.5)', ORANGE)
+
+    expect(findings.map((f) => f.kind)).toEqual([FOCUS_RING_MISSING])
+    expect(findings[0].detail).toMatch(/^border ring #ff7900 on #888888 at /)
+  })
+
+  it('says a ring over a transparent rest border was not checked without a backdrop', () => {
+    expect(judgeBorder(CLEAR, ORANGE, over(null))).toEqual(
+      found(FOCUS_RING_UNCHECKED, 'border ring contrast not checked: no ancestor background found')
+    )
+  })
+
+  it('says an outline ring over a translucent backdrop was not checked', () => {
+    const detail = over('rgba(0, 0, 0, 0.5)')
+
+    expect(judgeFocus(target({ focus: focusState({}, detail) }))).toEqual(
+      found(
+        FOCUS_RING_UNCHECKED,
+        'outline ring contrast not checked: backdrop rgba(0, 0, 0, 0.5) is translucent'
+      )
+    )
+  })
+
+  it('says a shadow ring over an unreadable backdrop was not checked', () => {
+    const ring = [{ ...NO_RING, boxShadow: 'rgb(255, 121, 0) 0px 0px 0px 2px' }]
+
+    expect(judgeFocus(target({ focus: focusState({ ring }, over('oklab(0.2 0 0)')) }))).toEqual(
+      found(
+        FOCUS_RING_UNCHECKED,
+        'box-shadow ring contrast not checked: backdrop oklab(0.2 0 0) cannot be read'
+      )
+    )
+  })
+
+  it('judges a ring over an opaque rest border without needing a backdrop', () => {
+    expect(judgeBorder('rgb(60, 60, 60)', ORANGE, over(null))).toEqual([])
+  })
+
+  it('reports only the width of a thin ring whose contrast cannot be checked', () => {
+    const ring = [{ ...OUTLINE_RING, outlineWidth: '1px' }]
+
+    const findings = judgeFocus(target({ focus: focusState({ ring }, over(null)) }))
+
+    expect(findings.map((f) => f.kind)).toEqual([FOCUS_RING_MISSING])
   })
 })
 
