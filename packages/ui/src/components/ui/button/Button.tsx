@@ -264,7 +264,11 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       {isLoading && <LoadingIndicator variant={variant} color={color} />}
       {isLoading && loadingText ? (
         <Text
-          className={cn('font-semibold', textSizeStyles[size], textStyles(variant, color))}
+          className={cn(
+            'font-body font-semibold',
+            textSizeStyles[size],
+            textStyles(variant, color)
+          )}
           style={{ color: resolveColor(labelToken(variant, color), mode) }}
         >
           {loadingText}
@@ -285,7 +289,7 @@ export interface ButtonTextProps {
  * Text component for Button. Use inside Button for consistent styling.
  */
 export function ButtonText({ children, className }: ButtonTextProps) {
-  return <Text className={cn('font-semibold text-inherit', className)}>{children}</Text>
+  return <Text className={cn('font-body font-semibold text-inherit', className)}>{children}</Text>
 }
 
 export interface ButtonIconProps {

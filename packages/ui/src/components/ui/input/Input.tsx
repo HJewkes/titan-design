@@ -189,7 +189,7 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
           onFocus={handleFocus}
           onBlur={handleBlur}
           className={cn(
-            'flex-1 text-text-primary web:outline-none',
+            'font-body flex-1 text-text-primary web:outline-none',
             multiline ? multilineSizeStyles[size] : sizeStyles[size],
             leftElement && 'pl-1',
             rightElement && 'pr-1',
@@ -204,13 +204,13 @@ export const Input = forwardRef<TextInput, InputProps>(function Input(
       </View>
 
       {showHelper && (
-        <Text nativeID={messageId} className="text-xs text-text-secondary">
+        <Text nativeID={messageId} className="font-body text-xs text-text-secondary">
           {helperText}
         </Text>
       )}
 
       {showError && (
-        <Text nativeID={messageId} className="text-xs text-text-error">
+        <Text nativeID={messageId} className="font-body text-xs text-text-error">
           {errorMessage}
         </Text>
       )}

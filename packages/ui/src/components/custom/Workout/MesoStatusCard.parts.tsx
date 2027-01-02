@@ -69,7 +69,11 @@ export function NextTargetCallout({
       }}
       testID="meso-status-card-next-target"
     >
-      <Text style={{ fontSize: 14, color: success }} accessibilityElementsHidden>
+      <Text
+        className="font-body"
+        style={{ fontSize: 14, color: success }}
+        accessibilityElementsHidden
+      >
         {nextTarget.icon}
       </Text>
       <Text

@@ -231,7 +231,7 @@ export function MessageList(props: MessageListProps) {
         className="absolute h-px w-px overflow-hidden"
         testID="chat-message-announcer"
       >
-        <Text>{announcement}</Text>
+        <Text className="font-body">{announcement}</Text>
       </View>
       {isEmpty ? <View className="flex-1">{emptyState}</View> : <ThreadScroll {...props} />}
       {composer}

@@ -49,7 +49,7 @@ function RefChipBody({ entity, isStatic, size, className, testID }: RefChipBodyP
         tone="neutral"
         size={size}
         leading={
-          <Text aria-hidden className={cn('text-text-tertiary', glyphSize[size])}>
+          <Text aria-hidden className={cn('font-body text-text-tertiary', glyphSize[size])}>
             {REF_KIND_META[entity.kind].glyph}
           </Text>
         }

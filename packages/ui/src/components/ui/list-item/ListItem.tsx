@@ -59,8 +59,8 @@ export interface ListItemContentProps extends ViewProps {
 export function ListItemContent({ title, subtitle, className, ...props }: ListItemContentProps) {
   return (
     <View className={cn('flex-1 justify-center gap-stack-sm', className)} {...props}>
-      <Text className="text-sm font-medium text-text-primary">{title}</Text>
-      {!!subtitle && <Text className="text-xs text-text-secondary">{subtitle}</Text>}
+      <Text className="font-body text-sm font-medium text-text-primary">{title}</Text>
+      {!!subtitle && <Text className="font-body text-xs text-text-secondary">{subtitle}</Text>}
     </View>
   )
 }

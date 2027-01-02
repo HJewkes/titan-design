@@ -202,7 +202,7 @@ export function PrHistoryModal({
           style={{ margin: -4 }}
           testID="pr-history-modal-close"
         >
-          <Text className="text-text-secondary" style={{ fontSize: 22, lineHeight: 22 }}>
+          <Text className="font-body text-text-secondary" style={{ fontSize: 22, lineHeight: 22 }}>
             {'×'}
           </Text>
         </Pressable>

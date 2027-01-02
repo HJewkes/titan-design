@@ -131,7 +131,9 @@ function EmojiSlider({ factor }: EmojiSliderProps) {
                 transform: [{ scale: selected ? 1.06 : 1 }],
               })}
             >
-              <Text style={{ fontSize: 20 }}>{emoji}</Text>
+              <Text className="font-body" style={{ fontSize: 20 }}>
+                {emoji}
+              </Text>
             </Pressable>
           )
         })}

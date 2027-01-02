@@ -54,7 +54,11 @@ export function TableCell({
         <Text
           ref={titleRef}
           numberOfLines={1}
-          className={cn(density === 'dense' ? 'text-xs' : 'text-sm', 'text-text-primary')}
+          className={cn(
+            'font-body',
+            density === 'dense' ? 'text-xs' : 'text-sm',
+            'text-text-primary'
+          )}
         >
           {children}
         </Text>

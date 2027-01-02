@@ -233,7 +233,7 @@ export interface CardDescriptionProps {
  * Description for CardHeader.
  */
 export function CardDescription({ children, className }: CardDescriptionProps) {
-  return <Text className={cn('text-sm text-text-secondary', className)}>{children}</Text>
+  return <Text className={cn('font-body text-sm text-text-secondary', className)}>{children}</Text>
 }
 
 export interface CardContentProps {

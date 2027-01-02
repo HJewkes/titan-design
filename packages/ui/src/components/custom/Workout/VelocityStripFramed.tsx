@@ -126,7 +126,7 @@ function framedBarOverlay(chrome: VelocityStripChrome) {
               pointerEvents="none"
             >
               <Text
-                className="text-text-secondary"
+                className="font-body text-text-secondary"
                 style={{ fontSize: 8, fontWeight: '600' }}
                 testID={`velocity-label-${repIndex}`}
               >

@@ -423,6 +423,7 @@ export function StrengthTrendChart({
           {geometry.actual.map((c) =>
             c.point.isPR ? (
               <Text
+                className="font-body"
                 key={`star-${c.index}`}
                 accessibilityElementsHidden
                 testID="strength-trend-chart-pr-star"
@@ -626,7 +627,9 @@ export function StrengthTrendChart({
           </Text>
         </View>
         <View className="flex-row items-center gap-inline-sm">
-          <Text style={{ fontSize: 12, color: colors.warning }}>★</Text>
+          <Text className="font-body" style={{ fontSize: 12, color: colors.warning }}>
+            ★
+          </Text>
           <Text
             className="text-text-secondary"
             style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}

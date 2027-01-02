@@ -411,7 +411,10 @@ export function BodyMapDetailPanel({
               className="p-1 -m-1"
               testID="body-map-detail-panel-close"
             >
-              <Text className="text-text-secondary" style={{ fontSize: 22, lineHeight: 22 }}>
+              <Text
+                className="font-body text-text-secondary"
+                style={{ fontSize: 22, lineHeight: 22 }}
+              >
                 {'×'}
               </Text>
             </Pressable>

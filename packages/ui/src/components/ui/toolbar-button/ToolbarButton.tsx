@@ -170,7 +170,7 @@ export function ToolbarButton({
           {showLabel && (
             <Text
               className={cn(
-                'font-bold',
+                'font-body font-bold',
                 textSizeStyles[size],
                 icon && 'ml-2',
                 showActive ? 'text-on-control-active' : 'text-on-control-idle'

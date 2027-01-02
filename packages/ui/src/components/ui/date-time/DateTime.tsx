@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Text, type TextProps } from 'react-native'
 import { cn } from '../../../utils/cn'
+import { inheritedFace } from '../../../utils/inherited-face'
 import { Typography, type TypographyVariant } from '../../ui/typography'
 
 export type DateTimeFormat =
@@ -236,7 +237,7 @@ export function DateTime({
   }
 
   return (
-    <Text className={cn(colorStyles[color], className)} {...props}>
+    <Text className={cn(inheritedFace, colorStyles[color], className)} {...props}>
       {text}
     </Text>
   )

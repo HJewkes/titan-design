@@ -283,7 +283,7 @@ export function TabPanel({ index = 0, children, className }: TabPanelProps) {
       className={cn('py-4', className)}
     >
       {typeof children === 'string' || typeof children === 'number' ? (
-        <Text className="text-text-primary">{children}</Text>
+        <Text className="font-body text-text-primary">{children}</Text>
       ) : (
         children
       )}

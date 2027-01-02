@@ -108,5 +108,5 @@ export interface BadgeTextProps {
  * Text component for Badge content.
  */
 export function BadgeText({ children, className }: BadgeTextProps) {
-  return <Text className={cn('text-inherit font-medium', className)}>{children}</Text>
+  return <Text className={cn('font-body text-inherit font-medium', className)}>{children}</Text>
 }

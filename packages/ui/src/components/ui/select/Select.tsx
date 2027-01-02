@@ -162,7 +162,7 @@ export function Select<T extends string = string>({
           style={well}
           className={triggerClassName({ variant, size, isInvalid, isDisabled, isOpen })}
         >
-          <Text className={labelClassName(size, hasValue)}>{displayValue}</Text>
+          <Text className={cn('font-body', labelClassName(size, hasValue))}>{displayValue}</Text>
           <View className="flex-row items-center gap-2">
             {hasValue && isClearable && (
               <Pressable
@@ -176,10 +176,10 @@ export function Select<T extends string = string>({
                 }
                 className="p-1"
               >
-                <Text className="text-text-secondary text-xs">×</Text>
+                <Text className="font-body text-text-secondary text-xs">×</Text>
               </Pressable>
             )}
-            <Text className={cn('text-text-secondary', isOpen && 'rotate-180')}>▼</Text>
+            <Text className={cn('font-body text-text-secondary', isOpen && 'rotate-180')}>▼</Text>
           </View>
         </Pressable>
 
@@ -268,7 +268,7 @@ function SelectOption<T>({ option }: SelectOptionComponentProps<T>) {
       )}
       <Text
         className={cn(
-          'text-sm',
+          'font-body text-sm',
           selected && !isMulti ? 'text-text-brand font-medium' : 'text-text-primary'
         )}
       >

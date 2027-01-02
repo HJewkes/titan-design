@@ -185,7 +185,9 @@ export function StepIndicator({
             <CheckMark size={16} strokeWidth={3} />
           </View>
         ) : (
-          <Text className={cn('text-sm font-semibold', glyphStyles[status])}>{index + 1}</Text>
+          <Text className={cn('font-body text-sm font-semibold', glyphStyles[status])}>
+            {index + 1}
+          </Text>
         ))}
     </View>
   )
@@ -208,7 +210,7 @@ export function StepLabel({ status = 'upcoming', className, children }: StepLabe
   return (
     <Text
       className={cn(
-        'text-sm font-medium',
+        'font-body text-sm font-medium',
         orientation === 'horizontal' ? 'mt-2' : 'ml-3',
         status === 'active'
           ? 'text-text-primary'

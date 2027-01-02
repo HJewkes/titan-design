@@ -1,6 +1,7 @@
 import React, { useId } from 'react'
 import { Text, Pressable, type TextProps } from 'react-native'
 import { cn } from '../../../utils/cn'
+import { inheritedFace } from '../../../utils/inherited-face'
 import { anchorProps } from './anchorProps'
 
 export type LinkUnderline = 'always' | 'hover' | 'none'
@@ -75,6 +76,7 @@ export function Link({
     >
       <Text
         className={cn(
+          inheritedFace,
           'font-medium',
           colorStyles[color],
           underlineStyles[underline],
@@ -88,7 +90,7 @@ export function Link({
         {isExternal && <Text aria-hidden> ↗</Text>}
       </Text>
       {isExternal && (
-        <Text nativeID={hintId} style={{ display: 'none' }}>
+        <Text className="font-body" nativeID={hintId} style={{ display: 'none' }}>
           Opens in a new window
         </Text>
       )}

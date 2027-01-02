@@ -103,7 +103,7 @@ export function SetStrip({ sets, height = 8, className, ...props }: SetStripProp
             <View style={{ position: 'absolute', bottom: height + 3, left: 0, right: 0 }}>
               {label != null && (
                 <Text
-                  className="text-text-secondary text-2xs font-semibold text-center"
+                  className="font-body text-text-secondary text-2xs font-semibold text-center"
                   testID="set-strip-reps-label"
                   numberOfLines={1}
                 >
@@ -112,7 +112,7 @@ export function SetStrip({ sets, height = 8, className, ...props }: SetStripProp
               )}
               {expected != null && (
                 <Text
-                  className="text-text-tertiary text-3xs text-center"
+                  className="font-body text-text-tertiary text-3xs text-center"
                   testID="set-strip-expected-label"
                   numberOfLines={1}
                   accessibilityLabel={expectedRangeAccessibilityLabel(set)}

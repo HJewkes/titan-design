@@ -85,7 +85,7 @@ export function Avatar({
         />
       ) : resolvedFallback ? (
         <Text
-          className={cn('font-semibold', !nameColor && 'text-avatar-text', styles.text)}
+          className={cn('font-body font-semibold', !nameColor && 'text-avatar-text', styles.text)}
           style={nameColor ? { color: bestTextColor(nameColor) } : undefined}
         >
           {resolvedFallback}
@@ -164,7 +164,9 @@ export function AvatarGroup({ children, max, size = 'md', className }: AvatarGro
             sizeStyles[size].container
           )}
         >
-          <Text className={cn('font-semibold text-text-secondary', sizeStyles[size].text)}>
+          <Text
+            className={cn('font-body font-semibold text-text-secondary', sizeStyles[size].text)}
+          >
             +{remainingCount}
           </Text>
         </View>

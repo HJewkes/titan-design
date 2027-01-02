@@ -41,7 +41,7 @@ export function MediaThumbBadge({
         </View>
       ) : null}
       {children ? (
-        <Text className="text-xs font-bold tabular-nums text-on-scrim">{children}</Text>
+        <Text className="font-body text-xs font-bold tabular-nums text-on-scrim">{children}</Text>
       ) : null}
     </View>
   )

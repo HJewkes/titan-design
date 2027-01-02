@@ -92,7 +92,9 @@ export function CollapseButton({ children, accessibilityLabel, className }: Coll
       )}
     >
       {children}
-      <Text className={cn('text-text-secondary transition-transform', isOpen && 'rotate-180')}>
+      <Text
+        className={cn('font-body text-text-secondary transition-transform', isOpen && 'rotate-180')}
+      >
         ▼
       </Text>
     </Pressable>
@@ -248,8 +250,10 @@ export function AccordionButton({
         className
       )}
     >
-      <Text className="text-text-primary font-medium">{children}</Text>
-      <Text className={cn('text-text-secondary transition-transform', isOpen && 'rotate-180')}>
+      <Text className="font-body text-text-primary font-medium">{children}</Text>
+      <Text
+        className={cn('font-body text-text-secondary transition-transform', isOpen && 'rotate-180')}
+      >
         ▼
       </Text>
     </Pressable>

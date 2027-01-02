@@ -144,7 +144,9 @@ export function FacetBar<T extends string = string>(props: FacetBarProps<T>) {
           accessibilityLabel={accessibleName(option)}
           rightElement={
             hasCount(option.count) ? (
-              <Text className="text-xs text-inherit tabular-nums">{formatCount(option.count)}</Text>
+              <Text className="font-body text-xs text-inherit tabular-nums">
+                {formatCount(option.count)}
+              </Text>
             ) : undefined
           }
         >
