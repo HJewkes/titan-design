@@ -315,11 +315,43 @@ describe('LineChart rules and gutter', () => {
   const xLabels = () => screen.queryAllByTestId('line-chart-x-label').map((n) => n.textContent)
 
   it.each([
-    ['a year on a narrow plot', 480, '2026-08-20T12:00Z', [0, 200, 403], ['Aug 20', 'Sep 27']],
+    ['more than a year', 480, '2026-08-20T12:00Z', [0, 200, 403], ['Aug 20, 2026', 'Sep 27, 2027']],
+    ['two new years', 360, '2025-11-10T12:00Z', [0, 200, 500], ['Nov 10, 2025', 'Mar 25, 2027']],
+    [
+      'a month across new year',
+      360,
+      '2026-12-12T12:00Z',
+      [0, 34],
+      ['Dec 12, 2026', 'Jan 15, 2027'],
+    ],
     ['a month', 480, '2026-01-12T12:00Z', [0, 20, 34], ['Jan 12', 'Feb 15']],
   ])('labels the first and the last reading over %s', (_name, width, start, days, expected) => {
     renderTwoSeries({ series: daysFrom(start, days), xScale: 'time', width })
     expect(xLabels()).toEqual(expected)
+  })
+
+  it.each([320, 360, 390, 420])(
+    'tells the ends of exactly one year apart at %d px, in room for the whole date',
+    (width) => {
+      renderTwoSeries({
+        series: daysFrom('2026-08-20T12:00Z', [0, 200, 365]),
+        xScale: 'time',
+        width,
+      })
+      expect(xLabels()).toEqual(['Aug 20, 2026', 'Aug 20, 2027'])
+      const widths = screen.getAllByTestId('line-chart-x-label').map((n) => n.style.width)
+      expect(widths).toEqual(['80px', '80px'])
+    }
+  )
+
+  it("leaves a consumer's formatX as it is on ends in different years", () => {
+    renderTwoSeries({
+      series: daysFrom('2026-08-20T12:00Z', [0, 200, 365]),
+      xScale: 'time',
+      width: 360,
+      formatX: (x) => `w${String((x as Date).getUTCFullYear() % 100)}`,
+    })
+    expect(xLabels()).toEqual(['w26', 'w27'])
   })
 
   it('keeps round dates when two or more fit', () => {
