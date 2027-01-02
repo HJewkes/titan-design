@@ -174,6 +174,15 @@ export function collectLayout({ spacingVars = [] } = {}) {
     return lines.sort((a, b) => a[0].baseline - b[0].baseline)
   }
 
+  // The source whitespace that renders as one space, by computed white-space-collapse. A value
+  // not listed keeps every character. A no-break space never collapses, so `\s` would overmatch.
+  const COLLAPSIBLE = { collapse: /[ \t\r\n]+/g, 'preserve-breaks': /[ \t]+/g }
+  function renderedLength(node, lo, hi) {
+    const run = COLLAPSIBLE[getComputedStyle(node.parentElement).whiteSpaceCollapse]
+    const source = node.textContent.slice(lo, hi + 1)
+    return (run ? source.replace(run, ' ') : source).length
+  }
+
   // Characters on one line: per text node, the span from its first to its last visible character,
   // so the spaces between words count and the wrap point's trailing space does not.
   function charsOnLine(chars) {
@@ -182,7 +191,7 @@ export function collectLayout({ spacingVars = [] } = {}) {
       const [lo, hi] = spans.get(c.node) ?? [c.at, c.at]
       spans.set(c.node, [Math.min(lo, c.at), Math.max(hi, c.at)])
     }
-    return [...spans.values()].reduce((sum, [lo, hi]) => sum + hi - lo + 1, 0)
+    return [...spans].reduce((sum, [node, [lo, hi]]) => sum + renderedLength(node, lo, hi), 0)
   }
 
   function lineMetrics(chars) {

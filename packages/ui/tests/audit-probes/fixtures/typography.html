@@ -216,6 +216,13 @@
         <div class="caps">Sentence case</div>
       </div>
 
+      <!-- readable-measure (DR-TY-09): nowrap and <br> fix the characters per line at any width
+           and in any fallback face. Long lines hold 112 characters, measured lines 72. -->
+      <!-- prettier-ignore -->
+      <div data-testid="rm-long" style="white-space: nowrap">text text text text text text text text text text text text text text text text text text text text text text ok<br />text text text text text text text text text text text text text text text text text text text text text text ok<br />end</div>
+      <!-- prettier-ignore -->
+      <div data-testid="rm-measured" style="white-space: nowrap">text text text text text text text text text text text text text text ok<br />text text text text text text text text text text text text text text ok<br />end</div>
+
       <!-- line-style-budget (DR-CO-05) -->
       <div data-testid="ls-sizes" class="row">
         <div style="font-size: 16px">Large</div>

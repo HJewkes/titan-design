@@ -54,6 +54,15 @@
         <div class="swatch" data-testid="swatch"></div>
       </div>
       <div class="ragged" data-testid="ragged">ab<br />a much longer middle<br />cd</div>
+      <!-- prettier-ignore -->
+      <div class="ragged" data-testid="source-wrapped">ab<br />alpha
+          beta<br />cd</div>
+      <!-- prettier-ignore -->
+      <div class="ragged" data-testid="kept-spaces" style="white-space: pre-wrap">ab<br />alpha    beta<br />cd</div>
+      <!-- prettier-ignore -->
+      <div class="ragged" data-testid="kept-breaks" style="white-space: pre-line">ab
+          alpha    beta
+          cd</div>
       <div class="shadowed" data-testid="shadowed"><div class="swatch"></div></div>
       <div style="font-size: 14px" data-testid="unscaled">Ag</div>
       <div class="scaled"><div style="font-size: 14px" data-testid="scaled">Ag</div></div>
