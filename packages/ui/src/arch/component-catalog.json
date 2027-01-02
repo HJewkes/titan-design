@@ -12591,6 +12591,13 @@
       "name": "Carousel",
       "props": [
         {
+          "default": "center",
+          "description": "Where the current slide rests: `center` (default) hints at both neighbours; `start` puts it on the left edge, in line with the content above and below, and hints at the next one only.",
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"center\""
+        },
+        {
           "default": null,
           "description": "`CarouselSlide` elements, directly or through an array.",
           "name": "children",

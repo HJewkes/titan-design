@@ -1,19 +1,17 @@
 import React, { useEffect, useMemo, useRef } from 'react'
-import { Platform, ScrollView, Text, View, type ViewProps } from 'react-native'
+import { Platform, ScrollView, View, type ViewProps } from 'react-native'
 
 import { useMeasuredWidth } from '../../../hooks/useMeasuredWidth'
 import { space } from '../../../theme/tokens/semantic'
-import { ChevronLeftIcon, ChevronRightIcon } from '../../icons'
-import { Button, ButtonIcon } from '../button'
-import { cn } from '../../../utils/cn'
 import {
   canClone,
-  positionText,
   slideGeometry,
   slideLabel,
   slideSlots,
+  type SlideAlign,
   type SlideGeometry,
 } from './carouselMath'
+import { CarouselControls } from './CarouselControls'
 import { useCarouselState, type CarouselState } from './useCarouselState'
 import { useDragToScroll } from './useDragToScroll'
 import { useScrollSync } from './useScrollSync'
@@ -22,17 +20,6 @@ import { useScrollSync } from './useScrollSync'
 const HINT_PX = space.inset.md
 
 const SLIDE_GAP = space.inline.lg
-
-const ICON_PX = 20
-
-/**
- * The arrow keeps a 44pt box for the finger while its glyph sits near the top
- * of it, so the space a reader sees between the cards and the arrow is 4px
- * (owner, round 3) rather than half the leftover box. The pair adds up to 44.
- */
-const LEAD_IN_CLASS = 'pt-1 pb-5'
-
-const HIT_TARGET_CLASS = 'w-11 h-11'
 
 export interface CarouselProps extends ViewProps {
   /** Accessible name of the carousel region, usually the section title. */
@@ -52,6 +39,11 @@ export interface CarouselProps extends ViewProps {
   loop?: boolean
   /** Caps a slide on a wide column, so more of each neighbour shows. */
   maxSlideWidth?: number
+  /**
+   * Where the current slide rests: `center` (default) hints at both neighbours; `start` puts it
+   * on the left edge, in line with the content above and below, and hints at the next one only.
+   */
+  align?: 'start' | 'center'
   className?: string
   /** `CarouselSlide` elements, directly or through an array. */
   children?: React.ReactNode
@@ -168,6 +160,7 @@ export function Carousel({
   onValueChange,
   loop = true,
   maxSlideWidth,
+  align = 'center',
   className,
   children,
   ...props
@@ -190,7 +183,14 @@ export function Carousel({
   }
   return (
     <View role="region" aria-label={label} {...regionRole} className={className} {...props}>
-      <CarouselTrack slides={slides} state={state} loop={loop} maxSlideWidth={cap} label={label} />
+      <CarouselTrack
+        slides={slides}
+        state={state}
+        loop={loop}
+        maxSlideWidth={cap}
+        align={align}
+        label={label}
+      />
     </View>
   )
 }
@@ -200,10 +200,11 @@ interface CarouselTrackProps {
   state: CarouselState
   loop: boolean
   maxSlideWidth?: number
+  align: SlideAlign
   label: string
 }
 
-function CarouselTrack({ slides, state, loop, maxSlideWidth, label }: CarouselTrackProps) {
+function CarouselTrack({ slides, state, loop, maxSlideWidth, align, label }: CarouselTrackProps) {
   const { width, onLayout } = useMeasuredWidth()
   const wrapperRef = useRef<View>(null)
   const scrollRef = useRef<ScrollView>(null)
@@ -218,9 +219,9 @@ function CarouselTrack({ slides, state, loop, maxSlideWidth, label }: CarouselTr
         peek: HINT_PX,
         gap: SLIDE_GAP,
         maxSlideWidth,
-        align: 'center',
+        align,
       }),
-    [width, slots.length, maxSlideWidth]
+    [width, slots.length, maxSlideWidth, align]
   )
   const sync = useScrollSync({
     scrollRef,
@@ -253,14 +254,18 @@ function CarouselTrack({ slides, state, loop, maxSlideWidth, label }: CarouselTr
           ref={scrollRef}
           horizontal
           snapToInterval={Platform.OS === 'web' ? undefined : geometry.step}
-          snapToAlignment="center"
+          snapToAlignment={align}
           decelerationRate="fast"
           disableIntervalMomentum
           showsHorizontalScrollIndicator={false}
           scrollEventThrottle={16}
           onScroll={sync.onScroll}
           onMomentumScrollEnd={sync.onSettle}
-          contentContainerStyle={{ gap: SLIDE_GAP, paddingHorizontal: geometry.padding }}
+          contentContainerStyle={{
+            gap: SLIDE_GAP,
+            paddingHorizontal: geometry.padding,
+            ...(geometry.trailing > 0 && { paddingRight: geometry.trailing }),
+          }}
           style={WEB_SCROLLER_STYLE}
           testID="carousel-viewport"
         >
@@ -367,80 +372,3 @@ function markInert(node: View | null) {
   if (Platform.OS !== 'web' || node === null) return
   ;(node as unknown as HTMLElement).inert = true
 }
-
-interface CarouselControlsProps {
-  index: number
-  state: CarouselState
-  loop: boolean
-  onStep: (delta: number) => void
-}
-
-/** Previous arrow, "2 of 9", next arrow: centred under the slides, on the page plane. */
-function CarouselControls({ index, state, loop, onStep }: CarouselControlsProps) {
-  const previousRef = useRef<View>(null)
-  const nextRef = useRef<View>(null)
-  // A native disabled button drops focus to the page; when a press reaches the
-  // end, hand focus to the other arrow first (APG keeps focus on a control).
-  const press = (delta: number) => {
-    const lands = state.activeIndex + delta
-    const atEnd = !loop && (lands <= 0 || lands >= state.count - 1)
-    if (atEnd) focusWeb(delta > 0 ? previousRef : nextRef)
-    onStep(delta)
-  }
-  return (
-    <View className="flex-row items-start justify-center gap-inline-md">
-      <CarouselArrow
-        ref={previousRef}
-        direction="previous"
-        isDisabled={!loop && !state.canPrevious}
-        onPress={() => press(-1)}
-      />
-      <View aria-live="polite" className={LEAD_IN_CLASS}>
-        <Text
-          className="font-body text-sm leading-5 text-text-secondary"
-          testID="carousel-position"
-        >
-          {positionText(index, state.count)}
-        </Text>
-      </View>
-      <CarouselArrow
-        ref={nextRef}
-        direction="next"
-        isDisabled={!loop && !state.canNext}
-        onPress={() => press(1)}
-      />
-    </View>
-  )
-}
-
-function focusWeb(ref: React.RefObject<View | null>) {
-  if (Platform.OS !== 'web') return
-  ;(ref.current as unknown as HTMLElement | null)?.focus()
-}
-
-interface CarouselArrowProps {
-  direction: 'previous' | 'next'
-  isDisabled: boolean
-  onPress: () => void
-}
-
-const CarouselArrow = React.forwardRef<View, CarouselArrowProps>(function CarouselArrow(
-  { direction, isDisabled, onPress },
-  ref
-) {
-  const isPrevious = direction === 'previous'
-  return (
-    <Button
-      ref={ref}
-      variant="ghost"
-      isIconButton
-      isDisabled={isDisabled}
-      onPress={onPress}
-      accessibilityLabel={isPrevious ? 'Previous slide' : 'Next slide'}
-      className={cn(HIT_TARGET_CLASS, LEAD_IN_CLASS)}
-      testID={`carousel-${direction}`}
-    >
-      <ButtonIcon as={isPrevious ? ChevronLeftIcon : ChevronRightIcon} size={ICON_PX} />
-    </Button>
-  )
-})
