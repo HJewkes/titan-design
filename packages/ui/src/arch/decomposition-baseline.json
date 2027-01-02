@@ -17,9 +17,6 @@
   "components/custom/Workout/ActiveWorkoutPage.tsx#ActiveWorkoutPage": {
     "complexity": 19
   },
-  "components/custom/Workout/BodyMap.tsx": {
-    "file-lines": 295
-  },
   "components/custom/Workout/BodyMapDetailPanel.tsx": {
     "file-lines": 522
   },

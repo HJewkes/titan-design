@@ -53,11 +53,12 @@ type Theme = Record<string, unknown>
 
 /**
  * Loads the config's `module.exports` in a bare context. `require` returns an empty object, so
- * presets and plugins are not loaded; only the theme tables are read.
+ * presets and plugins are not loaded; only the theme tables are read. The empty environment picks
+ * the web theme, which the config replaces in a native build.
  */
 function loadConfig(source: string): { theme?: Theme & { extend?: Theme } } {
   const module = { exports: {} as Record<string, unknown> }
-  const sandbox = { module, exports: module.exports, require: () => ({}) }
+  const sandbox = { module, exports: module.exports, require: () => ({}), process: { env: {} } }
   runInNewContext(source, sandbox, { timeout: 5_000, filename: 'tailwind.config.js' })
   return module.exports as { theme?: Theme & { extend?: Theme } }
 }

@@ -301,7 +301,7 @@ describe('touched source files no longer contain the swapped raw literals', () =
       removedLiterals: ['rgba(255, 121, 0, 0.12)', 'rgba(255, 121, 0, 0.3)'],
     },
     {
-      file: 'components/custom/Workout/BodyMap.tsx',
+      file: 'components/custom/Workout/BodyMapViewToggle.tsx',
       removedLiterals: ['rgba(255,255,255,0.08)', 'rgba(255,255,255,0.12)', 'rgba(255,121,0,0.16)'],
     },
     {
