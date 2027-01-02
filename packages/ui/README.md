@@ -141,7 +141,7 @@ function App() {
 
 ## Subpaths
 
-The first group of entries stays off the root barrel, so `@titan-design/react-ui` itself never pulls
+These entries stay off the root barrel, so `@titan-design/react-ui` itself never pulls
 their heavier runtime dependencies or the code of a domain it does not need. The theme
 entries and stylesheets that follow them complete the `exports` map in `package.json`.
 
@@ -201,12 +201,10 @@ entries and stylesheets that follow them complete the `exports` map in `package.
   `CATALOGUE` and `routeVisual`. Data plus one pure function, so the entry carries
   no React.
 
-One entry repeats part of the root barrel, for a consumer who wants it without the
-rest of the root bundle:
-
 - **`@titan-design/react-ui/line-chart`** — `LineChart` and `LineChartPlaceholder`,
   with the `LineChartProps`, `LineChartPlaceholderProps`, `LineSeries`, `LinePoint`,
-  `LineXScale`, `LineReference` and `LineBoundary` types.
+  `LineXScale`, `LineReference` and `LineBoundary` types. It stays off the root,
+  which keeps the root bundle's budget.
 
 The remaining entries in the `exports` map:
 
