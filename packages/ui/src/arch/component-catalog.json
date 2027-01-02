@@ -4632,6 +4632,38 @@
     {
       "composes": [],
       "family": "custom/Workout",
+      "file": "packages/ui/src/components/custom/Workout/DayStrip.tsx",
+      "name": "DayStrip",
+      "props": [
+        {
+          "default": null,
+          "description": "Additional className on the row.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The days, in order.",
+          "name": "days",
+          "required": true,
+          "type": "readonly DayStripDay[]"
+        }
+      ],
+      "purpose": "DayStrip — the days of one week side by side: a coloured edge for how each day's workout stands, its name, and a press that opens it.",
+      "sources": {
+        "props": "packages/ui/src/components/custom/Workout/DayStrip.tsx",
+        "status": "packages/ui/src/components/custom/Workout/DayStrip.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "custom-workout-daystrip--default"
+      ],
+      "tier": "atom"
+    },
+    {
+      "composes": [],
+      "family": "custom/Workout",
       "file": "packages/ui/src/components/custom/Workout/DeviationBar.tsx",
       "name": "DeviationBar",
       "props": [
@@ -16380,6 +16412,96 @@
         "components-molecules-morph--default"
       ],
       "tier": "atom"
+    },
+    {
+      "composes": [
+        "Button"
+      ],
+      "family": "ui/number-stepper",
+      "file": "packages/ui/src/components/ui/number-stepper/NumberStepper.tsx",
+      "name": "NumberStepper",
+      "props": [
+        {
+          "default": null,
+          "description": "Additional className on the whole part.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "false",
+          "description": "Disables both buttons.",
+          "name": "isDisabled",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "description": "What the number counts.",
+          "name": "label",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The highest number a press can reach; without it there is none.",
+          "name": "max",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": "0",
+          "description": "The lowest number a press can reach.",
+          "name": "min",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "Fires with the next number on a press.",
+          "name": "onValueChange",
+          "required": true,
+          "type": "(value: number) => void"
+        },
+        {
+          "default": "md",
+          "description": "`sm` sets the number closer to its buttons.",
+          "name": "size",
+          "required": false,
+          "type": "NumberStepperSize"
+        },
+        {
+          "default": "1",
+          "description": "How far one press moves the number.",
+          "name": "step",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "Drawn under the number, such as `lb`.",
+          "name": "unit",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The number shown.",
+          "name": "value",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "purpose": "NumberStepper — a number between a less and a more button, each 52 px for a gloved hand.",
+      "sources": {
+        "props": "packages/ui/src/components/ui/number-stepper/NumberStepper.tsx",
+        "status": "packages/ui/src/components/ui/number-stepper/NumberStepper.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "components-molecules-numberstepper--default"
+      ],
+      "tier": "molecule"
     },
     {
       "composes": [
