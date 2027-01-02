@@ -142,7 +142,7 @@ function App() {
 ## In a React Native app
 
 A native app loads titan's `src/` rather than `dist/`, so NativeWind must compile those classes. Install
-`react-native-svg` as well: icons and `LineChart` draw with it there.
+`react-native-svg` as well: icons, `LineChart` and the goal charts draw with it there.
 
 **Give every icon its own colour on native.** On web an icon takes the text colour around it. Native text does
 not pass its colour down, so an icon with no `color` takes the primary text colour, whatever its wrapper's class:

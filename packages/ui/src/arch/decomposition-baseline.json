@@ -82,10 +82,10 @@
     "file-lines": 599
   },
   "components/custom/Workout/GoalTrajectoryMini.tsx": {
-    "file-lines": 273
+    "file-lines": 272
   },
   "components/custom/Workout/GoalTrajectoryPlot.tsx": {
-    "file-lines": 491
+    "file-lines": 427
   },
   "components/custom/Workout/IntensityBar.tsx#IntensityBar": {
     "component-lines": 122,

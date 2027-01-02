@@ -12,6 +12,7 @@
  */
 import { useId } from 'react'
 import { View } from 'react-native'
+import { Path, Rect, Defs, Pattern } from '../../../utils/svg'
 import { InfoIcon } from '../../icons'
 import { TipTrigger } from '../../ui/tooltip'
 import { Typography } from '../../ui/typography'
@@ -163,11 +164,11 @@ interface LayerArgs {
  */
 export function HatchPattern({ id, stroke }: { id: string; stroke: string }) {
   return (
-    <defs>
-      <pattern id={id} width={8} height={8} patternUnits="userSpaceOnUse">
-        <path d="M-2,2 l4,-4 M0,8 l8,-8 M6,10 l4,-4" stroke={stroke} strokeWidth={1} />
-      </pattern>
-    </defs>
+    <Defs>
+      <Pattern id={id} width={8} height={8} patternUnits="userSpaceOnUse">
+        <Path d="M-2,2 l4,-4 M0,8 l8,-8 M6,10 l4,-4" stroke={stroke} strokeWidth={1} />
+      </Pattern>
+    </Defs>
   )
 }
 
@@ -178,7 +179,7 @@ export function CalibratingHatch({ marks, geometry, palette }: LayerArgs) {
   return (
     <>
       <HatchPattern id={id} stroke={palette.grid} />
-      <rect
+      <Rect
         data-testid="goal-trajectory-chart-calibrating-hatch"
         x={marks.hatchX}
         y={plane.y}

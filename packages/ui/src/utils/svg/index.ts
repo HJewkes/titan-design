@@ -1,1 +1,20 @@
-export { Svg, G, Path, Circle, Ellipse, Rect, Line, Polygon, Mask, Title } from './svg'
+export {
+  Svg,
+  G,
+  Path,
+  Circle,
+  Ellipse,
+  Rect,
+  Line,
+  Polygon,
+  Mask,
+  Title,
+  Defs,
+  LinearGradient,
+  Stop,
+  ClipPath,
+  Pattern,
+  Filter,
+  FeDropShadow,
+  SvgText,
+} from './svg'

@@ -5,7 +5,7 @@
  * goals page shows several charts and a stop per week would multiply.
  */
 import { useRef, useState } from 'react'
-import { View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { Typography } from '../../ui/typography'
 import { Metric } from '../Metric'
 import { Pill } from '../../ui/pill'
@@ -140,6 +140,7 @@ export function GoalTrajectoryWeekTips({
 
   const focusWeek = (index: number) => {
     setActive(index)
+    if (Platform.OS !== 'web') return
     const node = group.current as unknown as HTMLElement | null
     const target = node?.querySelector<HTMLElement>(
       `[data-testid="goal-trajectory-chart-week-target-${String(tips[index].week)}"]`
