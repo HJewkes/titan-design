@@ -1046,10 +1046,10 @@ export function Chip(input: ChipProps): react_jsx_runtime.JSX.Element;
 export type ChipColor = 'default' | 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info';
 
 // @public
-export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>): react_jsx_runtime.JSX.Element | null;
+export function ChipGroup<T extends string | number = string>(props: ChipGroupProps<T>): react_jsx_runtime.JSX.Element | null;
 
 // @public
-export interface ChipGroupItem<T extends string = string> {
+export interface ChipGroupItem<T extends string | number = string> {
     count?: number;
     isDisabled?: boolean;
     label: string;
@@ -1060,10 +1060,10 @@ export interface ChipGroupItem<T extends string = string> {
 export type ChipGroupOverflow = 'wrap' | 'scroll';
 
 // @public
-export interface ChipGroupProps<T extends string = string> extends ViewProps {
+export interface ChipGroupProps<T extends string | number = string> extends ViewProps {
     className?: string;
     color?: ChipColor;
-    defaultValue?: T;
+    defaultValue?: T | null;
     formatCount?: (count: number) => string;
     isDisabled?: boolean;
     isLoading?: boolean;
@@ -1072,8 +1072,12 @@ export interface ChipGroupProps<T extends string = string> extends ViewProps {
     onValueChange?: (value: T) => void;
     overflow?: ChipGroupOverflow;
     size?: ChipSize;
-    value?: T;
+    value?: T | null;
+    variant?: ChipGroupVariant;
 }
+
+// @public
+export type ChipGroupVariant = 'subtle' | 'outline';
 
 // @public (undocumented)
 export interface ChipProps extends ViewProps {
@@ -1093,8 +1097,8 @@ export interface ChipProps extends ViewProps {
     variant?: ChipVariant;
 }
 
-// @public (undocumented)
-export type ChipSize = 'sm' | 'md' | 'lg';
+// @public
+export type ChipSize = 'sm' | 'md' | 'lg' | 'touch';
 
 // @public
 export type ChipState = (typeof CHIP_STATES)[number];
