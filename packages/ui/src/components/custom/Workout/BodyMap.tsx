@@ -1,12 +1,10 @@
 // Font mapping: font-heading=Space Grotesk, font-body=Nunito Sans (UI), font-sans=Inter (body)
 import { useMemo } from 'react'
-import { View, Text, Pressable, Animated, Easing, type ViewProps } from 'react-native'
+import { View, Text, Animated, Easing, type ViewProps } from 'react-native'
 import { type ExtendedBodyPart, type Slug } from 'react-native-body-highlighter'
 import { cn } from '../../../utils/cn'
-import { resolveColor } from '../../../theme/resolve-color'
-import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semantic'
+import type { ThemeMode } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
-import { alpha } from '../../../utils/colors'
 import { getGlowShadow } from '../../../theme/elevation'
 import { useEasedValue } from './useEasedValue'
 import {
@@ -16,12 +14,12 @@ import {
   MUSCLE_DISPLAY_NAMES,
   SIMPLE_DISPLAY_NAMES,
   DETAILED_TO_SIMPLE,
-  VOLUME_STATUS_LABELS,
   getHeatmapColor,
   isMoreSevere,
-  volumeStatusDotStyle,
   type VolumeStatus,
 } from './muscleTaxonomy'
+import { BodyMapLegend, type LegendEntry } from './BodyMapLegend'
+import { BodyMapViewToggle } from './BodyMapViewToggle'
 import { figurePress } from './bodyMapPress'
 import { Body, PressFreeBody, unlitBodyProps } from './bodyHighlighter'
 
@@ -69,17 +67,13 @@ export interface BodyMapProps extends ViewProps {
   mode?: 'simple' | 'detailed'
   /** Presentation size: 'phone' (default) or 'wall' for large-display dashboards. */
   size?: BodyMapSize
+  /** Draw the Front/Back buttons. Turn off where both faces show side by side. */
+  showViewToggle?: boolean
+  /** Write "No training data" when `data` is empty. Turn off where another face has the data. */
+  showEmptyText?: boolean
+  /** Draw the muscle buttons under the figure, its only screen-reader control. Turn off where the screen lists the muscles itself. */
+  showLegend?: boolean
   className?: string
-}
-
-interface LegendEntry {
-  key: string
-  name: string
-  status: VolumeStatus
-  intensity: number
-  sets: number
-  /** Detailed group reported to onMusclePress. */
-  muscle: MuscleGroup
 }
 
 /**
@@ -166,6 +160,9 @@ export function BodyMap({
   highlightedMuscle,
   mode = 'detailed',
   size = 'phone',
+  showViewToggle = true,
+  showEmptyText = true,
+  showLegend = true,
   className,
   ...props
 }: BodyMapProps) {
@@ -194,7 +191,9 @@ export function BodyMap({
 
   return (
     <View className={cn(className)} testID="body-map" {...props}>
-      <ViewToggle view={view} onViewChange={onViewChange} ramp={ramp} />
+      {!!showViewToggle && (
+        <BodyMapViewToggle view={view} onViewChange={onViewChange} ramp={ramp} />
+      )}
 
       <Animated.View
         style={[
@@ -224,7 +223,7 @@ export function BodyMap({
         />
       </Animated.View>
 
-      {legend.length === 0 ? (
+      {legend.length === 0 && !!showEmptyText && (
         <Text
           className="text-text-secondary"
           style={{
@@ -237,126 +236,15 @@ export function BodyMap({
         >
           No training data
         </Text>
-      ) : (
-        <View
-          className="flex-row flex-wrap"
-          style={{ marginTop: 10 * ramp, gap: 6 * ramp, justifyContent: 'center' }}
-          testID="body-map-legend"
-        >
-          {legend.map((entry) => (
-            <MuscleButton
-              key={entry.key}
-              entry={entry}
-              highlighted={highlightedMuscle === entry.muscle}
-              onMusclePress={onMusclePress}
-              ramp={ramp}
-            />
-          ))}
-        </View>
+      )}
+      {!!showLegend && (
+        <BodyMapLegend
+          entries={legend}
+          highlightedMuscle={highlightedMuscle}
+          onMusclePress={onMusclePress}
+          ramp={ramp}
+        />
       )}
     </View>
-  )
-}
-
-interface ViewToggleProps {
-  view: 'front' | 'back'
-  onViewChange?: (view: 'front' | 'back') => void
-  ramp: number
-}
-
-function ViewToggle({ view, onViewChange, ramp }: ViewToggleProps) {
-  const brandPrimary = getSemanticColors(useSurfaceMode())['brand-primary']
-  return (
-    <View
-      className="flex-row self-center"
-      style={{ gap: 4 * ramp, marginBottom: 8 * ramp }}
-      testID="body-map-view-toggle"
-    >
-      {(['front', 'back'] as const).map((side) => {
-        const active = view === side
-        return (
-          <Pressable
-            key={side}
-            onPress={() => onViewChange?.(side)}
-            accessibilityRole="button"
-            accessibilityLabel={`Show ${side} view`}
-            aria-pressed={active}
-            disabled={!onViewChange}
-            style={{
-              paddingHorizontal: 12 * ramp,
-              paddingVertical: 4 * ramp,
-              borderRadius: 9999,
-              backgroundColor: active ? alpha(brandPrimary, 0.16) : 'transparent',
-              borderWidth: 1,
-              borderColor: active ? brandPrimary : resolveColor('hairline-strong'),
-            }}
-            testID={`body-map-toggle-${side}`}
-          >
-            <Text
-              style={{
-                fontSize: 12 * ramp,
-                fontFamily: 'Inter, sans-serif',
-                fontWeight: active ? '700' : '500',
-                color: active ? brandPrimary : resolveColor('text-secondary'),
-                textTransform: 'capitalize',
-              }}
-            >
-              {side}
-            </Text>
-          </Pressable>
-        )
-      })}
-    </View>
-  )
-}
-
-interface MuscleButtonProps {
-  entry: LegendEntry
-  highlighted: boolean
-  onMusclePress?: (muscleGroup: MuscleGroup) => void
-  ramp: number
-}
-
-function MuscleButton({ entry, highlighted, onMusclePress, ramp }: MuscleButtonProps) {
-  const mode = useSurfaceMode()
-  const dot = volumeStatusDotStyle(entry.status, getHeatmapColor(entry.status, mode), 1.5 * ramp)
-  const brandPrimary = getSemanticColors(mode)['brand-primary']
-  const label = `${entry.name}, ${VOLUME_STATUS_LABELS[entry.status]}, ${entry.sets} sets this week`
-  return (
-    <Pressable
-      onPress={() => onMusclePress?.(entry.muscle)}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      aria-pressed={highlighted}
-      className="bg-surface-raised"
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 5 * ramp,
-        paddingHorizontal: 8 * ramp,
-        paddingVertical: 3 * ramp,
-        borderRadius: 9999,
-        borderWidth: 1,
-        borderColor: highlighted ? brandPrimary : resolveColor('hairline-default'),
-      }}
-      testID={`body-map-muscle-${entry.key}`}
-    >
-      <View
-        style={{ width: 7 * ramp, height: 7 * ramp, borderRadius: 9999, ...dot }}
-        accessibilityElementsHidden
-        testID={`body-map-muscle-dot-${entry.key}`}
-      />
-      <Text
-        className="text-text-primary"
-        style={{
-          fontSize: 11 * ramp,
-          fontFamily: 'Inter, sans-serif',
-          fontWeight: '500',
-        }}
-        accessibilityElementsHidden
-      >
-        {entry.name}
-      </Text>
-    </Pressable>
   )
 }
