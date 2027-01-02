@@ -3,6 +3,7 @@ import { render, screen, act } from '@testing-library/react'
 import { axe } from 'jest-axe'
 import { TimerReadout } from './TimerReadout'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { HistoryIcon } from '../../icons'
 import { Surface } from '../../ui/surface'
 
 // Light status-live-muted equals dark, so light is swapped for another token to prove the mode is read.
@@ -39,9 +40,15 @@ describe('TimerReadout', () => {
     expect(screen.getByTestId('timer-readout-current')).toHaveTextContent('1:05')
   })
 
-  it('renders the default ⏱ glyph', () => {
-    render(<TimerReadout elapsedMs={0} />)
-    expect(screen.getByTestId('timer-readout-glyph')).toHaveTextContent('⏱')
+  it('draws the default glyph as an icon, not a character a font may lack', () => {
+    render(<TimerReadout elapsedMs={65 * 1000} />)
+    expect(screen.getByTestId('timer-readout-glyph').querySelector('svg')).toBeInTheDocument()
+    expect(screen.getByRole('timer').textContent).toBe('1:05')
+  })
+
+  it('accepts an icon of its own', () => {
+    render(<TimerReadout elapsedMs={0} glyph={<HistoryIcon title="Past" />} />)
+    expect(screen.getByRole('img', { name: 'Past' })).toBeInTheDocument()
   })
 
   it('accepts a custom glyph', () => {
@@ -52,7 +59,8 @@ describe('TimerReadout', () => {
   it('shows the current value in live green while running', () => {
     render(<TimerReadout mode="up" elapsedMs={0} running />)
     expect(screen.getByTestId('timer-readout-current')).toHaveStyle({ color: LIVE_GREEN })
-    expect(screen.getByTestId('timer-readout-glyph')).toHaveStyle({ color: LIVE_GREEN })
+    const icon = screen.getByTestId('timer-readout-glyph').querySelector('svg')
+    expect(icon).toHaveAttribute('stroke', LIVE_GREEN)
   })
 
   it('shows the live green from the light status-live-muted token on a light surface', () => {

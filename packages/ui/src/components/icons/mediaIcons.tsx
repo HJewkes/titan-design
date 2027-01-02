@@ -28,3 +28,12 @@ export function VolumeOffIcon(props: IconProps) {
     </SvgIcon>
   )
 }
+
+/** Stopwatch glyph (mirrors lucide-react `Timer`). A running or planned duration. */
+export function TimerIcon(props: IconProps) {
+  return (
+    <SvgIcon {...props}>
+      <StrokePaths paths={['M10 2h4', 'm12 14 3-3', 'M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z']} />
+    </SvgIcon>
+  )
+}

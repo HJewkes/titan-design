@@ -884,6 +884,7 @@ export function Carousel(input: CarouselProps): react_jsx_runtime.JSX.Element | 
 
 // @public (undocumented)
 export interface CarouselProps extends ViewProps {
+    align?: 'start' | 'center';
     children?: React__default.ReactNode;
     // (undocumented)
     className?: string;
@@ -7091,6 +7092,9 @@ export interface TimelineTurn {
 
 // @public
 export type TimelineTurnOrigin = 'prompt' | 'injected' | 'compaction' | 'none';
+
+// @public
+export function TimerIcon(props: IconProps): react_jsx_runtime.JSX.Element;
 
 // @public (undocumented)
 export type TimerMode = 'up' | 'down';

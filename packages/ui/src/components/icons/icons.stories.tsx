@@ -27,6 +27,7 @@ import {
   CheckMark,
   SearchIcon,
   PlayIcon,
+  TimerIcon,
   VolumeOffIcon,
   DatabaseIcon,
   ChartIcon,
@@ -194,6 +195,11 @@ export const All: Story = {
       <Swatch label="PlayIcon">
         <View className="text-text-primary">
           <PlayIcon size={28} />
+        </View>
+      </Swatch>
+      <Swatch label="TimerIcon">
+        <View className="text-text-primary">
+          <TimerIcon size={28} />
         </View>
       </Swatch>
       <Swatch label="VolumeOffIcon">

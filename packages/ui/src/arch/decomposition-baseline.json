@@ -17,9 +17,6 @@
   "components/custom/Workout/ActiveWorkoutPage.tsx#ActiveWorkoutPage": {
     "complexity": 19
   },
-  "components/custom/Workout/BodyMap.tsx": {
-    "file-lines": 295
-  },
   "components/custom/Workout/BodyMapDetailPanel.tsx": {
     "file-lines": 522
   },
@@ -218,7 +215,7 @@
     "props": 14
   },
   "components/ui/carousel/Carousel.tsx": {
-    "file-lines": 338
+    "file-lines": 278
   },
   "components/ui/charts/bar-list/BarList.tsx#BarList": {
     "props": 15
