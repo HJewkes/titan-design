@@ -220,6 +220,7 @@ export const defaultNavItems: SideNavItem[];
 // @public
 export function deriveMilestoneState(input: {
     state?: GoalMilestoneState;
+    status?: GoalTrajectoryStatus;
     met: boolean;
     currentWeek?: number;
     goalWeek: number;
@@ -721,7 +722,7 @@ export interface GoalLiftMilestone {
 }
 
 // @public
-export type GoalLiftStatus = 'on_track' | 'ahead' | 'behind' | 'tolerated' | 'deload_week' | 'calibrating' | 'stalled' | 'goal_met' | 'beyond_goal';
+export type GoalLiftStatus = 'on_track' | 'ahead' | 'behind' | 'tolerated' | 'deload_week' | 'calibrating' | 'stalled' | 'goal_met' | 'beyond_goal' | 'missed';
 
 // @public (undocumented)
 export function goalLiftStatusLabel(status: GoalLiftStatus): string;
@@ -1031,7 +1032,7 @@ export interface GoalTrajectoryGeometryInput {
 }
 
 // @public
-export type GoalTrajectoryStatus = 'on_track' | 'ahead' | 'behind' | 'tolerated' | 'deload_week' | 'calibrating' | 'stalled' | 'goal_met' | 'beyond_goal';
+export type GoalTrajectoryStatus = 'on_track' | 'ahead' | 'behind' | 'tolerated' | 'deload_week' | 'calibrating' | 'stalled' | 'goal_met' | 'beyond_goal' | 'missed';
 
 // @public
 export interface GoalTrajectoryWeek {

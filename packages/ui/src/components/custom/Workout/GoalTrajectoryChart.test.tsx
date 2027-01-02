@@ -600,6 +600,11 @@ describe('GoalTrajectoryChart outcome statuses', () => {
     expect(lineStrokeFor('beyond_goal')).toBe(dark['status-info'])
   })
 
+  it('mutes a missed goal, whatever the readings reached', () => {
+    expect(outcomeReach('missed')).toBe('short')
+    expect(lineStrokeFor('missed')).toBe(dark['text-tertiary'])
+  })
+
   it('names them in the accessible summary', () => {
     const summaryFor = (status: GoalTrajectoryStatus) => {
       const { unmount } = render(
@@ -612,6 +617,7 @@ describe('GoalTrajectoryChart outcome statuses', () => {
     }
     expect(summaryFor('goal_met')).toContain('Status: Goal met')
     expect(summaryFor('beyond_goal')).toContain('Status: Beyond goal')
+    expect(summaryFor('missed')).toContain('Status: Missed')
   })
 
   it('believes the read model over its own comparison', () => {

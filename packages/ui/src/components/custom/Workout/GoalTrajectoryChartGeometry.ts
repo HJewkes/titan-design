@@ -15,11 +15,10 @@ import { area, curveMonotoneX, line } from 'd3-shape'
 import { scaleLinear } from 'd3-scale'
 
 /**
- * Read-model status vocabulary (plan §2d). The first seven are PACE — how the
- * work is going against the plan. `goal_met` and `beyond_goal` are OUTCOMES: the
- * read model saying the target was reached or beaten (voltras-mcp VW-400), which
- * the UI used to have to work out for itself by comparing the best reading with
- * the committed value.
+ * Read-model status vocabulary (plan §2d). The first seven are PACE: how the work is going
+ * against the plan. `goal_met`, `beyond_goal` and `missed` are OUTCOMES: the read model saying the
+ * target was reached, beaten (voltras-mcp VW-400), or not reached by the block's end. The UI prints
+ * an outcome as told and does not compare the best reading with the committed value.
  */
 export type GoalTrajectoryStatus =
   | 'on_track'
@@ -31,6 +30,7 @@ export type GoalTrajectoryStatus =
   | 'stalled'
   | 'goal_met'
   | 'beyond_goal'
+  | 'missed'
 
 /** Which way "better" points. `down` is a loss goal (bodyweight, fat loss). */
 export type GoalDirection = 'up' | 'down'

@@ -61,13 +61,13 @@
     "props": 19
   },
   "components/custom/Workout/GoalCard.tsx": {
-    "file-lines": 476
+    "file-lines": 445
   },
   "components/custom/Workout/GoalCard.tsx#GoalCard": {
     "props": 15
   },
   "components/custom/Workout/GoalMilestoneSummary.tsx": {
-    "file-lines": 327
+    "file-lines": 328
   },
   "components/custom/Workout/GoalMilestoneSummary.tsx#GoalMilestoneSummary": {
     "props": 15
@@ -79,7 +79,7 @@
     "props": 21
   },
   "components/custom/Workout/GoalTrajectoryChartGeometry.ts": {
-    "file-lines": 599
+    "file-lines": 600
   },
   "components/custom/Workout/GoalTrajectoryMini.tsx": {
     "file-lines": 272
