@@ -7,6 +7,7 @@ import { useSurfaceMode } from '../surface'
 
 // --- ListItem (container) ---
 
+/** `inset` has its own padding; `flush` lines up with the text above it. */
 export type ListItemVariant = 'inset' | 'flush'
 
 export interface ListItemProps extends PressableProps {

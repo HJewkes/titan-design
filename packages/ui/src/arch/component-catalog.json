@@ -15488,6 +15488,34 @@
           "name": "className",
           "required": false,
           "type": "string"
+        },
+        {
+          "default": "false",
+          "description": "A chevron at the end: the row opens something.",
+          "name": "hasChevron",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "false",
+          "description": "A hairline under the row.",
+          "name": "hasDivider",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "description": "The row that is open beside the list.",
+          "name": "isSelected",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "inset",
+          "description": "`flush` lines the row up with the text above it, for rows inside a card.",
+          "name": "variant",
+          "required": false,
+          "type": "ListItemVariant"
         }
       ],
       "purpose": "",
@@ -15499,6 +15527,7 @@
       "storyIds": [
         "components-molecules-listitem--basic",
         "components-molecules-listitem--full-width-divider",
+        "components-molecules-listitem--opens-something",
         "components-molecules-listitem--settings-list",
         "components-molecules-listitem--with-icon",
         "components-molecules-listitem--with-subtitle",

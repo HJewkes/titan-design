@@ -3476,12 +3476,13 @@ export function ListItemContent(input: ListItemContentProps): react_jsx_runtime.
 
 // @public (undocumented)
 export interface ListItemContentProps extends ViewProps {
+    children?: React__default.ReactNode;
     // (undocumented)
     className?: string;
     // (undocumented)
     subtitle?: string;
     // (undocumented)
-    title: string;
+    title?: string;
 }
 
 // @public (undocumented)
@@ -3515,6 +3516,10 @@ export interface ListItemProps extends PressableProps {
     children: React__default.ReactNode;
     // (undocumented)
     className?: string;
+    hasChevron?: boolean;
+    hasDivider?: boolean;
+    isSelected?: boolean;
+    variant?: ListItemVariant;
 }
 
 // @public (undocumented)
@@ -3527,6 +3532,9 @@ export interface ListItemTrailingProps extends ViewProps {
     // (undocumented)
     className?: string;
 }
+
+// @public
+export type ListItemVariant = 'inset' | 'flush';
 
 // @public
 export const LIVE_HISTORY_STATES: readonly ["spawning", "detached"];
