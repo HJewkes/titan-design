@@ -2,7 +2,7 @@
 // `npm publish` can exit 0 (or a job can be skipped) while the registry still lacks the version,
 // so this reads the registry document back, polling because the registry is eventually consistent.
 // Usage: node check-npm-published.mjs <version>
-import { pathToFileURL } from 'node:url'
+import { isEntryPoint } from './lib/entry.mjs'
 
 const PACKAGE = '@titan-design/react-ui'
 const REGISTRY_URL = `https://registry.npmjs.org/${PACKAGE.replace('/', '%2F')}`
@@ -10,9 +10,12 @@ const DEFAULT_RETRIES = 10
 const DEFAULT_DELAY_MS = 15_000
 
 /** One registry read: `{ found }` or `{ found: false, reason }`. Never throws. */
-async function readOnce(version, fetchImpl) {
+async function readOnce(version, attempt, fetchImpl) {
   try {
-    const response = await fetchImpl(REGISTRY_URL, { headers: { accept: 'application/json' } })
+    // A unique query per read, so no two reads can be answered by the same stale CDN copy.
+    const response = await fetchImpl(`${REGISTRY_URL}?cache-bust=${Date.now()}-${attempt}`, {
+      headers: { accept: 'application/json', 'cache-control': 'no-cache' },
+    })
     if (!response.ok) return { found: false, reason: `registry answered HTTP ${response.status}` }
     const doc = await response.json()
     return Object.hasOwn(doc?.versions ?? {}, version)
@@ -33,7 +36,7 @@ export async function checkNpmPublished({
 }) {
   let reason = 'no read attempted'
   for (let attempt = 1; attempt <= retries; attempt += 1) {
-    const read = await readOnce(version, fetchImpl)
+    const read = await readOnce(version, attempt, fetchImpl)
     if (read.found) return { ok: true, message: `${PACKAGE}@${version} is served by npm` }
     reason = read.reason
     if (attempt < retries) await sleep(delayMs)
@@ -56,6 +59,6 @@ async function main(argv) {
   return ok ? 0 : 1
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+if (isEntryPoint(import.meta.url, process.argv[1])) {
   process.exit(await main(process.argv))
 }
