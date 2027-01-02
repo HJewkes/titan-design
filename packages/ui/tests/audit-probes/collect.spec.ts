@@ -61,6 +61,21 @@ test('each wrapped line reports its character count, spaces included', async ({ 
   expect(text!.lineChars).toEqual([2, 20, 2])
 })
 
+test('a newline and indentation inside a wrapped line count as one space', async ({ page }) => {
+  const { text } = byTestId(await collect(page), 'source-wrapped')
+  expect(text!.lineChars).toEqual([2, 10, 2])
+})
+
+test('a run of spaces keeps its count under white-space: pre-wrap', async ({ page }) => {
+  const { text } = byTestId(await collect(page), 'kept-spaces')
+  expect(text!.lineChars).toEqual([2, 13, 2])
+})
+
+test('white-space: pre-line keeps its newlines and collapses spaces', async ({ page }) => {
+  const { text } = byTestId(await collect(page), 'kept-breaks')
+  expect(text!.lineChars).toEqual([2, 10, 2])
+})
+
 test('a box-shadow paints, so its ink is its own box', async ({ page }) => {
   const shadowed = byTestId(await collect(page), 'shadowed')
   expect(shadowed.paints).toBe(true)
