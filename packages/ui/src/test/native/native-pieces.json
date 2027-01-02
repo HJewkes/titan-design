@@ -1,6 +1,7 @@
 {
   "pieces": [
     "components/icons/index.ts",
+    "components/ui/button/index.ts",
     "components/ui/carousel/Carousel.tsx",
     "components/ui/charts/line-chart/LineChart.tsx",
     "components/ui/tooltip/index.ts",

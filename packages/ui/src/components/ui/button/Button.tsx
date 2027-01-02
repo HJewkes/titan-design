@@ -1,5 +1,12 @@
-import React, { forwardRef } from 'react'
-import { Pressable, Text, View, ActivityIndicator, type PressableProps } from 'react-native'
+import React, { createContext, forwardRef, useContext, useMemo } from 'react'
+import {
+  Platform,
+  Pressable,
+  Text,
+  View,
+  ActivityIndicator,
+  type PressableProps,
+} from 'react-native'
 import { cn } from '../../../utils/cn'
 import { useHitTarget } from '../../../hooks/useHitTarget'
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion'
@@ -9,6 +16,7 @@ import { useSurfaceMode } from '../surface'
 import {
   iconButtonSizeStyles,
   inlineStyle,
+  labelStyles,
   labelToken,
   needsHitTarget,
   pressStyles,
@@ -53,6 +61,9 @@ const hiddenFromAT = {
   accessibilityElementsHidden: true,
   importantForAccessibility: 'no-hide-descendants',
 } as const
+
+// A label cannot inherit on native, so the button hands it its size and colour.
+const ButtonLabelContext = createContext<{ size: ButtonSize; color?: string }>({ size: 'md' })
 
 function LoadingIndicator({ variant, color }: { variant: ButtonVariant; color: ButtonColor }) {
   const mode = useSurfaceMode()
@@ -102,6 +113,8 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
   const hitTarget = useHitTarget({ enabled: needsHitTarget[size], onLayout })
   const mode = useSurfaceMode()
   const reducedMotion = usePrefersReducedMotion()
+  const labelColor = resolveColor(labelToken(variant, color), mode)
+  const label = useMemo(() => ({ size, color: labelColor }), [size, labelColor])
 
   return (
     <Pressable
@@ -139,13 +152,18 @@ export const Button = forwardRef<View, ButtonProps>(function Button(
       {isLoading && <LoadingIndicator variant={variant} color={color} />}
       {isLoading && loadingText ? (
         <Text
-          className={cn('font-semibold', textSizeStyles[size], textStyles(variant, color))}
-          style={{ color: resolveColor(labelToken(variant, color), mode) }}
+          className={cn(
+            'font-semibold',
+            textSizeStyles[size],
+            labelStyles[size],
+            textStyles(variant, color)
+          )}
+          style={{ color: labelColor }}
         >
           {loadingText}
         </Text>
       ) : (
-        children
+        <ButtonLabelContext.Provider value={label}>{children}</ButtonLabelContext.Provider>
       )}
     </Pressable>
   )
@@ -160,7 +178,15 @@ export interface ButtonTextProps {
  * Text component for Button. Use inside Button for consistent styling.
  */
 export function ButtonText({ children, className }: ButtonTextProps) {
-  return <Text className={cn('font-semibold text-inherit', className)}>{children}</Text>
+  const { size, color } = useContext(ButtonLabelContext)
+  return (
+    <Text
+      className={cn('font-semibold text-inherit', labelStyles[size], className)}
+      style={Platform.OS === 'web' ? undefined : { color }}
+    >
+      {children}
+    </Text>
+  )
 }
 
 export interface ButtonIconProps {

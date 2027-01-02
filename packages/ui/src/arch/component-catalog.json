@@ -12351,6 +12351,7 @@
         "components-molecules-button--all-variants",
         "components-molecules-button--disabled",
         "components-molecules-button--ghost",
+        "components-molecules-button--gym-sizes",
         "components-molecules-button--icon-button",
         "components-molecules-button--link",
         "components-molecules-button--loading",

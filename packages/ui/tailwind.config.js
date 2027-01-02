@@ -54,7 +54,7 @@ const SEMANTIC_SPACING_KEYS = [
   'gutter-md',
 ]
 
-const CONTROL_HEIGHT_KEYS = ['control-sm', 'control-md', 'control-lg']
+const CONTROL_HEIGHT_KEYS = ['control-sm', 'control-md', 'control-lg', 'control-touch', 'control-xl']
 
 const semanticSpacing = Object.fromEntries(
   SEMANTIC_SPACING_KEYS.map((key) => [key, `var(--space-${key})`])
@@ -75,6 +75,7 @@ module.exports = {
       spacing: semanticSpacing,
       height: controlHeights,
       minHeight: controlHeights,
+      width: controlHeights,
       colors: {
         // Every leaf here is a `var(--color-*)` reference, which is what makes
         // light/dark switching work — and also why an opacity modifier

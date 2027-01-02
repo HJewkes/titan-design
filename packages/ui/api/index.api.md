@@ -678,7 +678,7 @@ export function budgetBand(value: number | null | undefined, budget?: number, ne
 export const Button: React__default.ForwardRefExoticComponent<ButtonProps & React__default.RefAttributes<View>>;
 
 // @public (undocumented)
-export type ButtonColor = 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info';
+export type ButtonColor = 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info' | 'neutral';
 
 // @public
 export function ButtonIcon(input: ButtonIconProps): react_jsx_runtime.JSX.Element;
@@ -708,8 +708,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
     variant?: ButtonVariant;
 }
 
-// @public (undocumented)
-export type ButtonSize = 'sm' | 'md' | 'lg';
+// @public
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'touch' | 'xl';
 
 // @public
 export function ButtonSpinner(input: ButtonSpinnerProps): react_jsx_runtime.JSX.Element;
@@ -732,7 +732,7 @@ export interface ButtonTextProps {
 }
 
 // @public (undocumented)
-export type ButtonVariant = 'solid' | 'outline' | 'ghost' | 'link';
+export type ButtonVariant = 'solid' | 'subtle' | 'outline' | 'ghost' | 'link';
 
 // @public
 export function Caption(props: CaptionProps): react_jsx_runtime.JSX.Element;
@@ -4520,6 +4520,8 @@ export const primitiveSizing: {
         readonly sm: 32;
         readonly md: 40;
         readonly lg: 48;
+        readonly touch: 44;
+        readonly xl: 52;
     };
     readonly icon: {
         readonly xs: 12;
@@ -5842,6 +5844,8 @@ export const size: {
         readonly sm: 32;
         readonly md: 40;
         readonly lg: 48;
+        readonly touch: 44;
+        readonly xl: 52;
     };
     readonly icon: {
         readonly xs: 12;

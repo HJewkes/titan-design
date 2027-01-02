@@ -2,9 +2,17 @@
 import { resolveColor, type ColorToken } from '../../../theme/resolve-color'
 import type { ThemeMode } from '../../../theme/tokens/semantic'
 
-export type ButtonVariant = 'solid' | 'outline' | 'ghost' | 'link'
-export type ButtonSize = 'sm' | 'md' | 'lg'
-export type ButtonColor = 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info'
+export type ButtonVariant = 'solid' | 'subtle' | 'outline' | 'ghost' | 'link'
+/** `touch` (44 px) and `xl` (52 px) are for a phone at a rack: a larger, bolder label. */
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'touch' | 'xl'
+export type ButtonColor =
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'error'
+  | 'warning'
+  | 'info'
+  | 'neutral'
 
 // The tone recipe (decision 0003): a solid label reads the fill's `on-*` token; every
 // text emphasis (outline, ghost, link) reads `text-{tone}`, never the base tone, which
@@ -17,6 +25,17 @@ export const solidLabelToken: Record<ButtonColor, ColorToken> = {
   error: 'on-status-error',
   warning: 'on-status-warning',
   info: 'on-status-info',
+  neutral: 'text-inverse',
+}
+
+const subtleLabelToken: Record<ButtonColor, ColorToken> = {
+  primary: 'on-brand-primary-subtle',
+  secondary: 'on-brand-secondary-subtle',
+  success: 'on-status-success-subtle',
+  error: 'on-status-error-subtle',
+  warning: 'on-status-warning-subtle',
+  info: 'on-status-info-subtle',
+  neutral: 'text-primary',
 }
 
 const textLabelToken: Record<ButtonColor, ColorToken> = {
@@ -26,6 +45,7 @@ const textLabelToken: Record<ButtonColor, ColorToken> = {
   error: 'text-error',
   warning: 'text-warning',
   info: 'text-info',
+  neutral: 'text-secondary',
 }
 
 const markToken: Record<ButtonColor, ColorToken> = {
@@ -35,10 +55,12 @@ const markToken: Record<ButtonColor, ColorToken> = {
   error: 'status-error',
   warning: 'status-warning',
   info: 'status-info',
+  neutral: 'hairline-strong',
 }
 
 export function labelToken(variant: ButtonVariant, color: ButtonColor): ColorToken {
-  return variant === 'solid' ? solidLabelToken[color] : textLabelToken[color]
+  if (variant === 'solid') return solidLabelToken[color]
+  return variant === 'subtle' ? subtleLabelToken[color] : textLabelToken[color]
 }
 
 /**
@@ -66,6 +88,23 @@ export const variantStyles: Record<ButtonVariant, Record<ButtonColor, string>> =
     error: 'bg-status-error-solid active:opacity-90 web:hover:opacity-90',
     warning: 'bg-status-warning-solid active:opacity-90 web:hover:opacity-90',
     info: 'bg-status-info-solid active:opacity-90 web:hover:opacity-90',
+    neutral: 'bg-text-primary active:opacity-90 web:hover:opacity-90',
+  },
+  // A tinted face with no border of its own, and for neutral the raised plane with an edge.
+  subtle: {
+    primary:
+      'border border-transparent bg-brand-primary-subtle active:opacity-90 web:hover:opacity-90',
+    secondary:
+      'border border-transparent bg-brand-secondary-subtle active:opacity-90 web:hover:opacity-90',
+    success:
+      'border border-transparent bg-status-success-subtle active:opacity-90 web:hover:opacity-90',
+    error:
+      'border border-transparent bg-status-error-subtle active:opacity-90 web:hover:opacity-90',
+    warning:
+      'border border-transparent bg-status-warning-subtle active:opacity-90 web:hover:opacity-90',
+    info: 'border border-transparent bg-status-info-subtle active:opacity-90 web:hover:opacity-90',
+    neutral:
+      'border border-hairline-strong bg-surface-raised active:opacity-90 web:hover:opacity-90',
   },
   outline: {
     primary:
@@ -79,6 +118,8 @@ export const variantStyles: Record<ButtonVariant, Record<ButtonColor, string>> =
     warning:
       'border-2 border-status-warning bg-transparent active:bg-status-warning-subtle web:hover:bg-status-warning-subtle',
     info: 'border-2 border-status-info bg-transparent active:bg-status-info-subtle web:hover:bg-status-info-subtle',
+    neutral:
+      'border-2 border-hairline-strong bg-transparent active:bg-hairline-subtle web:hover:bg-hairline-subtle',
   },
   ghost: {
     primary: 'bg-transparent active:bg-brand-primary-subtle web:hover:bg-brand-primary-subtle',
@@ -88,6 +129,7 @@ export const variantStyles: Record<ButtonVariant, Record<ButtonColor, string>> =
     error: 'bg-transparent active:bg-status-error-subtle web:hover:bg-status-error-subtle',
     warning: 'bg-transparent active:bg-status-warning-subtle web:hover:bg-status-warning-subtle',
     info: 'bg-transparent active:bg-status-info-subtle web:hover:bg-status-info-subtle',
+    neutral: 'bg-transparent active:bg-hairline-subtle web:hover:bg-hairline-subtle',
   },
   link: {
     primary: 'bg-transparent',
@@ -96,6 +138,7 @@ export const variantStyles: Record<ButtonVariant, Record<ButtonColor, string>> =
     error: 'bg-transparent',
     warning: 'bg-transparent',
     info: 'bg-transparent',
+    neutral: 'bg-transparent',
   },
 }
 
@@ -122,6 +165,8 @@ export const sizeStyles: Record<ButtonSize, string> = {
   sm: 'px-control-x-sm py-control-y-sm min-h-control-sm',
   md: 'px-control-x-md py-control-y-md min-h-control-md',
   lg: 'px-control-x-lg py-control-y-lg min-h-control-lg',
+  touch: 'px-control-x-sm py-control-y-md min-h-control-touch rounded-lg',
+  xl: 'px-control-x-sm py-control-y-md min-h-control-xl rounded-lg',
 }
 
 // Icon button sizes (square aspect ratio)
@@ -129,6 +174,8 @@ export const iconButtonSizeStyles: Record<ButtonSize, string> = {
   sm: 'w-8 h-8 p-0',
   md: 'w-10 h-10 p-0',
   lg: 'w-12 h-12 p-0',
+  touch: 'w-control-touch h-control-touch p-0 rounded-lg',
+  xl: 'w-control-xl h-control-xl p-0 rounded-lg',
 }
 
 // Faces under the 44pt floor: 32px carries a hit box, faces unchanged (TD-10, owner decision A4).
@@ -136,10 +183,26 @@ export const needsHitTarget: Record<ButtonSize, boolean> = {
   sm: true,
   md: false,
   lg: false,
+  touch: false,
+  xl: false,
 }
 
 export const textSizeStyles: Record<ButtonSize, string> = {
   sm: 'text-sm',
   md: 'text-sm',
   lg: 'text-base',
+  touch: '',
+  xl: '',
+}
+
+// eslint-disable-next-line titan/no-raw-caps -- the phone app's approved label size, between two steps of the scale (VW-1302)
+const gymLabel = 'font-heading font-bold text-center text-[17px]'
+
+/** What `ButtonText` adds at each size; the three first sizes keep the label they had. */
+export const labelStyles: Record<ButtonSize, string> = {
+  sm: '',
+  md: '',
+  lg: '',
+  touch: gymLabel,
+  xl: gymLabel,
 }

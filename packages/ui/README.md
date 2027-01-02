@@ -117,7 +117,7 @@ function App() {
 
 | Component      | Description                                                         |
 | -------------- | ------------------------------------------------------------------- |
-| **Button**     | Primary action component with variants: solid, outline, ghost, link |
+| **Button**     | Primary action component with variants: solid, subtle, outline, ghost, link |
 | **Input**      | Text input with label, helper text, and error states                |
 | **Card**       | Container component with header, content, footer                    |
 | **Badge**      | Status indicator labels                                             |
@@ -241,9 +241,9 @@ The remaining entries in the `exports` map:
 
 ```tsx fragment
 <Button
-  variant="solid" | "outline" | "ghost" | "link"
-  color="primary" | "secondary" | "success" | "error" | "warning" | "info"
-  size="sm" | "md" | "lg"
+  variant="solid" | "subtle" | "outline" | "ghost" | "link"
+  color="primary" | "secondary" | "success" | "error" | "warning" | "info" | "neutral"
+  size="sm" | "md" | "lg" | "touch" | "xl"
   isDisabled={false}
   isLoading={false}
   onPress={() => {}}

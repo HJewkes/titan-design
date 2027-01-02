@@ -31,7 +31,11 @@ const controlHeightKeys = nameOf('--size-control-').map((level) => `control-${le
 const twMerge = extendTailwindMerge({
   extend: {
     theme: { spacing: spacingKeys, padding: spacingKeys, margin: spacingKeys, gap: spacingKeys },
-    classGroups: { h: [{ h: controlHeightKeys }], 'min-h': [{ 'min-h': controlHeightKeys }] },
+    classGroups: {
+      h: [{ h: controlHeightKeys }],
+      'min-h': [{ 'min-h': controlHeightKeys }],
+      w: [{ w: controlHeightKeys }],
+    },
   },
 })
 

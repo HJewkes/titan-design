@@ -20,17 +20,17 @@ const meta: Meta<typeof Button> = {
   argTypes: {
     variant: {
       control: 'select',
-      options: ['solid', 'outline', 'ghost', 'link'],
+      options: ['solid', 'subtle', 'outline', 'ghost', 'link'],
       description: 'Visual style variant',
     },
     size: {
       control: 'select',
-      options: ['sm', 'md', 'lg'],
+      options: ['sm', 'md', 'lg', 'touch', 'xl'],
       description: 'Button size',
     },
     color: {
       control: 'select',
-      options: ['primary', 'secondary', 'accent', 'success', 'error', 'warning', 'info'],
+      options: ['primary', 'secondary', 'success', 'error', 'warning', 'info', 'neutral'],
       description: 'Color scheme',
     },
     isIconButton: {
@@ -254,6 +254,48 @@ export const IconButton: Story = {
         </Button>
         <Button isIconButton variant="ghost" color="primary">
           <ButtonIcon as={PlusIcon} />
+        </Button>
+      </View>
+    </View>
+  ),
+}
+
+/** The two sizes for a phone at a rack: `xl` for the one main button, `touch` for the rest. */
+export const GymSizes: Story = {
+  render: () => (
+    <View style={{ gap: 12, maxWidth: 360 }}>
+      <Button size="xl" variant="subtle" fullWidth>
+        <ButtonText>Log set 2 of 3</ButtonText>
+      </Button>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button size="touch" variant="subtle" color="neutral">
+          <ButtonText>Move it</ButtonText>
+        </Button>
+        <Button size="touch" variant="ghost" color="neutral">
+          <ButtonText>Not now</ButtonText>
+        </Button>
+        <Button size="touch" variant="subtle" color="neutral" isDisabled>
+          <ButtonText>Skip</ButtonText>
+        </Button>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button
+          size="xl"
+          variant="subtle"
+          color="neutral"
+          isIconButton
+          accessibilityLabel="Reps, less"
+        >
+          <ButtonText className="text-[26px]">−</ButtonText>
+        </Button>
+        <Button
+          size="xl"
+          variant="subtle"
+          color="neutral"
+          isIconButton
+          accessibilityLabel="Reps, more"
+        >
+          <ButtonText className="text-[26px]">+</ButtonText>
         </Button>
       </View>
     </View>
