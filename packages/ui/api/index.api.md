@@ -678,7 +678,7 @@ export function budgetBand(value: number | null | undefined, budget?: number, ne
 export const Button: React__default.ForwardRefExoticComponent<ButtonProps & React__default.RefAttributes<View>>;
 
 // @public (undocumented)
-export type ButtonColor = 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info';
+export type ButtonColor = 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info' | 'neutral';
 
 // @public
 export function ButtonIcon(input: ButtonIconProps): react_jsx_runtime.JSX.Element;
@@ -708,8 +708,8 @@ export interface ButtonProps extends Omit<PressableProps, 'children'> {
     variant?: ButtonVariant;
 }
 
-// @public (undocumented)
-export type ButtonSize = 'sm' | 'md' | 'lg';
+// @public
+export type ButtonSize = 'sm' | 'md' | 'lg' | 'touch' | 'xl';
 
 // @public
 export function ButtonSpinner(input: ButtonSpinnerProps): react_jsx_runtime.JSX.Element;
@@ -732,7 +732,7 @@ export interface ButtonTextProps {
 }
 
 // @public (undocumented)
-export type ButtonVariant = 'solid' | 'outline' | 'ghost' | 'link';
+export type ButtonVariant = 'solid' | 'subtle' | 'outline' | 'ghost' | 'link';
 
 // @public
 export function Caption(props: CaptionProps): react_jsx_runtime.JSX.Element;
@@ -1047,10 +1047,10 @@ export function Chip(input: ChipProps): react_jsx_runtime.JSX.Element;
 export type ChipColor = 'default' | 'primary' | 'secondary' | 'success' | 'error' | 'warning' | 'info';
 
 // @public
-export function ChipGroup<T extends string = string>(props: ChipGroupProps<T>): react_jsx_runtime.JSX.Element | null;
+export function ChipGroup<T extends string | number = string>(props: ChipGroupProps<T>): react_jsx_runtime.JSX.Element | null;
 
 // @public
-export interface ChipGroupItem<T extends string = string> {
+export interface ChipGroupItem<T extends string | number = string> {
     count?: number;
     isDisabled?: boolean;
     label: string;
@@ -1061,10 +1061,10 @@ export interface ChipGroupItem<T extends string = string> {
 export type ChipGroupOverflow = 'wrap' | 'scroll';
 
 // @public
-export interface ChipGroupProps<T extends string = string> extends ViewProps {
+export interface ChipGroupProps<T extends string | number = string> extends ViewProps {
     className?: string;
     color?: ChipColor;
-    defaultValue?: T;
+    defaultValue?: T | null;
     formatCount?: (count: number) => string;
     isDisabled?: boolean;
     isLoading?: boolean;
@@ -1073,8 +1073,12 @@ export interface ChipGroupProps<T extends string = string> extends ViewProps {
     onValueChange?: (value: T) => void;
     overflow?: ChipGroupOverflow;
     size?: ChipSize;
-    value?: T;
+    value?: T | null;
+    variant?: ChipGroupVariant;
 }
+
+// @public
+export type ChipGroupVariant = 'subtle' | 'outline';
 
 // @public (undocumented)
 export interface ChipProps extends ViewProps {
@@ -1094,8 +1098,8 @@ export interface ChipProps extends ViewProps {
     variant?: ChipVariant;
 }
 
-// @public (undocumented)
-export type ChipSize = 'sm' | 'md' | 'lg';
+// @public
+export type ChipSize = 'sm' | 'md' | 'lg' | 'touch';
 
 // @public
 export type ChipState = (typeof CHIP_STATES)[number];
@@ -3473,12 +3477,13 @@ export function ListItemContent(input: ListItemContentProps): react_jsx_runtime.
 
 // @public (undocumented)
 export interface ListItemContentProps extends ViewProps {
+    children?: React__default.ReactNode;
     // (undocumented)
     className?: string;
     // (undocumented)
     subtitle?: string;
     // (undocumented)
-    title: string;
+    title?: string;
 }
 
 // @public (undocumented)
@@ -3512,6 +3517,10 @@ export interface ListItemProps extends PressableProps {
     children: React__default.ReactNode;
     // (undocumented)
     className?: string;
+    hasChevron?: boolean;
+    hasDivider?: boolean;
+    isSelected?: boolean;
+    variant?: ListItemVariant;
 }
 
 // @public (undocumented)
@@ -3524,6 +3533,9 @@ export interface ListItemTrailingProps extends ViewProps {
     // (undocumented)
     className?: string;
 }
+
+// @public
+export type ListItemVariant = 'inset' | 'flush';
 
 // @public
 export const LIVE_HISTORY_STATES: readonly ["spawning", "detached"];
@@ -4076,6 +4088,26 @@ export const NOTE_KINDS: NoteKind[];
 export type NoteKind = 'process' | 'gotcha' | 'fyi' | 'decision' | 'plan';
 
 // @public
+export function NumberStepper(input: NumberStepperProps): react_jsx_runtime.JSX.Element;
+
+// @public
+export interface NumberStepperProps extends Omit<ViewProps, 'children'> {
+    className?: string;
+    isDisabled?: boolean;
+    label: string;
+    max?: number;
+    min?: number;
+    onValueChange: (value: number) => void;
+    size?: NumberStepperSize;
+    step?: number;
+    unit?: string;
+    value: number;
+}
+
+// @public
+export type NumberStepperSize = 'sm' | 'md';
+
+// @public
 export function OctagonXIcon(props: IconProps): react_jsx_runtime.JSX.Element;
 
 // @public
@@ -4521,6 +4553,8 @@ export const primitiveSizing: {
         readonly sm: 32;
         readonly md: 40;
         readonly lg: 48;
+        readonly touch: 44;
+        readonly xl: 52;
     };
     readonly icon: {
         readonly xs: 12;
@@ -5843,6 +5877,8 @@ export const size: {
         readonly sm: 32;
         readonly md: 40;
         readonly lg: 48;
+        readonly touch: 44;
+        readonly xl: 52;
     };
     readonly icon: {
         readonly xs: 12;

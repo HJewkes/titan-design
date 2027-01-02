@@ -18,6 +18,7 @@ import {
   type VolumeLandmarks,
   type VolumeStatus,
 } from './muscleTaxonomy'
+import { inlineFont } from '../../../theme/inline-font'
 
 /** Volume statuses in display order for the legend and summary cards. */
 const STATUS_ORDER = VOLUME_STATUSES.filter((status) => status !== 'untrained')
@@ -135,7 +136,7 @@ function SummaryCards({ summary }: { summary: TrainingStatusSummary }) {
               className="text-text-primary"
               style={{
                 fontSize: 22,
-                fontFamily: '"Space Grotesk", sans-serif',
+                fontFamily: inlineFont('heading'),
                 fontWeight: '700',
               }}
             >
@@ -145,7 +146,7 @@ function SummaryCards({ summary }: { summary: TrainingStatusSummary }) {
               className="text-text-tertiary mt-0.5"
               style={{
                 fontSize: 11,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
                 fontWeight: '600',
                 letterSpacing: 0.4,
                 textTransform: 'uppercase',
@@ -190,7 +191,7 @@ function StatusLegend({ size = 'phone' }: { size?: BodyMapSize }) {
             className="text-text-secondary"
             style={{
               fontSize: 11 * ramp,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
               textTransform: 'capitalize',
             }}
           >
@@ -264,7 +265,7 @@ export function TrainingStatusPage({
           className="text-text-primary"
           style={{
             fontSize: 20,
-            fontFamily: '"Space Grotesk", sans-serif',
+            fontFamily: inlineFont('heading'),
             fontWeight: '700',
           }}
           testID="training-status-page-title"

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import { describe, expect, it, vi } from 'vitest'
+import { capturedByNode } from '../../../test/classname-capture'
 import { ChipGroup } from './ChipGroup'
 import { chipGroupFixtures } from './fixtures'
 
@@ -125,6 +126,47 @@ describe('ChipGroup', () => {
 
     expect(screen.getByRole('progressbar', { name: 'Loading Kind' })).toBeInTheDocument()
     expect(screen.queryByRole('radio')).toBeNull()
+  })
+
+  describe('as a choice on a phone', () => {
+    const days = [3, 4, 5].map((value) => ({ value, label: String(value) }))
+    const radios = () => screen.getAllByRole('radio')
+
+    it('shows none chosen for a null value, and can still be reached and pressed', () => {
+      const onValueChange = vi.fn()
+      render(<ChipGroup label="Days" items={days} value={null} onValueChange={onValueChange} />)
+      radios().forEach((radio) => expect(radio).toHaveAttribute('aria-checked', 'false'))
+      expect(radios().map((radio) => radio.tabIndex)).toEqual([0, -1, -1])
+      fireEvent.click(radios()[1])
+      expect(onValueChange).toHaveBeenCalledWith(4)
+    })
+
+    it.each([
+      ['ArrowRight', 3],
+      ['ArrowLeft', 5],
+    ])('%s with none chosen picks %i', (key, picked) => {
+      const onValueChange = vi.fn()
+      render(
+        <ChipGroup label="Days" items={days} defaultValue={null} onValueChange={onValueChange} />
+      )
+      fireEvent.keyDown(radios()[0], { key })
+      expect(onValueChange).toHaveBeenCalledWith(picked)
+    })
+
+    it('outlines the others in neutral and fills the chosen one, each at least 44px high', async () => {
+      const { container } = render(
+        <ChipGroup label="Days" items={days} value={4} size="touch" variant="outline" />
+      )
+      const [other, chosen] = radios().map((radio) => (capturedByNode.get(radio) ?? '').split(' '))
+      expect(other).toEqual(
+        expect.arrayContaining(['min-h-control-touch', 'border-hairline-strong'])
+      )
+      expect(other).not.toContain('text-text-brand')
+      expect(chosen).toEqual(
+        expect.arrayContaining(['min-h-control-touch', 'bg-brand-primary-solid'])
+      )
+      expect(await axe(container)).toHaveNoViolations()
+    })
   })
 
   describe('overflow="scroll"', () => {

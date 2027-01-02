@@ -23,6 +23,7 @@ import { View } from 'react-native'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface'
 import { alpha } from '../../../utils/colors'
+import { Svg } from '../../../utils/svg'
 import { ghostSparkA11y } from './ghostSparkSummary'
 import { GhostBand } from './GhostBand'
 import type { TempoTuple } from './tempo-pacing'
@@ -112,7 +113,7 @@ export function DualGhostSpark({
 
   return (
     <View testID="dual-ghost-spark" {...a11y} style={{ paddingHorizontal: GHOST_GUTTER }}>
-      <svg width={width} height={height} aria-hidden="true">
+      <Svg width={width} height={height} aria-hidden="true">
         <DualWingBloom
           wing={up}
           baseline={layout.baseUp}
@@ -143,7 +144,7 @@ export function DualGhostSpark({
             colors={t}
           />
         )}
-      </svg>
+      </Svg>
     </View>
   )
 }

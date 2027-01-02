@@ -487,7 +487,10 @@ export const primitiveSpacing: Readonly<Record<SpacingStep, string>> = Object.fr
 /**
  * Sizing primitives: a control's own height, and the icon ramp.
  *
- * Control heights are the three Button already ships (`Button.tsx` sm/md/lg
+ * `touch` and `xl` are the two gym sizes of the phone app (VW-1302): the 44pt floor, and 52
+ * for the one main button on a screen.
+ *
+ * The other control heights are the three Button already ships (`Button.tsx` sm/md/lg
  * `min-h-[32px]` / `[40px]` / `[48px]`). Icon sizes are the ones titan renders
  * today — 24 is `SvgIcon`'s default, 28 is what `Foundations/Icons` shows, and
  * 12/16/20 all appear in component call sites. None of them is invented.
@@ -500,6 +503,8 @@ export const primitiveSizing = {
     sm: 32,
     md: 40,
     lg: 48,
+    touch: 44,
+    xl: 52,
   },
   icon: {
     xs: 12,

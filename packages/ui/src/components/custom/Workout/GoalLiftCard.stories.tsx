@@ -67,6 +67,7 @@ const meta: Meta<typeof GoalLiftCard> = {
         'stalled',
         'goal_met',
         'beyond_goal',
+        'missed',
       ],
     },
     density: { control: 'select', options: ['comfortable', 'compact'] },

@@ -16,5 +16,6 @@ export {
   Pattern,
   Filter,
   FeDropShadow,
+  FeGaussianBlur,
   SvgText,
 } from './svg'

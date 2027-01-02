@@ -12,6 +12,7 @@ import {
   type LoadDot,
 } from './capacityBandGeometry'
 import { Typography } from '../../ui/typography'
+import { inlineFont } from '../../../theme/inline-font'
 
 /** Y axis conceptual label (no numbers). */
 export function YAxisLabel({ plotHeight }: { plotHeight: number }) {
@@ -27,7 +28,7 @@ export function YAxisLabel({ plotHeight }: { plotHeight: number }) {
         width: 32,
         textAlign: 'center',
         fontSize: 9,
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: inlineFont('sans'),
         transform: [{ rotate: '-90deg' }],
       }}
       accessibilityElementsHidden
@@ -65,7 +66,7 @@ export function XAxisLabels({ band, toX, height, labelStride }: XAxisLabelsProps
               width: 28,
               textAlign: 'center',
               fontSize: 10,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
             }}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"

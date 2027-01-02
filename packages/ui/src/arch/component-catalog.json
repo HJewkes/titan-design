@@ -4632,6 +4632,38 @@
     {
       "composes": [],
       "family": "custom/Workout",
+      "file": "packages/ui/src/components/custom/Workout/DayStrip.tsx",
+      "name": "DayStrip",
+      "props": [
+        {
+          "default": null,
+          "description": "Additional className on the row.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The days, in order.",
+          "name": "days",
+          "required": true,
+          "type": "readonly DayStripDay[]"
+        }
+      ],
+      "purpose": "DayStrip — the days of one week side by side: a coloured edge for how each day's workout stands, its name, and a press that opens it.",
+      "sources": {
+        "props": "packages/ui/src/components/custom/Workout/DayStrip.tsx",
+        "status": "packages/ui/src/components/custom/Workout/DayStrip.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "custom-workout-daystrip--default"
+      ],
+      "tier": "atom"
+    },
+    {
+      "composes": [],
+      "family": "custom/Workout",
       "file": "packages/ui/src/components/custom/Workout/DeviationBar.tsx",
       "name": "DeviationBar",
       "props": [
@@ -5674,6 +5706,7 @@
         "custom-workout-goals-goalcard--phone",
         "custom-workout-goals-goalcard--status-beyond-goal",
         "custom-workout-goals-goalcard--status-goal-met",
+        "custom-workout-goals-goalcard--status-missed",
         "lab-decisions-goal-card-header--compact-long",
         "lab-decisions-goal-card-header--compact-medium",
         "lab-decisions-goal-card-header--compact-pasted",
@@ -6570,7 +6603,7 @@
           "description": "",
           "name": "palette",
           "required": true,
-          "type": "{ status: \"#E05254\" | \"#D14343\" | \"#F9B415\" | \"#A45E00\" | \"#2ED573\" | \"#2B6B25\" | \"#2196F3\" | \"#135AA8\" | \"#A29F9D\" | \"#72716F\" | \"#9E9A97\"; band: string; bandHue: \"#2697B7\" | \"#307B9B\"; ... 11 more ...; shadeScale: number; }"
+          "type": "{ status: \"#E05254\" | \"#D14343\" | \"#F9B415\" | \"#A45E00\" | \"#2ED573\" | \"#2B6B25\" | \"#2196F3\" | \"#135AA8\" | \"#A29F9D\" | \"#888684\" | \"#72716F\" | \"#5A5958\" | \"#9E9A97\"; band: string; ... 12 more ...; shadeScale: number; }"
         },
         {
           "default": null,
@@ -12350,6 +12383,7 @@
         "components-molecules-button--all-variants",
         "components-molecules-button--disabled",
         "components-molecules-button--ghost",
+        "components-molecules-button--gym-sizes",
         "components-molecules-button--icon-button",
         "components-molecules-button--link",
         "components-molecules-button--loading",
@@ -13911,7 +13945,7 @@
           "description": "Uncontrolled starting value.",
           "name": "defaultValue",
           "required": false,
-          "type": "string"
+          "type": "string | number | null"
         },
         {
           "default": null,
@@ -13974,7 +14008,14 @@
           "description": "Controlled selected value.",
           "name": "value",
           "required": false,
-          "type": "string"
+          "type": "string | number | null"
+        },
+        {
+          "default": null,
+          "description": "Face of the chips that are not selected.",
+          "name": "variant",
+          "required": false,
+          "type": "ChipGroupVariant"
         }
       ],
       "purpose": "ChipGroup — a single-select filter row of chips, each with an optional count.",
@@ -15486,6 +15527,34 @@
           "name": "className",
           "required": false,
           "type": "string"
+        },
+        {
+          "default": "false",
+          "description": "A chevron at the end: the row opens something.",
+          "name": "hasChevron",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "false",
+          "description": "A hairline under the row.",
+          "name": "hasDivider",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "description": "The row that is open beside the list.",
+          "name": "isSelected",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "inset",
+          "description": "`flush` lines the row up with the text above it, for rows inside a card.",
+          "name": "variant",
+          "required": false,
+          "type": "ListItemVariant"
         }
       ],
       "purpose": "",
@@ -15497,6 +15566,7 @@
       "storyIds": [
         "components-molecules-listitem--basic",
         "components-molecules-listitem--full-width-divider",
+        "components-molecules-listitem--opens-something",
         "components-molecules-listitem--settings-list",
         "components-molecules-listitem--with-icon",
         "components-molecules-listitem--with-subtitle",
@@ -16349,6 +16419,96 @@
         "components-molecules-morph--default"
       ],
       "tier": "atom"
+    },
+    {
+      "composes": [
+        "Button"
+      ],
+      "family": "ui/number-stepper",
+      "file": "packages/ui/src/components/ui/number-stepper/NumberStepper.tsx",
+      "name": "NumberStepper",
+      "props": [
+        {
+          "default": null,
+          "description": "Additional className on the whole part.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": "false",
+          "description": "Disables both buttons.",
+          "name": "isDisabled",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": null,
+          "description": "What the number counts.",
+          "name": "label",
+          "required": true,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The highest number a press can reach; without it there is none.",
+          "name": "max",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": "0",
+          "description": "The lowest number a press can reach.",
+          "name": "min",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "Fires with the next number on a press.",
+          "name": "onValueChange",
+          "required": true,
+          "type": "(value: number) => void"
+        },
+        {
+          "default": "md",
+          "description": "`sm` sets the number closer to its buttons.",
+          "name": "size",
+          "required": false,
+          "type": "NumberStepperSize"
+        },
+        {
+          "default": "1",
+          "description": "How far one press moves the number.",
+          "name": "step",
+          "required": false,
+          "type": "number"
+        },
+        {
+          "default": null,
+          "description": "Drawn under the number, such as `lb`.",
+          "name": "unit",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The number shown.",
+          "name": "value",
+          "required": true,
+          "type": "number"
+        }
+      ],
+      "purpose": "NumberStepper — a number between a less and a more button, each 52 px for a gloved hand.",
+      "sources": {
+        "props": "packages/ui/src/components/ui/number-stepper/NumberStepper.tsx",
+        "status": "packages/ui/src/components/ui/number-stepper/NumberStepper.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "components-molecules-numberstepper--default"
+      ],
+      "tier": "molecule"
     },
     {
       "composes": [

@@ -6,6 +6,7 @@ import type { WeekRowProps } from './WeekRow'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface'
 import { getGlowShadow } from '../../../theme/elevation'
+import { inlineFont } from '../../../theme/inline-font'
 import { alpha } from '../../../utils/colors'
 import { MesoAccentStrip, MesoCardPressRegion, MesoWeekList } from './MesoCard.parts'
 
@@ -130,7 +131,7 @@ export function MesoCard({
           className="text-text-primary"
           style={{
             fontSize: 15,
-            fontFamily: '"Space Grotesk", sans-serif',
+            fontFamily: inlineFont('heading'),
             fontWeight: '700',
           }}
           testID="meso-card-name"
@@ -146,7 +147,7 @@ export function MesoCard({
         className="text-text-secondary mt-stack-sm"
         style={{
           fontSize: 12,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
         }}
         testID="meso-card-subheader"
       >

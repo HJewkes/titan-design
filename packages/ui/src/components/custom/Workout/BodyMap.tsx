@@ -6,6 +6,7 @@ import { cn } from '../../../utils/cn'
 import type { ThemeMode } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
 import { getGlowShadow } from '../../../theme/elevation'
+import { inlineFont } from '../../../theme/inline-font'
 import { useEasedValue } from './useEasedValue'
 import {
   MuscleGroup,
@@ -230,7 +231,7 @@ export function BodyMap({
             marginTop: 8 * ramp,
             fontSize: 12 * ramp,
             textAlign: 'center',
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: inlineFont('sans'),
           }}
           testID="body-map-empty"
         >

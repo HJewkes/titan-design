@@ -118,6 +118,7 @@ describe('GoalLiftCard', () => {
       // The read model's outcome statuses (voltras-mcp VW-400).
       ['goal_met', 'Goal met'],
       ['beyond_goal', 'Beyond goal'],
+      ['missed', 'Missed'],
     ]
 
     for (const [status, label] of cases) {
@@ -133,6 +134,25 @@ describe('GoalLiftCard', () => {
       render(<GoalLiftCard {...baseProps} status="goal_met" />)
       expect(screen.getAllByTestId('goal-milestone-hero')[0]).toHaveTextContent('Reached goal')
       expect(screen.getAllByTestId('goal-milestone-hero')[0]).not.toHaveTextContent('to goal')
+    })
+
+    it('says how far short a missed goal ended, muted', () => {
+      render(<GoalLiftCard {...baseProps} status="missed" statusForm="pill" />)
+      const [hero] = screen.getAllByTestId('goal-milestone-hero')
+      expect(hero).toHaveTextContent('5 lb short of goal')
+      expect(hero).toHaveStyle({ color: getSemanticColors('dark')['text-tertiary'] })
+      expect(screen.getByTestId('goal-card-trend')).toBeInTheDocument()
+    })
+
+    it('keeps a missed goal missed when a reading reached the number', () => {
+      // The read model judged it on something the card does not hold, such as the reps.
+      render(<GoalLiftCard {...baseProps} committed={100} status="missed" statusForm="pill" />)
+      expect(screen.getByTestId('goal-card-status')).toHaveTextContent('Missed')
+    })
+
+    it('collapses a missed goal to a named light', () => {
+      render(<GoalLiftCard {...baseProps} status="missed" statusForm="dot" />)
+      expect(screen.getByRole('img', { name: 'Missed' })).toBeInTheDocument()
     })
 
     it('tones the two outcomes as the derived verdict already did', () => {

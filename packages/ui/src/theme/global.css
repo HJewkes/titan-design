@@ -444,6 +444,8 @@
     --size-control-sm: 32px;
     --size-control-md: 40px;
     --size-control-lg: 48px;
+    --size-control-touch: 44px;
+    --size-control-xl: 52px;
     --size-icon-xs: 12px;
     --size-icon-sm: 16px;
     --size-icon-md: 20px;
@@ -701,6 +703,8 @@
     --size-control-sm: 32px;
     --size-control-md: 40px;
     --size-control-lg: 48px;
+    --size-control-touch: 44px;
+    --size-control-xl: 52px;
     --size-icon-xs: 12px;
     --size-icon-sm: 16px;
     --size-icon-md: 20px;

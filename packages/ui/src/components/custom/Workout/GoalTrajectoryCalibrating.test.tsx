@@ -191,6 +191,7 @@ const OTHER_STATUSES: GoalTrajectoryStatus[] = [
   'stalled',
   'goal_met',
   'beyond_goal',
+  'missed',
 ]
 
 /** Markup with the per-render `useId` suffixes blanked, so two renders can be compared. */

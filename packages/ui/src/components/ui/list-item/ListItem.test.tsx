@@ -9,6 +9,7 @@ import {
   ListItemTrailing,
   ListItemDivider,
 } from './ListItem'
+import { capturedByNode } from '../../../test/classname-capture'
 import { resolveAll, spacingClassesAt } from '../../../test/spacing-resolver'
 
 function MockIcon({ size = 20 }: { size?: number; className?: string }) {
@@ -174,5 +175,52 @@ describe('ListItem geometry resolves to the spacing tokens', () => {
     renderRow()
     expect(spacingClassesAt(screen.getByText('Row title').parentElement)).toEqual(['gap-stack-sm'])
     expect(resolveAll(['gap-stack-sm'])).toEqual(['4px'])
+  })
+})
+
+describe('ListItem as a row that opens something', () => {
+  const classesOf = (element: Element) => (capturedByNode.get(element) ?? '').split(/\s+/)
+  const row = () => screen.getByRole('button', { name: 'Bench press' })
+  const open = (props: Partial<React.ComponentProps<typeof ListItem>> = {}) =>
+    render(
+      <ListItem variant="flush" accessibilityLabel="Bench press" onPress={() => {}} {...props}>
+        <ListItemContent>
+          <Text>Bench press, 3 sets</Text>
+        </ListItemContent>
+      </ListItem>
+    )
+
+  it('sits flush at the touch floor, and is set in only while selected', () => {
+    const { unmount } = open()
+    expect(resolveAll(spacingClassesAt(row()))).toEqual(['10px', '10px', '44px'])
+    unmount()
+    open({ isSelected: true })
+    expect(spacingClassesAt(row())).toContain('px-2.5')
+    expect(classesOf(row())).toContain('bg-brand-primary-subtle')
+  })
+
+  it.each([true, false])('says when selected is %s', (isSelected) => {
+    open({ isSelected })
+    expect(row()).toHaveAttribute('aria-pressed', String(isSelected))
+  })
+
+  it('says nothing of selection in a list that has none', () => {
+    open()
+    expect(row()).not.toHaveAttribute('aria-pressed')
+  })
+
+  it('draws the chevron and the hairline only when asked', () => {
+    const { unmount } = open()
+    expect(row().querySelector('svg')).toBeNull()
+    expect(classesOf(row())).not.toContain('border-b')
+    unmount()
+    open({ hasChevron: true, hasDivider: true })
+    expect(row().querySelector('svg')).not.toBeNull()
+    expect(classesOf(row())).toEqual(expect.arrayContaining(['border-b', 'border-hairline']))
+  })
+
+  it('has no accessibility violations', async () => {
+    const { container } = open({ isSelected: true, hasChevron: true, hasDivider: true })
+    expect(await axe(container)).toHaveNoViolations()
   })
 })

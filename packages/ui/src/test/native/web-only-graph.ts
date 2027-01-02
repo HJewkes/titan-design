@@ -5,6 +5,9 @@ import ts from 'typescript'
 const SUFFIXES = ['.native.ts', '.native.tsx', '.ts', '.tsx', '/index.ts', '/index.tsx']
 const DOM_GLOBALS = new Set(['document', 'window'])
 const DOM_MEMBERS = new Set(['getBoundingClientRect', 'querySelector', 'querySelectorAll'])
+/** A CSS font list, or a bare generic: React Native takes one plain font name. */
+const FONT_LIST = /,\s*(sans-serif|serif|monospace)$|^monospace$/
+export const FONT_LIST_USE = 'css font list'
 const CSS_ONLY_KEYS = new Set(['transition', 'transformBox'])
 
 /** What one source file imports at run time, and the web-only things it does itself. */
@@ -37,7 +40,18 @@ function importedModule(node: ts.Node): string | null {
     : null
 }
 
-function webOnlyUse(node: ts.Node): string | null {
+/** `inlineFont`'s own web list, or an entry of Tailwind's font table, which has a native half. */
+function isWebFont(parent?: ts.Node): boolean {
+  if (!parent) return false
+  if (ts.isArrayLiteralExpression(parent)) return true
+  return (
+    ts.isCallExpression(parent) &&
+    ts.isIdentifier(parent.expression) &&
+    parent.expression.text === 'inlineFont'
+  )
+}
+
+function webOnlyUse(node: ts.Node, parent?: ts.Node): string | null {
   if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
     const tag = node.tagName
     return ts.isIdentifier(tag) && /^[a-z]/.test(tag.text) ? `<${tag.text}>` : null
@@ -47,6 +61,8 @@ function webOnlyUse(node: ts.Node): string | null {
     const on = node.expression
     return ts.isIdentifier(on) && DOM_GLOBALS.has(on.text) ? on.text : null
   }
+  if (ts.isStringLiteral(node) && FONT_LIST.test(node.text) && !isWebFont(parent))
+    return FONT_LIST_USE
   if (ts.isPropertyAssignment(node) && ts.isIdentifier(node.name)) {
     return CSS_ONLY_KEYS.has(node.name.text) ? `css ${node.name.text}` : null
   }
@@ -54,16 +70,18 @@ function webOnlyUse(node: ts.Node): string | null {
 }
 
 export function readFacts(file: string, code: string): SourceFacts {
-  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX)
+  // `<T>value` is a cast in a `.ts` file and an element in a `.tsx` one.
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, kind)
   const imports = new Set<string>()
   const webOnly = new Set<string>()
-  const visit = (node: ts.Node): void => {
+  const visit = (node: ts.Node, parent?: ts.Node): void => {
     const specifier = importedModule(node)
     if (specifier?.startsWith('.')) imports.add(specifier)
     else if (specifier && /^react-dom(\/|$)/.test(specifier)) webOnly.add('react-dom')
-    const use = webOnlyUse(node)
+    const use = webOnlyUse(node, parent)
     if (use) webOnly.add(use)
-    ts.forEachChild(node, visit)
+    ts.forEachChild(node, (child) => visit(child, node))
   }
   visit(source)
   return { imports: [...imports], webOnly: [...webOnly].sort() }

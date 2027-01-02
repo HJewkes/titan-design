@@ -8,6 +8,7 @@ import {
   type PixelPoint,
 } from './capacityBandGeometry'
 import { Typography } from '../../ui/typography'
+import { inlineFont } from '../../../theme/inline-font'
 
 interface BandColumnsProps {
   columns: ReturnType<typeof buildColumns>
@@ -95,7 +96,7 @@ function ProjectionLabels({
           left: trainingPixels[trainingPixels.length - 1]?.x + 2,
           top: trainingPixels[trainingPixels.length - 1]?.yHigh - 12,
           fontSize: 9,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
         }}
         testID="capacity-band-chart-projection-training-label"
       >
@@ -110,7 +111,7 @@ function ProjectionLabels({
           left: restPixels[restPixels.length - 1]?.x + 2,
           top: restPixels[restPixels.length - 1]?.yLow + 2,
           fontSize: 9,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
         }}
         testID="capacity-band-chart-projection-rest-label"
       >

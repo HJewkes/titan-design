@@ -29,6 +29,7 @@
  */
 import { useId } from 'react'
 import { useOnSurfaceColor } from '../../ui/surface'
+import { G, Rect } from '../../../utils/svg'
 import { PHASE_AXIS_COLOR } from './fatigue-tokens'
 import type { TempoTuple } from './tempo-pacing'
 import type { PhaseSegment } from './fatigue-model'
@@ -106,11 +107,11 @@ export function GhostBand({
   const runs = bandRuns({ extent, x, targetTempoSeconds, prescribed, plainLabelColor })
 
   return (
-    <g aria-hidden="true">
+    <G aria-hidden="true">
       <GhostBandDefs clipId={clipId} wellId={wellId} extent={extent} top={top} height={height} />
-      <g clipPath={`url(#${clipId})`}>
+      <G clipPath={`url(#${clipId})`}>
         {/* the strip floor — the idle tone spans the rep so a pause is band, not a hole. */}
-        <rect
+        <Rect
           x={extent.bandLeft}
           y={top}
           width={extent.bandW}
@@ -121,7 +122,7 @@ export function GhostBand({
         <GhostBandRunRects runs={runs} top={top} height={height} wellId={wellId} />
         {/* Labels last so a fill sweeping past never paints over the word. */}
         {showLabels && <GhostBandLabels runs={runs} top={top} height={height} />}
-      </g>
-    </g>
+      </G>
+    </G>
   )
 }

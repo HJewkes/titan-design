@@ -18,6 +18,7 @@
  * shadow), not a hard outline.
  */
 import { View } from 'react-native'
+import { Svg } from '../../../utils/svg'
 import { ghostLineColor } from './fatigue-tokens'
 import { ghostScales } from './ghostScales'
 import { GhostBand, BAND_H, BAND_GAP } from './GhostBand'
@@ -79,7 +80,7 @@ export function GhostSpark({
     const xEmpty = (ms: number): number => padL + (ms / (totalMs * 1.04)) * (w - padL - padR)
     return (
       <View testID="ghost-spark" {...a11y} style={{ paddingHorizontal: GHOST_GUTTER }}>
-        <svg width={w} height={h} aria-hidden="true">
+        <Svg width={w} height={h} aria-hidden="true">
           <GhostBand
             segments={prescribed}
             x={xEmpty}
@@ -88,7 +89,7 @@ export function GhostSpark({
             targetTempoSeconds={targetTempoSeconds}
             prescribed
           />
-        </svg>
+        </Svg>
       </View>
     )
   }
@@ -110,7 +111,7 @@ export function GhostSpark({
 
   return (
     <View testID="ghost-spark" {...a11y} style={{ paddingHorizontal: GHOST_GUTTER }}>
-      <svg width={w} height={h} aria-hidden="true">
+      <Svg width={w} height={h} aria-hidden="true">
         {/* the ghost fan + paper-treated tinted current line, blooming up from the band. */}
         <GhostBloom
           current={curPts}
@@ -129,7 +130,7 @@ export function GhostSpark({
           showLabels
           targetTempoSeconds={targetTempoSeconds}
         />
-      </svg>
+      </Svg>
     </View>
   )
 }

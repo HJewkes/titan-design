@@ -8,6 +8,7 @@ import {
   type ZoneTrackLayout,
   type ZoneTrackTick,
 } from './zoneTrackGeometry'
+import { inlineFont } from '../../../theme/inline-font'
 
 interface TickColors {
   ticks: ZoneTrackTick[]
@@ -93,7 +94,7 @@ function ZoneTrackTickLabel({
         fontSize: s.tickFont,
         letterSpacing: s.tickLetterSpacing,
         color: labelColor,
-        fontFamily: 'monospace',
+        fontFamily: inlineFont('mono', 'monospace'),
         fontWeight: emphasized ? '700' : '400',
       }}
     >

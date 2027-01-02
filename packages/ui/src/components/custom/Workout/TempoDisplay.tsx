@@ -6,6 +6,7 @@ import { useSurfaceMode } from '../../ui/surface'
 import type { TempoLiveReadout } from '../Fatigue/tempo-pacing'
 import { tempoColors, type TempoLiveState } from './tempoDisplayModel'
 import { LiveTempoRow, TempoSeparator, TempoValue } from './tempoDisplayParts'
+import { inlineFont } from '../../../theme/inline-font'
 
 export type { TempoLiveReadout }
 export type { TempoLivePhase, TempoLiveState } from './tempoDisplayModel'
@@ -32,7 +33,7 @@ export interface TempoDisplayProps extends ViewProps {
   className?: string
 }
 
-const INTER = 'Inter, sans-serif'
+const INTER = inlineFont('sans')
 
 type TempoColors = ReturnType<typeof tempoColors>
 type TempoValues = [number, number, number, number]

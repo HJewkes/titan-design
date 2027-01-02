@@ -25,6 +25,7 @@ import { STATUS_TOKEN } from './GoalTrajectoryPlot'
 import { GoalMilestoneWeekStrip, type GoalMilestoneWeekAxis } from './GoalMilestoneWeekStrip'
 import {
   deriveMilestoneState,
+  gapSuffix,
   isLoadTarget,
   milestoneGap,
   milestoneReach,
@@ -160,7 +161,7 @@ function heroFor(
   if (state !== 'hit') {
     return {
       hero: gap ?? targetText(props.target),
-      heroSuffix: gap && state === 'upcoming' ? 'to goal' : null,
+      heroSuffix: gap ? gapSuffix(state, props.status) : null,
       beyond: false,
     }
   }
@@ -195,7 +196,7 @@ export function resolveTile(props: GoalMilestoneSummaryProps, t: Palette): Resol
     : latest
       ? (milestoneReach(target, latest, direction) ?? 'short') !== 'short'
       : false
-  const state = deriveMilestoneState({ state: props.state, met, currentWeek, goalWeek: weekCount })
+  const state = deriveMilestoneState({ ...props, met, currentWeek, goalWeek: weekCount })
   const gap = state === 'hit' ? null : gapAmountText(props)
   const heroParts = heroFor(state, props, gap)
   return {
@@ -215,8 +216,9 @@ export function resolveTile(props: GoalMilestoneSummaryProps, t: Palette): Resol
  * The mark reads the same verdict the hero does: clearing the goal is success
  * green, beating it is the `ahead` blue. A green HIT over a blue hero said two
  * different things about one result (VW-385 round 2).
+ *
+ * The hero figure and its muted suffix, from one resolved milestone.
  */
-/** The hero figure and its muted suffix, from one resolved milestone. */
 export function MilestoneHero({
   tile,
   scale,

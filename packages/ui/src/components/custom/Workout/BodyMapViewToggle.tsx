@@ -2,6 +2,7 @@
 import { Pressable, Text, View } from 'react-native'
 import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { alpha } from '../../../utils/colors'
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
 
@@ -43,7 +44,7 @@ export function BodyMapViewToggle({ view, onViewChange, ramp }: ViewToggleProps)
             <Text
               style={{
                 fontSize: 12 * ramp,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
                 fontWeight: active ? '700' : '500',
                 color: active ? brandPrimary : resolveColor('text-secondary'),
                 textTransform: 'capitalize',

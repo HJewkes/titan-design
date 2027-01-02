@@ -1,6 +1,7 @@
 // Font mapping: font-heading=Space Grotesk, font-body=Nunito Sans (UI), font-sans=Inter (body)
 import { Text, Pressable, Animated } from 'react-native'
 import { space } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { formatVelocity } from '../../../utils/workout-format'
 import { SetBarChart } from '../charts/SetBarChart'
 import { getLossStyle } from './velocity-scale'
@@ -69,7 +70,7 @@ export function VelocityStripFramed({ chart, summary, chrome }: VelocityStripVar
         >
           <Text
             className="text-text-secondary"
-            style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}
+            style={{ fontSize: 10, fontFamily: inlineFont('sans') }}
           >
             {meanZone} {'·'} {formatVelocity(meanVelocity)} m/s
           </Text>
@@ -77,7 +78,7 @@ export function VelocityStripFramed({ chart, summary, chrome }: VelocityStripVar
             className="text-text-secondary"
             style={{
               fontSize: 10,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
               ...getLossStyle(lastLoss, lossThresholds, mode),
             }}
           >

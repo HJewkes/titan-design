@@ -142,20 +142,15 @@ describe('no-html-element under the real config', { timeout: 30_000 }, () => {
   })
 
   it('spends an allowance only on the element it was recorded for', () => {
-    const [file, entry] = Object.entries(baseline).find(([, e]) => 'svg' in e) as [
-      string,
-      Record<string, number>,
-    ]
-    const svgs = Array.from({ length: entry.svg }, () => '<svg />').join('')
-    const others = Object.entries(entry)
-      .filter(([element]) => element !== 'svg')
-      .flatMap(([element, n]) => Array.from({ length: n }, () => `<${element} />`))
-      .join('')
-    const exact = `export const a = <>${svgs}${others}</>`
-    expect(lintAt(file, exact)).toEqual([])
-    // One svg swapped for a div: the div is new and the svg allowance is unspent. The stale
+    const [file, entry] = Object.entries<Record<string, number>>(baseline)[0]
+    const tags = Object.entries(entry).flatMap(([element, n]) =>
+      Array.from({ length: n }, () => `<${element} />`)
+    )
+    const render = (elements: string[]) => `export const a = <>${elements.join('')}</>`
+    expect(lintAt(file, render(tags))).toEqual([])
+    // One element swapped for a span: the span is new and that allowance is unspent. The stale
     // report sits on line 1, so it sorts first.
-    const swapped = `export const a = <>${svgs.replace('<svg />', '<div />')}${others}</>`
+    const swapped = render(['<span />', ...tags.slice(1)])
     expect(lintAt(file, swapped).map((m) => m.messageId)).toEqual(['stale', 'html'])
   })
 })

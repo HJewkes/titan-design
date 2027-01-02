@@ -84,7 +84,15 @@ export const ClipPath = nativeElement('clipPath', NativeSvg.ClipPath)
 export const Pattern = nativeElement('pattern', NativeSvg.Pattern)
 export const Filter = nativeElement('filter', NativeSvg.Filter)
 export const FeDropShadow = nativeElement('feDropShadow', NativeSvg.FeDropShadow)
-export const SvgText = nativeElement('text', NativeSvg.Text)
+export const FeGaussianBlur = nativeElement('feGaussianBlur', NativeSvg.FeGaussianBlur)
+
+const NativeText = nativeElement('text', NativeSvg.Text)
+
+/** react-native-svg centres words on their line by `alignmentBaseline` and ignores `dominantBaseline`. */
+export function SvgText({ dominantBaseline, ...props }: ComponentProps<'text'>) {
+  const alignment = dominantBaseline && { alignmentBaseline: dominantBaseline }
+  return <NativeText {...props} {...(alignment as ComponentProps<'text'>)} />
+}
 
 function opacityValue(opacity: string | number = 1): number {
   const value = parseFloat(String(opacity))

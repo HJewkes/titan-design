@@ -4,7 +4,6 @@ import { View } from 'react-native'
 import { useSurfaceMode } from '../../surface'
 import { Tooltip } from '../../tooltip'
 import { Typography } from '../../typography'
-import { thinLabels } from '../kit/thinMath'
 import {
   isDashed,
   LABEL_START,
@@ -15,6 +14,7 @@ import {
   SWATCH_START,
   type GutterLabel,
   type PlotFrame,
+  xAxisLabels,
 } from './line-layout-model'
 import type { ChartLabels, PointReadout } from './line-readout-model'
 import type { LineGeometry, LineSeries, ProjectedPoint } from './types'
@@ -38,11 +38,11 @@ interface AxisLabelsProps extends LabelLayerProps {
 }
 
 export function AxisLabels({ geometry, frame, width, labels, xLabelGap }: AxisLabelsProps) {
-  const { xTicks, yTicks, height } = geometry
+  const { yTicks, height } = geometry
   const xLeft = (position: number) =>
     Math.min(Math.max(frame.left + position - xLabelGap / 2, 0), Math.max(width - xLabelGap, 0))
   // Ticks closer than the label's own precision repeat its text; the repeat is dropped.
-  const xLabels = thinLabels(xTicks, (tick) => tick.position, xLabelGap)
+  const xLabels = xAxisLabels(geometry, xLabelGap)
     .map((tick) => ({ ...tick, text: labels.xTick(tick.value) }))
     .filter((label, i, kept) => label.text !== kept[i - 1]?.text)
   return (

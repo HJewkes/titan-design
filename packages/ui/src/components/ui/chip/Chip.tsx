@@ -14,7 +14,8 @@ export type ChipColor =
   | 'error'
   | 'warning'
   | 'info'
-export type ChipSize = 'sm' | 'md' | 'lg'
+/** `touch` is `lg` at least 44 px high, for a phone at a rack. */
+export type ChipSize = 'sm' | 'md' | 'lg' | 'touch'
 
 export interface ChipProps extends ViewProps {
   /** Visual variant */
@@ -75,6 +76,11 @@ const sizeStyles: Record<ChipSize, { container: string; text: string; deleteButt
   },
   lg: {
     container: 'px-squish-x-lg py-squish-y-lg rounded-md',
+    text: 'text-base',
+    deleteButton: 'ml-2 -mr-1',
+  },
+  touch: {
+    container: 'px-squish-x-lg py-squish-y-lg min-h-control-touch rounded-md',
     text: 'text-base',
     deleteButton: 'ml-2 -mr-1',
   },

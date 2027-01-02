@@ -6,6 +6,7 @@ import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface'
 import { getGlowShadow } from '../../../theme/elevation'
+import { inlineFont } from '../../../theme/inline-font'
 import { alpha } from '../../../utils/colors'
 import { PR_TYPE_LABELS, type PRType } from './PrBadge'
 
@@ -86,7 +87,7 @@ function PrRecordRow({ record, index }: { record: PrRecord; index: number }) {
         style={{
           flex: 1,
           fontSize: 13,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
           fontWeight: '600',
         }}
         testID={`pr-history-modal-record-${index}-type`}
@@ -97,7 +98,7 @@ function PrRecordRow({ record, index }: { record: PrRecord; index: number }) {
         className="text-text-primary"
         style={{
           fontSize: 14,
-          fontFamily: '"Space Grotesk", sans-serif',
+          fontFamily: inlineFont('heading'),
           fontWeight: '700',
         }}
         testID={`pr-history-modal-record-${index}-value`}
@@ -110,7 +111,7 @@ function PrRecordRow({ record, index }: { record: PrRecord; index: number }) {
           minWidth: 64,
           textAlign: 'right',
           fontSize: 11,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
         }}
         testID={`pr-history-modal-record-${index}-date`}
       >
@@ -185,7 +186,7 @@ export function PrHistoryModal({
           className="text-text-primary"
           style={{
             fontSize: 16,
-            fontFamily: '"Space Grotesk", sans-serif',
+            fontFamily: inlineFont('heading'),
             fontWeight: '700',
           }}
           testID="pr-history-modal-title"
@@ -216,7 +217,7 @@ export function PrHistoryModal({
               style={{
                 textAlign: 'center',
                 fontSize: 13,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
               }}
             >
               No personal records yet

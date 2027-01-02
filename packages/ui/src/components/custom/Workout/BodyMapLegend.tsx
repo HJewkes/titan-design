@@ -2,6 +2,7 @@
 import { Pressable, Text, View } from 'react-native'
 import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
 import {
   VOLUME_STATUS_LABELS,
@@ -95,7 +96,7 @@ function MuscleButton({ entry, highlighted, onMusclePress, ramp }: MuscleButtonP
         className="text-text-primary"
         style={{
           fontSize: 11 * ramp,
-          fontFamily: 'Inter, sans-serif',
+          fontFamily: inlineFont('sans'),
           fontWeight: '500',
         }}
         accessibilityElementsHidden

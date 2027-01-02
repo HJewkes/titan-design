@@ -15,6 +15,7 @@ import {
   type GoalLiftCardDensity,
   type GoalLiftStatus,
 } from './GoalCard'
+import { goalStatusLight } from './goalStatus'
 
 /**
  * One lift contributing to a muscle priority.
@@ -74,6 +75,7 @@ function useStatusColor(status: GoalLiftStatus): string {
   const tone = GOAL_STATUS_TONE[status]
   if (tone === 'success') return t['status-success']
   if (tone === 'warning') return t['status-warning']
+  if (tone === 'neutral') return t['text-tertiary']
   return t['status-info']
 }
 
@@ -85,7 +87,7 @@ function LiftRow({ lift, commonGoalWeek }: { lift: GoalMuscleLift; commonGoalWee
       testID="goal-muscle-card-lift"
     >
       <Indicator
-        color={GOAL_STATUS_TONE[lift.status]}
+        color={goalStatusLight(GOAL_STATUS_TONE[lift.status])}
         size="sm"
         accessibilityRole="image"
         accessibilityLabel={GOAL_STATUS_LABEL[lift.status]}
@@ -169,7 +171,7 @@ export function GoalMuscleCard({
           </View>
           {density === 'compact' ? (
             <Indicator
-              color={GOAL_STATUS_TONE[status]}
+              color={goalStatusLight(GOAL_STATUS_TONE[status])}
               size="md"
               accessibilityRole="image"
               accessibilityLabel={GOAL_STATUS_LABEL[status]}

@@ -1,4 +1,5 @@
 import type { getSemanticColors } from '../../../theme/tokens/semantic'
+import { G, SvgText } from '../../../utils/svg'
 import { FONT_UI } from './fatigue-tokens'
 import { GhostBloom } from './GhostBloom'
 import type { DualSparkLayout, SparkWing } from './dualGhostSparkLayout'
@@ -17,7 +18,7 @@ export function DualWingBloom({
 }) {
   if (wing.current.length === 0) return null
   return (
-    <g data-testid={testID}>
+    <G data-testid={testID}>
       <GhostBloom
         current={wing.current}
         ghosts={wing.ghosts}
@@ -25,7 +26,7 @@ export function DualWingBloom({
         baseline={baseline}
         orientation={orientation}
       />
-    </g>
+    </G>
   )
 }
 
@@ -43,7 +44,7 @@ export function DualDeviceLabels({
   const { padL, padTop, padBot, h } = layout
   return (
     <>
-      <text
+      <SvgText
         x={padL}
         y={padTop - 9}
         fontSize={9}
@@ -53,8 +54,8 @@ export function DualDeviceLabels({
         fill={colors['text-tertiary']}
       >
         {leftLabel}
-      </text>
-      <text
+      </SvgText>
+      <SvgText
         x={padL}
         y={h - padBot + 15}
         fontSize={9}
@@ -64,7 +65,7 @@ export function DualDeviceLabels({
         fill={colors['text-tertiary']}
       >
         {rightLabel}
-      </text>
+      </SvgText>
     </>
   )
 }

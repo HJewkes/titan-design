@@ -201,6 +201,19 @@ describe('projectSeries', () => {
     expect(project(byName('One point').series).series[0]?.paths).toHaveLength(0)
   })
 
+  it('joins readings with straight lines only for a linear series', () => {
+    const points = [1, 9, 3].map((y, x) => ({ x, y }))
+    const pathOf = (curve?: LineSeries['curve']) =>
+      projectSeries([cleanSeries({ id: 'a', label: 'A', points, curve })], {
+        width: 200,
+        height: 100,
+        xScale: 'linear',
+      }).series[0]?.paths[0]
+    expect(pathOf('linear')).toMatch(/^M[^C]*L[^C]*L[^C]*$/)
+    expect(pathOf()).toContain('C')
+    expect(pathOf('smooth')).toBe(pathOf())
+  })
+
   it('decimates a series wider than the plot but keeps every point for the keyboard', () => {
     const geometry = project(byName('Very large').series, { xScale: 'linear' })
     const series = geometry.series[0]

@@ -108,12 +108,14 @@ export interface LineReference {
 export interface LineSeries {
     // (undocumented)
     color?: ColorToken;
+    curve?: 'smooth' | 'linear';
     // (undocumented)
     id: string;
     // (undocumented)
     label: string;
     // (undocumented)
     points: LinePoint[];
+    showEndLabel?: boolean;
     // (undocumented)
     stroke?: 'solid' | 'dashed';
 }

@@ -3,8 +3,8 @@ import { Platform, View, type TextStyle, type ViewProps } from 'react-native'
 
 import { cn } from '../../../utils/cn'
 import { Card } from '../../ui/card'
-import { Indicator, type IndicatorColor } from '../../ui/indicator'
-import { Pill, type PillTone } from '../../ui/pill'
+import { Indicator } from '../../ui/indicator'
+import { Pill } from '../../ui/pill'
 import { TipTrigger } from '../../ui/tooltip'
 import { useMeasuredWidth as useMeasuredBox } from '../../../hooks/useMeasuredWidth'
 import { Typography } from '../../ui/typography'
@@ -26,23 +26,22 @@ import {
   type GoalReach,
   type GoalWeekEntry,
 } from './goalMilestone'
+import {
+  goalStatusBadge,
+  goalStatusLight,
+  type GoalLiftStatus,
+  type StatusBadgeSpec,
+} from './goalStatus'
 import { PrBadge } from './PrBadge'
 import { GoalWeekColumnsChart } from './GoalWeekColumnsChart'
 
-/**
- * The seven words the goals read model may say about a target. Mirrors
- * `GoalProgressStatus` in voltras-mcp's `read-models/goal-progress.ts`.
- */
-export type GoalLiftStatus =
-  | 'on_track'
-  | 'ahead'
-  | 'behind'
-  | 'tolerated'
-  | 'deload_week'
-  | 'calibrating'
-  | 'stalled'
-  | 'goal_met'
-  | 'beyond_goal'
+export {
+  GOAL_STATUS_LABEL,
+  GOAL_STATUS_TONE,
+  goalLiftStatusLabel,
+  goalStatusBadge,
+  type GoalLiftStatus,
+} from './goalStatus'
 
 /** One reading placed on the meso's week axis. */
 export interface GoalLiftActual {
@@ -160,35 +159,6 @@ export interface GoalLiftCardProps extends ViewProps {
   className?: string
 }
 
-/** Shared with `GoalMuscleCard` so one vocabulary covers both cards. */
-export const GOAL_STATUS_LABEL: Record<GoalLiftStatus, string> = {
-  on_track: 'On track',
-  ahead: 'Ahead',
-  behind: 'Behind',
-  tolerated: 'Tolerated',
-  deload_week: 'Deload week',
-  calibrating: 'Calibrating',
-  stalled: 'Stalled',
-  goal_met: 'Goal met',
-  beyond_goal: 'Beyond goal',
-}
-
-/**
- * `ahead` is info, never warning-amber — that hue is reserved for the pacing
- * tone itself (REJECTED.md, "Amber holds").
- */
-export const GOAL_STATUS_TONE: Record<GoalLiftStatus, PillTone & IndicatorColor> = {
-  on_track: 'success',
-  ahead: 'info',
-  tolerated: 'info',
-  calibrating: 'info',
-  deload_week: 'info',
-  behind: 'warning',
-  stalled: 'warning',
-  goal_met: 'success',
-  beyond_goal: 'info',
-}
-
 /**
  * Below this content width the status pill collapses to its light, whatever
  * the density. Driving the collapse off density alone left a narrow
@@ -202,10 +172,6 @@ const DENSITY = {
   comfortable: { pad: 'p-inset-lg', gap: 'gap-stack-md', chartHeight: 56 },
   compact: { pad: 'p-inset-md', gap: 'gap-stack-md', chartHeight: 42 },
 } as const
-
-export function goalLiftStatusLabel(status: GoalLiftStatus): string {
-  return GOAL_STATUS_LABEL[status]
-}
 
 /**
  * The card's own props as the milestone block reads them: the target is the
@@ -243,29 +209,11 @@ export function milestoneBlock({
 }
 
 /** The title row's marks, in one order for every size: priority, PR, status. */
-interface StatusBadgeSpec {
-  label: string
-  /** One tone for both forms: the capsule and the light it collapses to. */
-  tone: PillTone & IndicatorColor
-}
-
 /**
  * Tip cards need a width of their own: an in-flow tip is laid out against its
  * trigger's box, so a pill-width container would wrap the basis one word a line.
  */
 const TIP_WIDTH = 280
-
-/**
- * Pace until a reading reaches the committed target, then the result: reaching
- * it is the hit label in success green, going past it is `Beyond goal` in the
- * `ahead` blue. Same verdict, words and tones as the milestone summary's hero —
- * both read it off `trajectoryReach`.
- */
-export function goalStatusBadge(status: GoalLiftStatus, reach: GoalReach): StatusBadgeSpec {
-  if (reach === 'beyond') return { label: GOAL_STATUS_LABEL.beyond_goal, tone: 'info' }
-  if (reach === 'met') return { label: GOAL_STATUS_LABEL.goal_met, tone: 'success' }
-  return { label: GOAL_STATUS_LABEL[status], tone: GOAL_STATUS_TONE[status] }
-}
 
 /**
  * The header marks take the chart's own density flag: a 14px star reads as a
@@ -325,7 +273,7 @@ function StatusAffordance({
   if (collapsed) {
     return (
       <Indicator
-        color={badge.tone}
+        color={goalStatusLight(badge.tone)}
         size="md"
         // RNW drops `aria-label` on a View with no role, and axe then flags the
         // bare attribute as prohibited (gotcha #3). The dot IS the status here,

@@ -201,7 +201,7 @@ describe('Input label face', () => {
  */
 describe('Input single-line sizes', () => {
   const source = siblingSource(import.meta.url, 'Input.tsx')
-  const buttonSource = siblingSource(import.meta.url, '../button/Button.tsx')
+  const buttonSource = siblingSource(import.meta.url, '../button/buttonStyles.ts')
   const geometryFor = (level: string) =>
     sizeClasses(source, 'sizeStyles', level).filter((c) => resolveAll([c])[0] !== undefined)
   const heightKey = (classes: string[]) =>

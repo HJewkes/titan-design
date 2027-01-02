@@ -7,16 +7,17 @@
 import type { TextStyle } from 'react-native'
 import type { getSemanticColors } from '../../../theme/tokens/semantic'
 import { primitiveRamps, greyRamp } from '../../../theme/tokens/primitives'
+import { inlineFont } from '../../../theme/inline-font'
 import { SILVER, RED_LIGHT, RED_MID, RED_DEEP, DRIFT_GREY } from '../../ui/charts/kit/silverRed'
 import type { StatusGlyphTone } from '../../ui/status-glyph'
 import type { DimensionTone, FatigueVerdictState, SamplePhase } from './fatigue-model'
 
 type ColorToken = keyof ReturnType<typeof getSemanticColors>
 
-export const FONT_HEAD = '"Space Grotesk", sans-serif'
-export const FONT_UI = '"Nunito Sans", sans-serif'
+export const FONT_HEAD = inlineFont('heading')
+export const FONT_UI = inlineFont('body')
 
-const FONT_MONO = '"JetBrains Mono", monospace'
+const FONT_MONO = inlineFont('mono')
 
 /** Mono text with ligatures off (TD-840): "!=" stays two characters, as `font-mono` does. */
 export const MONO_TEXT = {

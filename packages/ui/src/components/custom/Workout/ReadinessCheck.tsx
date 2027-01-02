@@ -4,6 +4,7 @@ import { Card } from '../../ui/card'
 import { Badge, type BadgeColor } from '../../ui/badge'
 import { Button, ButtonText } from '../../ui/button'
 import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 import { alpha } from '../../../utils/colors'
 import { cn } from '../../../utils/cn'
@@ -97,7 +98,7 @@ function EmojiSlider({ factor }: EmojiSliderProps) {
     <View className="mt-3.5" testID={`readiness-check-factor-${factor.id}`}>
       <Text
         className="text-text-secondary"
-        style={{ fontSize: 12, fontWeight: '500', fontFamily: 'Inter, sans-serif' }}
+        style={{ fontSize: 12, fontWeight: '500', fontFamily: inlineFont('sans') }}
         testID="readiness-check-factor-label"
       >
         {factor.label}
@@ -163,7 +164,7 @@ function ScoreGauge({ score }: { score: number }) {
         style={{
           fontSize: 20,
           fontWeight: '700',
-          fontFamily: '"Space Grotesk", sans-serif',
+          fontFamily: inlineFont('heading'),
           color,
         }}
         testID="readiness-check-score-value"
@@ -189,7 +190,7 @@ function WarmUpCard({ validation }: { validation: WarmUpValidation }) {
       <View className="flex-row items-center justify-between gap-inline-md">
         <Text
           className="text-text-secondary"
-          style={{ fontSize: 12, fontWeight: '600', fontFamily: 'Inter, sans-serif' }}
+          style={{ fontSize: 12, fontWeight: '600', fontFamily: inlineFont('sans') }}
           testID="readiness-check-warmup-deficit"
         >
           {velocityDeficitText(validation.velocityDeficit)}
@@ -200,7 +201,7 @@ function WarmUpCard({ validation }: { validation: WarmUpValidation }) {
       </View>
       <Text
         className="text-text-primary mt-1.5"
-        style={{ fontSize: 13, fontFamily: 'Inter, sans-serif' }}
+        style={{ fontSize: 13, fontFamily: inlineFont('sans') }}
         testID="readiness-check-warmup-recommendation"
       >
         {validation.recommendation}
@@ -237,7 +238,7 @@ export function ReadinessCheck({
         <View className="flex-row items-center justify-between gap-inline-lg">
           <Text
             className="text-text-primary"
-            style={{ fontSize: 18, fontWeight: '700', fontFamily: '"Space Grotesk", sans-serif' }}
+            style={{ fontSize: 18, fontWeight: '700', fontFamily: inlineFont('heading') }}
             testID="readiness-check-title"
           >
             How are you feeling?

@@ -282,6 +282,55 @@ describe('LineChart rules and gutter', () => {
     expect(screen.getByTestId('line-chart-legend').textContent).toBe('TotalPackage APackage B')
   })
 
+  it('gives the gutter back to the plot when no series has an end label', () => {
+    const unnamed = TWO_SERIES.map((s) => ({ ...s, showEndLabel: false }))
+    const { container, rerender } = renderTwoSeries({ series: unnamed })
+    expect(screen.queryAllByTestId('line-chart-end-label')).toHaveLength(0)
+    expect(gridlineEnd(container)).toBe(WIDTH - Y_GUTTER - EDGE_PAD)
+    const named = {
+      xScale: 'linear',
+      metricLabel: 'Requests',
+      width: WIDTH,
+      height: HEIGHT,
+    } as const
+    rerender(<LineChart {...named} series={[unnamed[0], TWO_SERIES[1]]} animate={false} />)
+    expect(screen.getByTestId('line-chart-end-label').textContent).toBe('Beta')
+    expect(gridlineEnd(container)).toBeLessThan(WIDTH - Y_GUTTER - EDGE_PAD)
+  })
+
+  it('keeps the gutter for a reference line with the end labels off', () => {
+    const series = TWO_SERIES.map((s) => ({ ...s, showEndLabel: false }))
+    const { container } = renderTwoSeries({ series, referenceLines: [{ y: 9, label: 'Budget' }] })
+    expect(screen.getByTestId('line-chart-reference-label').textContent).toBe('Budget')
+    expect(gridlineEnd(container)).toBeLessThan(WIDTH - Y_GUTTER - EDGE_PAD)
+  })
+
+  const daysFrom = (start: string, days: number[]): LineSeries[] => [
+    {
+      id: 'load',
+      label: 'Load',
+      points: days.map((day, i) => ({ x: new Date(Date.parse(start) + day * 86_400_000), y: i })),
+    },
+  ]
+  const xLabels = () => screen.queryAllByTestId('line-chart-x-label').map((n) => n.textContent)
+
+  it.each([
+    ['a year on a narrow plot', 480, '2026-08-20T12:00Z', [0, 200, 403], ['Aug 20', 'Sep 27']],
+    ['a month', 480, '2026-01-12T12:00Z', [0, 20, 34], ['Jan 12', 'Feb 15']],
+  ])('labels the first and the last reading over %s', (_name, width, start, days, expected) => {
+    renderTwoSeries({ series: daysFrom(start, days), xScale: 'time', width })
+    expect(xLabels()).toEqual(expected)
+  })
+
+  it('keeps round dates when two or more fit', () => {
+    renderTwoSeries({
+      series: daysFrom('2026-01-12T12:00Z', [0, 180]),
+      xScale: 'time',
+      width: 1000,
+    })
+    expect(xLabels()).toEqual(['Feb 1', 'Mar 1', 'Apr 1', 'May 1', 'Jun 1', 'Jul 1'])
+  })
+
   it('has ticks on a normal domain, and paints a label for them', () => {
     const { series, xScale, referenceLines } = byName('Default')
     const geometry = projectSeries(series.map(cleanSeries), {

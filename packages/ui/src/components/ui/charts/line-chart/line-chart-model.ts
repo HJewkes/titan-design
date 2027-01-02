@@ -2,7 +2,7 @@
 // line-navigation-model.ts. Pure, so the planned mutation run reaches it; the component paints the
 // geometry this returns.
 import { scaleLinear, scaleTime } from 'd3-scale'
-import { curveMonotoneX, line } from 'd3-shape'
+import { curveLinear, curveMonotoneX, line } from 'd3-shape'
 
 import { CATEGORICAL_CVD_SAFE_MAX } from '../../../../theme/tokens/primitives'
 import { cappedTicks, linearDomain, timeDomain, type Domain } from '../kit/scaleMath'
@@ -119,14 +119,14 @@ interface Scales {
   y: (value: number) => number
 }
 
-function segmentPath(segment: FinitePoint[], scales: Scales): string[] {
+function segmentPath(segment: FinitePoint[], scales: Scales, series: LineSeries): string[] {
   const first = segment[0]
   const last = segment[segment.length - 1]
   if (!first || !last || segment.length < 2) return []
   const columns = Math.max(Math.ceil(scales.x(last.x) - scales.x(first.x)), 1)
   const kept = decimateMinMax(segment, { x: (p) => p.x, y: (p) => p.y, columns })
   const d = line<FinitePoint>()
-    .curve(curveMonotoneX)
+    .curve(series.curve === 'linear' ? curveLinear : curveMonotoneX)
     .x((p) => scales.x(p.x))
     .y((p) => scales.y(p.y))(kept)
   return d ? [d] : []
@@ -143,7 +143,7 @@ function projectOne(clean: CleanSeries, scales: Scales): ProjectedSeries {
   return {
     series: clean.series,
     points,
-    paths: clean.segments.flatMap((s) => segmentPath(s, scales)),
+    paths: clean.segments.flatMap((s) => segmentPath(s, scales, clean.series)),
   }
 }
 

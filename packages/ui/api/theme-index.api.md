@@ -1121,6 +1121,8 @@ export const primitiveSizing: {
         readonly sm: 32;
         readonly md: 40;
         readonly lg: 48;
+        readonly touch: 44;
+        readonly xl: 52;
     };
     readonly icon: {
         readonly xs: 12;
@@ -1652,6 +1654,8 @@ export const size: {
         readonly sm: 32;
         readonly md: 40;
         readonly lg: 48;
+        readonly touch: 44;
+        readonly xl: 52;
     };
     readonly icon: {
         readonly xs: 12;

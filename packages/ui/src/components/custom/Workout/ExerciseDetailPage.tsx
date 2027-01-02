@@ -23,6 +23,7 @@ import {
 } from './VelocityStrip'
 import { SectionCard } from './ExerciseDetailSectionCard'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 import { Tabs, TabList, Tab, TabPanels, TabPanel } from '../../ui/tabs'
 import { cn } from '../../../utils/cn'
@@ -213,7 +214,7 @@ function StatStrip({ stats, unit }: { stats: ExerciseDetailStats; unit: 'lbs' | 
               className="text-text-primary"
               style={{
                 fontSize: 18,
-                fontFamily: '"Space Grotesk", sans-serif',
+                fontFamily: inlineFont('heading'),
                 fontWeight: '700',
               }}
             >
@@ -223,7 +224,7 @@ function StatStrip({ stats, unit }: { stats: ExerciseDetailStats; unit: 'lbs' | 
               className="text-text-tertiary mt-0.5"
               style={{
                 fontSize: 10,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
                 fontWeight: '600',
                 letterSpacing: 0.4,
                 textTransform: 'uppercase',
@@ -251,7 +252,7 @@ function EntryList({ entries, expandedId, onToggle, emptyLabel, testID }: EntryL
     return (
       <Text
         className="text-text-tertiary"
-        style={{ fontSize: 12, fontFamily: 'Inter, sans-serif' }}
+        style={{ fontSize: 12, fontFamily: inlineFont('sans') }}
         testID={`${testID}-empty`}
       >
         {emptyLabel}
@@ -293,7 +294,7 @@ function VbtBreakdown({
               style={{
                 width: 44,
                 fontSize: 11,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
                 fontWeight: '600',
               }}
             >
@@ -311,7 +312,7 @@ function VbtBreakdown({
               className="text-text-tertiary"
               style={{
                 fontSize: 11,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
                 fontVariant: ['tabular-nums'],
               }}
             >
@@ -345,7 +346,7 @@ function VbtSummaryRow({ summary }: { summary: VbtSummary }) {
             className="text-text-primary"
             style={{
               fontSize: 16,
-              fontFamily: '"Space Grotesk", sans-serif',
+              fontFamily: inlineFont('heading'),
               fontWeight: '700',
             }}
           >
@@ -355,7 +356,7 @@ function VbtSummaryRow({ summary }: { summary: VbtSummary }) {
             className="text-text-tertiary mt-0.5"
             style={{
               fontSize: 10,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
               fontWeight: '600',
               letterSpacing: 0.4,
               textTransform: 'uppercase',
@@ -388,7 +389,7 @@ function ExerciseDetailPageHeader({ exercise }: { exercise: ExerciseDetailHeader
           className="text-text-primary"
           style={{
             fontSize: 20,
-            fontFamily: '"Space Grotesk", sans-serif',
+            fontFamily: inlineFont('heading'),
             fontWeight: '700',
           }}
           testID="exercise-detail-page-title"
@@ -399,7 +400,7 @@ function ExerciseDetailPageHeader({ exercise }: { exercise: ExerciseDetailHeader
           className="text-text-secondary mt-0.5"
           style={{
             fontSize: 12,
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: inlineFont('sans'),
           }}
           testID="exercise-detail-page-subtitle"
         >
@@ -421,7 +422,7 @@ function ExerciseDetailPageHeader({ exercise }: { exercise: ExerciseDetailHeader
             className="text-text-tertiary"
             style={{
               fontSize: 9,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
               fontWeight: '600',
               letterSpacing: 0.4,
               textTransform: 'uppercase',
@@ -432,7 +433,7 @@ function ExerciseDetailPageHeader({ exercise }: { exercise: ExerciseDetailHeader
           <Text
             style={{
               fontSize: 15,
-              fontFamily: '"Space Grotesk", sans-serif',
+              fontFamily: inlineFont('heading'),
               fontWeight: '700',
               color: brandPrimary,
             }}

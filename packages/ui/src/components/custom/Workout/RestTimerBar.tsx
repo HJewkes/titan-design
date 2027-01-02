@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { View, Text } from 'react-native'
 import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 
 function RestBarReadout({
@@ -20,7 +21,7 @@ function RestBarReadout({
           className="text-text-secondary"
           style={{
             fontSize: 11,
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: inlineFont('sans'),
             fontWeight: '600',
             textTransform: 'uppercase',
             letterSpacing: 1,
@@ -34,7 +35,7 @@ function RestBarReadout({
             className="text-text-tertiary mt-0.5"
             style={{
               fontSize: 11,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
             }}
             testID="rest-timer-next-set"
           >
@@ -48,7 +49,7 @@ function RestBarReadout({
         className="text-text-primary"
         style={{
           fontSize: 28,
-          fontFamily: '"Space Grotesk", sans-serif',
+          fontFamily: inlineFont('heading'),
           fontWeight: '700',
           fontVariant: ['tabular-nums'],
           letterSpacing: -0.5,
