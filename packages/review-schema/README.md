@@ -7,12 +7,13 @@ reads a round imports them from here instead of copying them.
 
 ## Schema ids
 
-| Constant                    | Value                     | Meaning                                                               |
-| --------------------------- | ------------------------- | --------------------------------------------------------------------- |
-| `MANIFEST_SCHEMA_ID`        | `titan-review/round@2`    | The round contract. `RoundSchema` accepts only this id.               |
-| `LEGACY_MANIFEST_SCHEMA_ID` | `titan-review/round@1`    | A round written before the contract. `ManifestSchema` still reads it. |
-| `FEEDBACK_SCHEMA_ID`        | `titan-review/feedback@1` | The submission a round returns, validated by `FeedbackSchema`.        |
-| `LOCKS_SCHEMA_ID`           | `titan-locks/1`           | The decision-lock registry, validated by `LocksSchema`.               |
+| Constant                    | Value                      | Meaning                                                                 |
+| --------------------------- | -------------------------- | ----------------------------------------------------------------------- |
+| `MANIFEST_SCHEMA_ID`        | `titan-review/round@2`     | The round contract. `RoundSchema` accepts only this id.                 |
+| `LEGACY_MANIFEST_SCHEMA_ID` | `titan-review/round@1`     | A round written before the contract. `ManifestSchema` still reads it.   |
+| `FEEDBACK_SCHEMA_ID`        | `titan-review/feedback@1`  | The submission a round returns, validated by `FeedbackSchema`.          |
+| `LOCKS_SCHEMA_ID`           | `titan-locks/1`            | The decision-lock registry, validated by `LocksSchema`.                 |
+| `STORYBOOK_BUILD_SCHEMA_ID` | `titan-review/storybook@1` | A round's Storybook build sidecar, validated by `StorybookBuildSchema`. |
 
 ## Exports
 
@@ -82,6 +83,16 @@ src, durationMs? }, …] }], seed? }`. `blindAbOrder(seed, count)` is the balanc
   (`afterCycles` lists them), a repeated id and a decision row keyed by two locks.
 - `lockConflicts(registry, plan)`: what a planned round or dispatch conflicts with in the
   registry. See _Lock conflicts_ below.
+- The manifest's optional `supersedes`: the ids (1 to 50) of earlier rounds this one replaces. A
+  round id is letters, digits, `_` and `-`, up to 64 characters; names inside a round (variant
+  keys, question and section ids) stop at 32.
+- `storyUrl(base, variant)`, the iframe URL of a story variant with its args and globals, and
+  `urlParamProblems(manifest)`, the args, globals and scale candidates Storybook would silently
+  strip from that URL (empty when none).
+- `StorybookBuildSchema`: the `storybook/storybook.json` sidecar that the harness's
+  `--storybook-build` writes, naming the built commit and every file by sha256. It checks the
+  shape, not that a file's `path` is safe to write. Types `StorybookBuild` and
+  `StorybookBuildFile`.
 - `isLoopbackUrl(url)`, true only for an http(s) URL on `127.0.0.1`, `localhost` or `[::1]`.
 - `manifestJsonSchema()` and `feedbackJsonSchema()`, the JSON Schema an author writes against.
 - The inferred types: `ManifestInput`, `Manifest`, `Feedback`, `Recommendation`, `Question`,
