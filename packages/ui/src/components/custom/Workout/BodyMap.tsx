@@ -6,7 +6,6 @@ import { cn } from '../../../utils/cn'
 import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
-import { alpha } from '../../../utils/colors'
 import { getGlowShadow } from '../../../theme/elevation'
 import { useEasedValue } from './useEasedValue'
 import {
