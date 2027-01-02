@@ -60,7 +60,8 @@ const meta: Meta<typeof ChipGroup> = {
           'view with the next one peeking; `wrap` flows onto more rows. Every chip carries a 44px hit ' +
           'box that stops at its neighbour (TD-10). `isLoading` shows Skeleton capsules. Empty items ' +
           'render nothing; the caller shows EmptyState. No error state: the caller passes loaded ' +
-          'items and renders its own failure. `value={null}` shows none chosen yet. On a phone at a rack use `size="touch"` with ' +
+          'items and renders its own failure. For a choice that acts at once, such as sending an answer, use ' +
+          'Chips instead: an arrow key picks here. `value={null}` shows none chosen yet. On a phone at a rack use `size="touch"` with ' +
           '`variant="outline"`. Use the `fixture` control for the degenerate cases.',
       },
     },

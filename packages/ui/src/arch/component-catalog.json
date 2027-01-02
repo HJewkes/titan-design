@@ -13906,7 +13906,7 @@
           "description": "Uncontrolled starting value.",
           "name": "defaultValue",
           "required": false,
-          "type": "string"
+          "type": "string | number | null"
         },
         {
           "default": null,
@@ -13969,7 +13969,14 @@
           "description": "Controlled selected value.",
           "name": "value",
           "required": false,
-          "type": "string"
+          "type": "string | number | null"
+        },
+        {
+          "default": null,
+          "description": "Face of the chips that are not selected.",
+          "name": "variant",
+          "required": false,
+          "type": "ChipGroupVariant"
         }
       ],
       "purpose": "ChipGroup — a single-select filter row of chips, each with an optional count.",

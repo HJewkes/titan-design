@@ -25,6 +25,9 @@ const ROW_LIMIT: HitTargetLimit = { axis: 'horizontal', outset: 8 }
  * radio group: one chip is selected once a choice is made, arrow keys move the selection, and only the
  * selected chip is a Tab stop.
  *
+ * For a choice that acts at once, such as sending an answer, use `Chip`s instead: here an arrow
+ * key picks, and a key press must not send anything.
+ *
  * @example
  * <ChipGroup label="Kind" items={items} defaultValue="all" overflow="scroll" />
  */
