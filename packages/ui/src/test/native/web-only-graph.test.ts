@@ -1,0 +1,61 @@
+// A native app loads titan's source, so web-only code anywhere under a workout piece breaks it
+// there while every web test stays green. This follows each piece's imports as Metro would.
+import path from 'node:path'
+import { uiRoot } from '../tailwind-compile'
+import manifest from './native-pieces.json'
+import { readFacts, resolveNative, webOnlyUsesFrom } from './web-only-graph'
+
+const src = path.join(uiRoot, 'src')
+const entries = manifest.pieces.map((piece) => path.join(src, piece))
+
+describe('web-only code under the workout pieces', () => {
+  it('is only what native-pieces.json lists', () => {
+    const found = [...webOnlyUsesFrom(entries)]
+      .filter(([, uses]) => uses.length > 0)
+      .map(([file, uses]) => [path.relative(src, file).split(path.sep).join('/'), uses])
+    // Extra in `found`: draw it with react-native or `utils/svg`, or add a `.native` file. Use
+    // `guarded` only for code behind a Platform or feature check. Extra in the list: delete it.
+    expect(Object.fromEntries(found)).toEqual({ ...manifest.guarded, ...manifest.blocked })
+  })
+
+  it('is absent from everything the icons and LineChart load, guarded code aside', () => {
+    const converted = ['components/icons/index.ts', 'components/ui/charts/line-chart/LineChart.tsx']
+    const files = [...webOnlyUsesFrom(converted.map((piece) => path.join(src, piece))).keys()]
+    const blocked = Object.keys(manifest.blocked).map((file) => path.join(src, file))
+    expect(files.filter((file) => blocked.includes(file))).toEqual([])
+  })
+})
+
+describe('readFacts', () => {
+  const webOnly = (code: string) => readFacts('a.tsx', code).webOnly
+
+  it.each([
+    ['an element', 'const a = <div />', '<div>'],
+    ['a portal import', "import { createPortal } from 'react-dom'", 'react-dom'],
+    ['a portal require', "const p = require('react-dom')", 'react-dom'],
+    ['a document call', "document.addEventListener('keydown', f)", 'document'],
+    ['a DOM measurement', 'node.getBoundingClientRect()', 'getBoundingClientRect'],
+    ['a CSS transition', "const s = { transition: 'opacity 1s' }", 'css transition'],
+  ])('finds %s', (_name, code, use) => {
+    expect(webOnly(code)).toEqual([use])
+  })
+
+  it('passes components, types and a typeof check', () => {
+    expect(webOnly("const a = <Path d={d} />; const b = typeof document === 'undefined'")).toEqual(
+      []
+    )
+    expect(readFacts('a.ts', "import type { A } from './a'").imports).toEqual([])
+  })
+
+  it('follows re-exports as well as imports', () => {
+    expect(readFacts('a.ts', "export * from './a'; import { b } from './b'").imports).toEqual([
+      './a',
+      './b',
+    ])
+  })
+})
+
+it('resolves the native half of a split file', () => {
+  const importer = path.join(src, 'utils/svg/index.ts')
+  expect(path.basename(resolveNative(importer, './svg'))).toBe('svg.native.tsx')
+})

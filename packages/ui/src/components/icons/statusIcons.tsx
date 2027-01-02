@@ -1,3 +1,4 @@
+import { Path } from '../../utils/svg'
 import { SvgIcon, type IconProps } from './SvgIcon'
 
 /**
@@ -6,10 +7,7 @@ import { SvgIcon, type IconProps } from './SvgIcon'
  * live here rather than in `icons.tsx`; `mediaIcons.tsx` reuses it for the same reason.
  */
 export function StrokePaths({ paths }: { paths: readonly string[] }) {
-  return paths.map((d) => (
-    // eslint-disable-next-line titan/no-html-element -- SvgIcon is a web <svg>; its children follow until icons move to react-native-svg
-    <path key={d} d={d} />
-  ))
+  return paths.map((d) => <Path key={d} d={d} />)
 }
 
 /** A lucide `<circle cx="12" cy="12" r="10" />` as path data, so it can go through StrokePaths. */

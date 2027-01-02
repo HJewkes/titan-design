@@ -1,4 +1,4 @@
-// The painted layer of LineChart (TD-34 S4): one DOM `<svg aria-hidden>` and its text labels, drawn
+// The painted layer of LineChart (TD-34 S4): one `<Svg aria-hidden>` and its text labels, drawn
 // from the facet geometry only. No state and no handlers live here.
 import type { CSSProperties } from 'react'
 import { View } from 'react-native'
@@ -14,6 +14,7 @@ import {
   useChartEntrance,
   type EntranceState,
 } from '../kit/chartEntrance'
+import { Circle, G, Line, Path, Svg } from '../../../../utils/svg'
 import {
   gutterLabels,
   isDashed,
@@ -70,8 +71,7 @@ function SeriesMarks({ facet, index, stroke, entrance }: SeriesMarksProps) {
   return (
     <>
       {projected.paths.map((d, i) => (
-        // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-        <path
+        <Path
           key={i}
           data-testid="line-chart-path"
           d={d}
@@ -85,8 +85,7 @@ function SeriesMarks({ facet, index, stroke, entrance }: SeriesMarksProps) {
         />
       ))}
       {lonePoints(facet, index).map((point) => (
-        // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-        <circle
+        <Circle
           key={point.id}
           data-testid="line-chart-dot"
           cx={point.x}
@@ -105,8 +104,7 @@ function Swatches({ labels, x }: { labels: GutterLabel[]; x: number }) {
     <>
       {labels.map((label) =>
         label.stroke ? (
-          // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-          <line
+          <Line
             key={label.key}
             x1={x + SWATCH_START}
             x2={x + SWATCH_END}
@@ -133,8 +131,7 @@ interface ActiveMarkProps {
 function ActiveMark({ active, stroke, height, mode }: ActiveMarkProps) {
   return (
     <>
-      {/* eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1) */}
-      <line
+      <Line
         data-testid="line-chart-crosshair"
         x1={active.x}
         x2={active.x}
@@ -143,8 +140,7 @@ function ActiveMark({ active, stroke, height, mode }: ActiveMarkProps) {
         stroke={resolveColor('hairline-strong', mode)}
       />
       {active.y !== null && (
-        // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-        <circle
+        <Circle
           data-testid="line-chart-active-marker"
           cx={active.x}
           cy={active.y}
@@ -164,15 +160,13 @@ function PlotSvg(props: LinePlotProps & { gutter: GutterLabel[]; mode: ThemeMode
   const strokes = facet.geometry.series.map((s, i) => seriesStroke(s.series, i, mode))
   const activeIndex = facet.geometry.series.findIndex((s) => s.series.id === active?.seriesId)
   return (
-    // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-    <svg
+    <Svg
       aria-hidden
       width={width}
       height={height}
       viewBox={`0 0 ${String(width)} ${String(height)}`}
     >
-      {/* eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1) */}
-      <g transform={`translate(${String(frame.left)} ${String(frame.top)})`}>
+      <G transform={`translate(${String(frame.left)} ${String(frame.top)})`}>
         <Rules geometry={facet.geometry} mode={mode} />
         {strokes.map((stroke, index) => (
           <SeriesMarks
@@ -192,8 +186,8 @@ function PlotSvg(props: LinePlotProps & { gutter: GutterLabel[]; mode: ThemeMode
             mode={mode}
           />
         )}
-      </g>
-    </svg>
+      </G>
+    </Svg>
   )
 }
 

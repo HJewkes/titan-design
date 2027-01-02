@@ -66,23 +66,6 @@
     "svg": 1,
     "text": 3
   },
-  "src/components/icons/CheckMark.tsx": {
-    "path": 1
-  },
-  "src/components/icons/consoleIcons.tsx": {
-    "circle": 1,
-    "ellipse": 1,
-    "path": 7
-  },
-  "src/components/icons/icons.tsx": {
-    "circle": 7,
-    "path": 56,
-    "rect": 2
-  },
-  "src/components/icons/SvgIcon.tsx": {
-    "svg": 1,
-    "title": 1
-  },
   "src/components/ui/progress/Progress.tsx": {
     "circle": 2,
     "svg": 1

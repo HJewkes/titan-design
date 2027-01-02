@@ -15,6 +15,15 @@ All components use React Native primitives - never HTML elements directly:
 | `Image`      | `img`            |
 | `ScrollView` | scrollable `div` |
 
+SVG goes through `src/utils/svg` (`Svg`, `Path`, `Circle`, ...): the DOM element on web, react-native-svg
+on native. An element it lacks is added to both `svg.tsx` and `svg.native.tsx`.
+
+Where the two platforms need different code, put the native half beside the web file as `Name.native.tsx`;
+Metro picks it and the web build never sees it. The workout pieces a native app mounts are listed in
+`src/test/native/native-pieces.json`. A test follows their imports and fails on a new DOM element, DOM call,
+`react-dom` import or CSS transition. Once a piece draws natively, remove its files from `blocked` there and mount it in
+`src/test/native/native-render.native.test.tsx`.
+
 ### Styling: NativeWind v4 + Tailwind CSS
 
 - Style with Tailwind classes via `className` prop (compiled by NativeWind)

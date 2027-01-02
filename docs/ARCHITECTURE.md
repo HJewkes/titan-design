@@ -41,6 +41,7 @@ titan-design/
 ### Why React Native Primitives?
 
 React Native primitives (`View`, `Text`, `Pressable`) provide a unified API that compiles to:
+
 - **Web**: Standard HTML elements via `react-native-web`
 - **iOS/Android**: Native platform components
 
@@ -79,38 +80,38 @@ Complex components use the compound component pattern for flexibility:
 
 #### Props Conventions
 
-| Prop | Type | Purpose |
-|------|------|---------|
-| `variant` | `'solid' \| 'outline' \| 'ghost' \| 'link'` | Visual style |
-| `size` | `'sm' \| 'md' \| 'lg'` | Size variant |
-| `color` | `'primary' \| 'secondary' \| 'success' \| 'error' \| 'warning' \| 'info'` | Color scheme |
-| `isDisabled` | `boolean` | Disabled state |
-| `isLoading` | `boolean` | Loading state |
-| `onPress` | `() => void` | Press handler (RN convention) |
+| Prop         | Type                                                                      | Purpose                       |
+| ------------ | ------------------------------------------------------------------------- | ----------------------------- |
+| `variant`    | `'solid' \| 'outline' \| 'ghost' \| 'link'`                               | Visual style                  |
+| `size`       | `'sm' \| 'md' \| 'lg'`                                                    | Size variant                  |
+| `color`      | `'primary' \| 'secondary' \| 'success' \| 'error' \| 'warning' \| 'info'` | Color scheme                  |
+| `isDisabled` | `boolean`                                                                 | Disabled state                |
+| `isLoading`  | `boolean`                                                                 | Loading state                 |
+| `onPress`    | `() => void`                                                              | Press handler (RN convention) |
 
 #### Placement: Which Directory a Component Belongs In
 
 A tier is decided by what the component knows, not by how much it composes. Paths are under `packages/ui/src/`.
 
-| Directory | Holds |
-|-----------|-------|
-| `components/ui/<name>/` | Domain-free components of any size. Any product could render one without knowing another product's vocabulary. |
+| Directory                      | Holds                                                                                                                                             |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/ui/<name>/`        | Domain-free components of any size. Any product could render one without knowing another product's vocabulary.                                    |
 | `components/ui/charts/<name>/` | Domain-free charts. `d3-*` imports are legal only here (`titan/no-raw-composition`). Shared scales, geometry and motion live in `ui/charts/kit/`. |
-| `components/custom/<Family>/` | A domain family (`Workout`, `Fatigue`, `ActiveWork`). A prop, type or label names a domain concept. |
-| `components/shell/` | The domain-free application frame. `shell/<app>/` is one app's chrome and composes it. |
-| `lab/` | Unpublished exploration. Excluded from the published package. |
-| `hooks/`, `utils/` | Hooks and pure functions with no JSX. They never import `components/`. |
+| `components/custom/<Family>/`  | A domain family (`Workout`, `Fatigue`, `ActiveWork`). A prop, type or label names a domain concept.                                               |
+| `components/shell/`            | The domain-free application frame. `shell/<app>/` is one app's chrome and composes it.                                                            |
+| `lab/`                         | Unpublished exploration. Excluded from the published package.                                                                                     |
+| `hooks/`, `utils/`             | Hooks and pure functions with no JSX. They never import `components/`.                                                                            |
 
 To decide a new component's home, take the first match, top to bottom:
 
-| Question | Home |
-|----------|------|
-| Is it an exploration that must not publish? | `lab/<family>/` |
-| Does any prop, type or label name a domain concept (set, rep, mesocycle, initiative, fatigue)? | `components/custom/<Family>/` of that domain |
-| Does it know the app's own chrome (its routes, its brand, its page regions)? | `components/shell/`, or `shell/<app>/` if it names an app. A generic sidebar, rail, or band that takes its content as props (e.g. `Sidebar`) is `ui/`. |
-| Does it paint data marks from a scale? | `components/ui/charts/<name>/` |
-| Is it a hook or pure function with no JSX? | `hooks/` or `utils/` |
-| Otherwise | `components/ui/<name>/` |
+| Question                                                                                       | Home                                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Is it an exploration that must not publish?                                                    | `lab/<family>/`                                                                                                                                        |
+| Does any prop, type or label name a domain concept (set, rep, mesocycle, initiative, fatigue)? | `components/custom/<Family>/` of that domain                                                                                                           |
+| Does it know the app's own chrome (its routes, its brand, its page regions)?                   | `components/shell/`, or `shell/<app>/` if it names an app. A generic sidebar, rail, or band that takes its content as props (e.g. `Sidebar`) is `ui/`. |
+| Does it paint data marks from a scale?                                                         | `components/ui/charts/<name>/`                                                                                                                         |
+| Is it a hook or pure function with no JSX?                                                     | `hooks/` or `utils/`                                                                                                                                   |
+| Otherwise                                                                                      | `components/ui/<name>/`                                                                                                                                |
 
 If the component you want to compose sits in a higher tier, run the table on that component. If it lands lower, move it first.
 
@@ -169,14 +170,14 @@ See `packages/ui/TOKENS.md` for the full token reference.
 
 ### Token Naming Conventions
 
-| Category | Pattern | Example |
-|----------|---------|---------|
-| Brand | `brand-{role}` | `brand-primary`, `brand-secondary` |
-| Status | `status-{type}` | `status-success`, `status-error` |
-| Text | `text-{role}` | `text-primary`, `text-secondary` |
-| Surface | `surface-{level}` | `surface-base`, `surface-elevated` |
-| Background | `background-{role}` | `background-base`, `background-default` |
-| Border | `border-{strength}` | `border-default`, `border-subtle` |
+| Category    | Pattern               | Example                                  |
+| ----------- | --------------------- | ---------------------------------------- |
+| Brand       | `brand-{role}`        | `brand-primary`, `brand-secondary`       |
+| Status      | `status-{type}`       | `status-success`, `status-error`         |
+| Text        | `text-{role}`         | `text-primary`, `text-secondary`         |
+| Surface     | `surface-{level}`     | `surface-base`, `surface-elevated`       |
+| Background  | `background-{role}`   | `background-base`, `background-default`  |
+| Border      | `border-{strength}`   | `border-default`, `border-subtle`        |
 | Interactive | `interactive-{state}` | `interactive-hover`, `interactive-focus` |
 
 ### CSS Custom Properties
@@ -219,39 +220,39 @@ The `@storybook/react-native-web-vite` framework was chosen because:
 
 ```typescript
 // .storybook/main.ts
-import type { StorybookConfig } from '@storybook/react-native-web-vite'
+import type { StorybookConfig } from "@storybook/react-native-web-vite";
 
 const config: StorybookConfig = {
-  stories: ['../src/**/*.stories.@(ts|tsx)'],
-  addons: ['@storybook/addon-a11y', '@storybook/addon-docs'],
+  stories: ["../src/**/*.stories.@(ts|tsx)"],
+  addons: ["@storybook/addon-a11y", "@storybook/addon-docs"],
   framework: {
-    name: '@storybook/react-native-web-vite',
+    name: "@storybook/react-native-web-vite",
     options: {
       pluginReactOptions: {
-        jsxImportSource: 'nativewind',  // Critical for NativeWind v4
+        jsxImportSource: "nativewind", // Critical for NativeWind v4
       },
     },
   },
-}
+};
 ```
 
 ### Preview Configuration
 
 ```tsx
 // .storybook/preview.tsx
-import '../src/theme/global.css'  // Must import global CSS
+import "../src/theme/global.css"; // Must import global CSS
 
 const preview: Preview = {
   parameters: {
     backgrounds: {
-      default: 'dark',
+      default: "dark",
       values: [
-        { name: 'dark', value: '#111827' },
-        { name: 'light', value: '#FFFFFF' },
+        { name: "dark", value: "#111827" },
+        { name: "light", value: "#FFFFFF" },
       ],
     },
   },
-}
+};
 ```
 
 ## Testing Strategy
@@ -312,7 +313,7 @@ Every entry is built self-contained (`splitting: false`). The `exports` map in `
 - `react-native` >=0.72.0 (native; optional peer)
 - `react-native-web` >=0.19.0 (web; optional peer)
 - `nativewind` ^4.2.1 (optional peer)
-- `react-native-body-highlighter` >=3.0.0 and `react-native-svg` >=15.0.0 (optional peers, only for the `bodymap` subpath)
+- `react-native-body-highlighter` >=3.0.0 and `react-native-svg` >=15.0.0 (optional peers: on web only the `bodymap` subpath needs them; a native app needs `react-native-svg` for icons and charts)
 
 Icons are the package's own (`src/components/icons`), so no icon library is a peer dependency.
 
@@ -327,14 +328,14 @@ Icons are the package's own (`src/components/icons`), so no icon library is a pe
 
 This design system was created to provide a cross-platform alternative to MUI. Key differences:
 
-| MUI Concept | Titan Equivalent |
-|-------------|------------------|
-| `<Box>` | `<View>` |
-| `<Typography>` | `<Typography>` (custom) or `<Text>` |
-| `<Button>` | `<Button>` + `<ButtonText>` |
-| `<Paper>` | `<Card variant="elevated">` |
-| `sx` prop | `className` with Tailwind |
-| `theme.palette` | CSS custom properties |
+| MUI Concept     | Titan Equivalent                                 |
+| --------------- | ------------------------------------------------ |
+| `<Box>`         | `<View>`                                         |
+| `<Typography>`  | `<Typography>` (custom) or `<Text>`              |
+| `<Button>`      | `<Button>` + `<ButtonText>`                      |
+| `<Paper>`       | `<Card variant="elevated">`                      |
+| `sx` prop       | `className` with Tailwind                        |
+| `theme.palette` | CSS custom properties                            |
 | `useTheme` hook | `.light` class on `<html>` (dark is the default) |
 
 ## Future Considerations

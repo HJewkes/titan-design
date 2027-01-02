@@ -75,8 +75,9 @@ describe('no-html-element', () => {
       invalid('const a = <path d={d} />', 'svg', 'Path'),
       invalid('const a = <linearGradient id="g" />', 'svg', 'LinearGradient'),
       invalid('const a = <text>{label}</text>', 'svg', 'Text'),
-      // react-native-svg has no Title; the accessible name goes on the Svg.
-      invalid('const a = <title>{label}</title>', 'svg', 'an accessibilityLabel on Svg'),
+      invalid('const a = <title>{label}</title>', 'svg', 'Title'),
+      // react-native-svg has no Desc; the accessible name goes on the Svg.
+      invalid('const a = <desc>{label}</desc>', 'svg', 'an aria-label on Svg'),
     ],
   })
 })
@@ -104,12 +105,12 @@ describe('no-html-element under the real config', { timeout: 30_000 }, () => {
     ])
   })
 
-  it('names the react-native primitive, and the react-native-svg component', () => {
+  it('names the react-native primitive, and the utils/svg component', () => {
     expect(lintAt('src/components/ui/widget/Widget.tsx', html)[0].message).toContain(
       'Use View here'
     )
     expect(lintAt('src/components/ui/widget/Mark.tsx', svg)[1].message).toContain(
-      'Use Path from react-native-svg here'
+      'Use Path from `utils/svg` here'
     )
   })
 

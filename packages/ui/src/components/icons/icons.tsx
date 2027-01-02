@@ -1,3 +1,4 @@
+import { Circle, Path, Rect } from '../../utils/svg'
 import { SvgIcon, type IconProps } from './SvgIcon'
 
 export { SearchIcon, DatabaseIcon, ChartIcon } from './consoleIcons'
@@ -12,7 +13,7 @@ export { EllipsisIcon } from './navIcons'
 export function VoltrasMark({ size = 14, ...props }: IconProps) {
   return (
     <SvgIcon size={size} {...props}>
-      <path d="M12 2 22 12 12 22 2 12Z" />
+      <Path d="M12 2 22 12 12 22 2 12Z" />
     </SvgIcon>
   )
 }
@@ -23,7 +24,7 @@ export function VoltrasMark({ size = 14, ...props }: IconProps) {
 export function BluetoothIcon({ size = 18, ...props }: IconProps) {
   return (
     <SvgIcon size={size} {...props}>
-      <path d="M7 7 17 17 12 22 12 2 17 7 7 17" />
+      <Path d="M7 7 17 17 12 22 12 2 17 7 7 17" />
     </SvgIcon>
   )
 }
@@ -32,11 +33,11 @@ export function BluetoothIcon({ size = 18, ...props }: IconProps) {
 export function DumbbellIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="M14.4 14.4 9.6 9.6" />
-      <path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
-      <path d="m21.5 21.5-1.4-1.4" />
-      <path d="M3.9 3.9 2.5 2.5" />
-      <path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
+      <Path d="M14.4 14.4 9.6 9.6" />
+      <Path d="M18.657 21.485a2 2 0 1 1-2.829-2.828l-1.767 1.768a2 2 0 1 1-2.829-2.829l6.364-6.364a2 2 0 1 1 2.829 2.829l-1.768 1.767a2 2 0 1 1 2.828 2.829z" />
+      <Path d="m21.5 21.5-1.4-1.4" />
+      <Path d="M3.9 3.9 2.5 2.5" />
+      <Path d="M6.404 12.768a2 2 0 1 1-2.829-2.829l1.768-1.767a2 2 0 1 1-2.828-2.829l2.828-2.828a2 2 0 1 1 2.829 2.828l1.767-1.768a2 2 0 1 1 2.829 2.829z" />
     </SvgIcon>
   )
 }
@@ -55,7 +56,7 @@ export const STAR_ICON_BOX = { x: 1.998, y: 2, width: 20.002, height: 19.072 }
 export function StarIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d={STAR_ICON_PATH} />
+      <Path d={STAR_ICON_PATH} />
     </SvgIcon>
   )
 }
@@ -64,7 +65,7 @@ export function StarIcon(props: IconProps) {
 export function ActivityIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+      <Path d="M22 12h-4l-3 9L9 3l-3 9H2" />
     </SvgIcon>
   )
 }
@@ -73,9 +74,9 @@ export function ActivityIcon(props: IconProps) {
 export function HistoryIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-      <path d="M3 3v5h5" />
-      <path d="M12 7v5l4 2" />
+      <Path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+      <Path d="M3 3v5h5" />
+      <Path d="M12 7v5l4 2" />
     </SvgIcon>
   )
 }
@@ -84,9 +85,9 @@ export function HistoryIcon(props: IconProps) {
 export function LayersIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
-      <path d="m6.08 9.5-3.49 1.59a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59" />
-      <path d="m6.08 14.5-3.49 1.59a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59" />
+      <Path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" />
+      <Path d="m6.08 9.5-3.49 1.59a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59" />
+      <Path d="m6.08 14.5-3.49 1.59a1 1 0 0 0 0 1.81l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9a1 1 0 0 0 0-1.83l-3.5-1.59" />
     </SvgIcon>
   )
 }
@@ -95,10 +96,10 @@ export function LayersIcon(props: IconProps) {
 export function PersonStandingIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <circle cx="12" cy="5" r="1" />
-      <path d="m9 20 3-6 3 6" />
-      <path d="m6 8 6 2 6-2" />
-      <path d="M12 10v4" />
+      <Circle cx="12" cy="5" r="1" />
+      <Path d="m9 20 3-6 3 6" />
+      <Path d="m6 8 6 2 6-2" />
+      <Path d="M12 10v4" />
     </SvgIcon>
   )
 }
@@ -107,11 +108,11 @@ export function PersonStandingIcon(props: IconProps) {
 export function ScaleIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-      <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
-      <path d="M7 21h10" />
-      <path d="M12 3v18" />
-      <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
+      <Path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+      <Path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z" />
+      <Path d="M7 21h10" />
+      <Path d="M12 3v18" />
+      <Path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2" />
     </SvgIcon>
   )
 }
@@ -120,9 +121,9 @@ export function ScaleIcon(props: IconProps) {
 export function AlertTriangleIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-      <path d="M12 9v4" />
-      <path d="M12 17h.01" />
+      <Path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+      <Path d="M12 9v4" />
+      <Path d="M12 17h.01" />
     </SvgIcon>
   )
 }
@@ -131,8 +132,8 @@ export function AlertTriangleIcon(props: IconProps) {
 export function TrendingDownIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="M16 17h6v-6" />
-      <path d="m22 17-8.5-8.5-5 5L2 7" />
+      <Path d="M16 17h6v-6" />
+      <Path d="m22 17-8.5-8.5-5 5L2 7" />
     </SvgIcon>
   )
 }
@@ -141,8 +142,8 @@ export function TrendingDownIcon(props: IconProps) {
 export function TrendingUpIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="M16 7h6v6" />
-      <path d="m22 7-8.5 8.5-5-5L2 17" />
+      <Path d="M16 7h6v6" />
+      <Path d="m22 7-8.5 8.5-5-5L2 17" />
     </SvgIcon>
   )
 }
@@ -151,10 +152,10 @@ export function TrendingUpIcon(props: IconProps) {
 export function RepeatIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m17 2 4 4-4 4" />
-      <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
-      <path d="m7 22-4-4 4-4" />
-      <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+      <Path d="m17 2 4 4-4 4" />
+      <Path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+      <Path d="m7 22-4-4 4-4" />
+      <Path d="M21 13v1a4 4 0 0 1-4 4H3" />
     </SvgIcon>
   )
 }
@@ -163,8 +164,8 @@ export function RepeatIcon(props: IconProps) {
 export function CircleSlashIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <path d="m9 15 6-6" />
+      <Circle cx="12" cy="12" r="10" />
+      <Path d="m9 15 6-6" />
     </SvgIcon>
   )
 }
@@ -173,8 +174,8 @@ export function CircleSlashIcon(props: IconProps) {
 export function AwardIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" />
-      <circle cx="12" cy="8" r="6" />
+      <Path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526" />
+      <Circle cx="12" cy="8" r="6" />
     </SvgIcon>
   )
 }
@@ -183,9 +184,9 @@ export function AwardIcon(props: IconProps) {
 export function InfoIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <path d="M12 16v-4" />
-      <path d="M12 8h.01" />
+      <Circle cx="12" cy="12" r="10" />
+      <Path d="M12 16v-4" />
+      <Path d="M12 8h.01" />
     </SvgIcon>
   )
 }
@@ -199,9 +200,9 @@ export function InfoIcon(props: IconProps) {
 export function TargetIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <circle cx="12" cy="12" r="6" />
-      <circle cx="12" cy="12" r="2" />
+      <Circle cx="12" cy="12" r="10" />
+      <Circle cx="12" cy="12" r="6" />
+      <Circle cx="12" cy="12" r="2" />
     </SvgIcon>
   )
 }
@@ -210,8 +211,8 @@ export function TargetIcon(props: IconProps) {
 export function EqualIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="M5 9h14" />
-      <path d="M5 15h14" />
+      <Path d="M5 9h14" />
+      <Path d="M5 15h14" />
     </SvgIcon>
   )
 }
@@ -220,8 +221,8 @@ export function EqualIcon(props: IconProps) {
 export function ChevronsDownIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m7 6 5 5 5-5" />
-      <path d="m7 13 5 5 5-5" />
+      <Path d="m7 6 5 5 5-5" />
+      <Path d="m7 13 5 5 5-5" />
     </SvgIcon>
   )
 }
@@ -230,7 +231,7 @@ export function ChevronsDownIcon(props: IconProps) {
 export function ChevronLeftIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m15 18-6-6 6-6" />
+      <Path d="m15 18-6-6 6-6" />
     </SvgIcon>
   )
 }
@@ -239,7 +240,7 @@ export function ChevronLeftIcon(props: IconProps) {
 export function ChevronRightIcon(props: IconProps) {
   return (
     <SvgIcon {...props}>
-      <path d="m9 18 6-6-6-6" />
+      <Path d="m9 18 6-6-6-6" />
     </SvgIcon>
   )
 }
@@ -253,7 +254,7 @@ export function ChevronRightIcon(props: IconProps) {
 export function HeadphonesIcon({ size = 14, ...props }: IconProps) {
   return (
     <SvgIcon size={size} {...props}>
-      <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+      <Path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
     </SvgIcon>
   )
 }
@@ -262,10 +263,10 @@ export function HeadphonesIcon({ size = 14, ...props }: IconProps) {
 export function KanbanIcon({ size = 14, ...props }: IconProps) {
   return (
     <SvgIcon size={size} {...props}>
-      <rect width="18" height="18" x="3" y="3" rx="2" />
-      <path d="M8 7v7" />
-      <path d="M12 7v4" />
-      <path d="M16 7v9" />
+      <Rect width="18" height="18" x="3" y="3" rx="2" />
+      <Path d="M8 7v7" />
+      <Path d="M12 7v4" />
+      <Path d="M16 7v9" />
     </SvgIcon>
   )
 }
@@ -274,12 +275,12 @@ export function KanbanIcon({ size = 14, ...props }: IconProps) {
 export function BotIcon({ size = 14, ...props }: IconProps) {
   return (
     <SvgIcon size={size} {...props}>
-      <path d="M12 8V4H8" />
-      <rect width="16" height="12" x="4" y="8" rx="2" />
-      <path d="M2 14h2" />
-      <path d="M20 14h2" />
-      <path d="M15 13v2" />
-      <path d="M9 13v2" />
+      <Path d="M12 8V4H8" />
+      <Rect width="16" height="12" x="4" y="8" rx="2" />
+      <Path d="M2 14h2" />
+      <Path d="M20 14h2" />
+      <Path d="M15 13v2" />
+      <Path d="M9 13v2" />
     </SvgIcon>
   )
 }
@@ -288,9 +289,9 @@ export function BotIcon({ size = 14, ...props }: IconProps) {
 export function BrainIcon({ size = 14, ...props }: IconProps) {
   return (
     <SvgIcon size={size} {...props}>
-      <path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
-      <path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
-      <path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
+      <Path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z" />
+      <Path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z" />
+      <Path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4" />
     </SvgIcon>
   )
 }

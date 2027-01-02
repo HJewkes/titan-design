@@ -1,0 +1,81 @@
+{
+  "pieces": [
+    "components/icons/index.ts",
+    "components/ui/carousel/Carousel.tsx",
+    "components/ui/charts/line-chart/LineChart.tsx",
+    "components/ui/tooltip/index.ts",
+    "components/custom/Workout/BodyMap.tsx",
+    "components/custom/Workout/BodyweightGoalCard.tsx",
+    "components/custom/Workout/ExerciseCard.tsx",
+    "components/custom/Workout/GoalCard.tsx",
+    "components/custom/Workout/GoalLiftCard.tsx",
+    "components/custom/Workout/GoalMilestoneTile.tsx",
+    "components/custom/Workout/GoalMuscleCard.tsx",
+    "components/custom/Workout/GoalPriorityIndex.tsx",
+    "components/custom/Workout/GoalTrajectoryChart.tsx",
+    "components/custom/Workout/MesoCard.tsx",
+    "components/custom/Workout/PrHistoryModal.tsx",
+    "components/custom/Workout/PrimaryGoalCard.tsx",
+    "components/custom/Workout/ProgramPlanningPage.tsx",
+    "components/custom/Workout/RestTimer.tsx",
+    "components/custom/Workout/SessionRail.tsx",
+    "components/custom/Workout/SessionsGoalCard.tsx",
+    "components/custom/Workout/SetStrip.tsx",
+    "components/custom/Workout/StrengthTrendChart.tsx",
+    "components/custom/Workout/VolumeLandmarkBar.tsx",
+    "components/custom/Workout/WeekRow.tsx",
+    "components/custom/Workout/WorkoutCard.tsx"
+  ],
+  "guarded": {
+    "components/custom/Workout/goalTrajectoryTargets.ts": ["window"],
+    "components/ui/carousel/Carousel.tsx": ["querySelectorAll"],
+    "components/ui/charts/kit/chartEntrance.ts": ["css transformBox", "css transition"],
+    "components/ui/tooltip/TipTrigger.tsx": ["document"],
+    "components/ui/tooltip/useHoverFocusState.ts": ["document"],
+    "components/ui/tooltip/usePortalPosition.ts": ["getBoundingClientRect"],
+    "hooks/usePrefersReducedMotion.ts": ["window"]
+  },
+  "blocked": {
+    "components/custom/Workout/GoalTrajectoryBand.tsx": [
+      "<clipPath>",
+      "<defs>",
+      "<g>",
+      "<linearGradient>",
+      "<path>",
+      "<rect>",
+      "<stop>"
+    ],
+    "components/custom/Workout/GoalTrajectoryCalibrating.tsx": [
+      "<defs>",
+      "<path>",
+      "<pattern>",
+      "<rect>"
+    ],
+    "components/custom/Workout/GoalTrajectoryMini.tsx": [
+      "<circle>",
+      "<g>",
+      "<line>",
+      "<path>",
+      "<rect>",
+      "<svg>"
+    ],
+    "components/custom/Workout/GoalTrajectoryPlot.tsx": [
+      "<circle>",
+      "<clipPath>",
+      "<defs>",
+      "<feDropShadow>",
+      "<filter>",
+      "<g>",
+      "<line>",
+      "<linearGradient>",
+      "<path>",
+      "<rect>",
+      "<stop>",
+      "<svg>",
+      "<text>"
+    ],
+    "components/custom/Workout/GoalTrajectoryWeekTips.tsx": ["querySelector"],
+    "components/custom/Workout/goalTrajectoryMotion.ts": ["css transformBox", "css transition"],
+    "components/ui/progress/Progress.tsx": ["<circle>", "<svg>", "css transition"]
+  }
+}
