@@ -4632,6 +4632,38 @@
     {
       "composes": [],
       "family": "custom/Workout",
+      "file": "packages/ui/src/components/custom/Workout/DayStrip.tsx",
+      "name": "DayStrip",
+      "props": [
+        {
+          "default": null,
+          "description": "Additional className on the row.",
+          "name": "className",
+          "required": false,
+          "type": "string"
+        },
+        {
+          "default": null,
+          "description": "The days, in order.",
+          "name": "days",
+          "required": true,
+          "type": "readonly DayStripDay[]"
+        }
+      ],
+      "purpose": "DayStrip — the days of one week side by side: a coloured edge for how each day's workout stands, its name, and a press that opens it.",
+      "sources": {
+        "props": "packages/ui/src/components/custom/Workout/DayStrip.tsx",
+        "status": "packages/ui/src/components/custom/Workout/DayStrip.stories.tsx"
+      },
+      "status": "candidate",
+      "storyIds": [
+        "custom-workout-daystrip--default"
+      ],
+      "tier": "atom"
+    },
+    {
+      "composes": [],
+      "family": "custom/Workout",
       "file": "packages/ui/src/components/custom/Workout/DeviationBar.tsx",
       "name": "DeviationBar",
       "props": [
