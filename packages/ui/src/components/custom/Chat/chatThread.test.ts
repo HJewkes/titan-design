@@ -11,6 +11,46 @@ function rowSummary(messages: ChatMessage[]) {
   })
 }
 
+/**
+ * Characters `plainText` reads through `charCodeAt` and `slice`, which is how the Prose scanners
+ * read their input. A count, unlike a timing, is the same on every machine.
+ */
+function charsRead(markdown: string): number {
+  const { charCodeAt, slice } = String.prototype
+  let reads = 0
+  String.prototype.charCodeAt = function (this: string, index: number) {
+    reads++
+    return charCodeAt.call(this, index)
+  }
+  String.prototype.slice = function (this: string, start?: number, end?: number) {
+    const out = slice.call(this, start, end)
+    reads += out.length
+    return out
+  }
+  try {
+    plainText(markdown)
+  } finally {
+    Object.assign(String.prototype, { charCodeAt, slice })
+  }
+  return reads
+}
+
+/** Fixed literals, about 1.5 times the measured count: one derived from `n` would pass a rescan. */
+const UNCLOSED_READS_PER_CHAR = 8
+const PADDED_READS_PER_CHAR = 10
+/** Doubling the input may at most double the reads, plus slack for fixed overhead. */
+const DOUBLING_SLACK = 2.2
+
+function expectLinearReads(body: (n: number) => string, perChar: number) {
+  const small = body(4_000)
+  const large = body(8_000)
+  const smallReads = charsRead(small)
+  const largeReads = charsRead(large)
+  expect(largeReads).toBeLessThanOrEqual(DOUBLING_SLACK * smallReads)
+  expect(smallReads).toBeLessThanOrEqual(perChar * small.length)
+  expect(largeReads).toBeLessThanOrEqual(perChar * large.length)
+}
+
 describe('buildThreadRows', () => {
   it('opens each calendar day with a day row and starts a run on every new day', () => {
     expect(rowSummary(COACH_THREAD)).toEqual([
@@ -141,25 +181,24 @@ describe('plainText', () => {
   })
 
   it('stays linear on unclosed markup', () => {
-    const started = performance.now()
-    plainText('[a('.repeat(80_000) + '**a'.repeat(80_000) + '`a'.repeat(80_000))
-    // A quadratic scan of these 640k characters takes seconds; 1s leaves headroom for a loaded CI runner.
-    expect(performance.now() - started).toBeLessThan(1000)
+    expectLinearReads(
+      (n) => '[a('.repeat(n) + '**a'.repeat(n) + '`a'.repeat(n),
+      UNCLOSED_READS_PER_CHAR
+    )
   })
 
   it('stays linear on block lines padded with a long whitespace run', () => {
-    const pad = ' \t'.repeat(40_000)
-    const body = [
-      `::: tip a${pad}a`,
-      `\`\`\`${pad}a b`,
-      `# Title${pad}x`,
-      `::: tip${pad}`,
-      ':::',
-      `- ${pad}x\ry`,
-      `1. ${pad}x y`,
-    ].join('\n')
-    const started = performance.now()
-    plainText(body)
-    expect(performance.now() - started).toBeLessThan(1000)
+    expectLinearReads((n) => {
+      const pad = ' \t'.repeat(n)
+      return [
+        `::: tip a${pad}a`,
+        `\`\`\`${pad}a b`,
+        `# Title${pad}x`,
+        `::: tip${pad}`,
+        ':::',
+        `- ${pad}x\ry`,
+        `1. ${pad}x y`,
+      ].join('\n')
+    }, PADDED_READS_PER_CHAR)
   })
 })
