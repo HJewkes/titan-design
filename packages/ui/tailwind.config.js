@@ -64,6 +64,25 @@ const controlHeights = Object.fromEntries(
   CONTROL_HEIGHT_KEYS.map((key) => [key, `var(--size-${key})`])
 )
 
+const webFonts = {
+  sans: ['var(--font-family-sans)', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+  body: ['var(--font-family-body)', 'sans-serif'],
+  heading: ['var(--font-family-heading)', 'sans-serif'],
+  mono: ['var(--font-family-mono)', 'monospace'],
+}
+
+// React Native takes one plain name: a list, or the quotes inside the variable, matches no font and
+// the phone falls back to its own. `native-fonts.test.ts` holds these to the variables.
+const nativeFonts = {
+  sans: ['Inter'],
+  body: ['Nunito Sans'],
+  heading: ['Space Grotesk'],
+  mono: ['JetBrains Mono'],
+}
+
+// Set by NativeWind's Metro plugin to the platform it bundles; its own preset reads it the same way.
+const isNativeBuild = !['', 'web'].includes(process.env.NATIVEWIND_OS ?? '')
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
@@ -360,12 +379,7 @@ module.exports = {
           text: 'var(--color-avatar-text)',
         },
       },
-      fontFamily: {
-        sans: ['var(--font-family-sans)', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        body: ['var(--font-family-body)', 'sans-serif'],
-        heading: ['var(--font-family-heading)', 'sans-serif'],
-        mono: ['var(--font-family-mono)', 'monospace'],
-      },
+      fontFamily: isNativeBuild ? nativeFonts : webFonts,
       fontSize: {
         // Micro steps. `2xs` carries a paired line-height like the rest of the
         // scale (Typography's microLabel needs it); `3xs` is bare because a pill
