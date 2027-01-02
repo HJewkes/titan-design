@@ -4,7 +4,9 @@ import { resolveColor } from '../../../../theme/resolve-color'
 import { categoricalPalette } from '../../../../theme/tokens/primitives'
 import type { ThemeMode } from '../../../../theme/tokens/semantic'
 import type { TooltipPlacement } from '../../tooltip'
-import type { LineSeries, ProjectedPoint, ProjectedSeries } from './types'
+import { thinLabels } from '../kit/thinMath'
+import { toNumber } from './line-chart-model'
+import type { LineGeometry, LineSeries, LineTick, ProjectedPoint, ProjectedSeries } from './types'
 import type { LineChartFacet } from './useLineChart'
 
 /** Where the plot sits inside the chart box, in px. `right` is the label gutter. */
@@ -129,6 +131,22 @@ export function gutterLabels(
     ]
   })
   return spreadLabels([...rules, ...ends], LABEL_HEIGHT, geometry.height)
+}
+
+/**
+ * The x labels, at least `gap` px apart. Round dates can fall so far apart that one or none is
+ * left, which says nothing about the span; the first and the last reading are labelled then.
+ */
+export function xAxisLabels(geometry: LineGeometry, gap: number): LineTick[] {
+  const thin = (ticks: LineTick[]) => thinLabels(ticks, (tick) => tick.position, gap)
+  const round = thin(geometry.xTicks)
+  if (round.length > 1) return round
+  const readings = geometry.series
+    .flatMap((s) => s.points)
+    .map((p) => ({ value: toNumber(p.point.x), position: p.x }))
+    .sort((a, b) => a.position - b.position)
+  const ends = thin([...readings.slice(0, 1), ...readings.slice(1).slice(-1)])
+  return ends.length > round.length ? ends : round
 }
 
 /** An active point nearer the top than this shows its readout below, where there is room. */

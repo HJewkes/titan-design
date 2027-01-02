@@ -305,6 +305,32 @@ describe('LineChart rules and gutter', () => {
     expect(gridlineEnd(container)).toBeLessThan(WIDTH - Y_GUTTER - EDGE_PAD)
   })
 
+  const daysFrom = (start: string, days: number[]): LineSeries[] => [
+    {
+      id: 'load',
+      label: 'Load',
+      points: days.map((day, i) => ({ x: new Date(Date.parse(start) + day * 86_400_000), y: i })),
+    },
+  ]
+  const xLabels = () => screen.queryAllByTestId('line-chart-x-label').map((n) => n.textContent)
+
+  it.each([
+    ['a year on a narrow plot', 480, '2026-08-20T12:00Z', [0, 200, 403], ['Aug 20', 'Sep 27']],
+    ['a month', 480, '2026-01-12T12:00Z', [0, 20, 34], ['Jan 12', 'Feb 15']],
+  ])('labels the first and the last reading over %s', (_name, width, start, days, expected) => {
+    renderTwoSeries({ series: daysFrom(start, days), xScale: 'time', width })
+    expect(xLabels()).toEqual(expected)
+  })
+
+  it('keeps round dates when two or more fit', () => {
+    renderTwoSeries({
+      series: daysFrom('2026-01-12T12:00Z', [0, 180]),
+      xScale: 'time',
+      width: 1000,
+    })
+    expect(xLabels()).toEqual(['Feb 1', 'Mar 1', 'Apr 1', 'May 1', 'Jun 1', 'Jul 1'])
+  })
+
   it('has ticks on a normal domain, and paints a label for them', () => {
     const { series, xScale, referenceLines } = byName('Default')
     const geometry = projectSeries(series.map(cleanSeries), {

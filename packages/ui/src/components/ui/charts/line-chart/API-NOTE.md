@@ -93,7 +93,8 @@ coordinate is finite and inside the plot. No segment bridges a null or a `segmen
 Decimation keeps the global extremes. No facet holds more than six series.
 
 `thinLabels` keeps only the first label when the first and last are closer than the label gap, so no
-slice may promise that both ends are always labelled.
+slice may promise that both ends are always labelled. When round dates leave fewer than two x labels,
+`xAxisLabels` labels the first and the last reading instead, unless those are closer than the gap.
 
 ## Primitives composed
 
