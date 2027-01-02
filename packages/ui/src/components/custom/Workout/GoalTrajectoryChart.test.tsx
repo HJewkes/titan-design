@@ -586,9 +586,9 @@ describe('GoalTrajectoryChart outcome statuses', () => {
     { weekIndex: 2, value: 178 },
   ]
 
-  function lineStrokeFor(status: GoalTrajectoryStatus): string | null {
+  function lineStrokeFor(status: GoalTrajectoryStatus, readings = shortOfIt): string | null {
     const { unmount } = render(
-      <GoalTrajectoryChart {...baseProps} actuals={shortOfIt} status={status} />
+      <GoalTrajectoryChart {...baseProps} actuals={readings} status={status} />
     )
     const stroke = screen.getByTestId('goal-trajectory-chart-actual-line').getAttribute('stroke')
     unmount()
@@ -602,7 +602,10 @@ describe('GoalTrajectoryChart outcome statuses', () => {
 
   it('mutes a missed goal, whatever the readings reached', () => {
     expect(outcomeReach('missed')).toBe('short')
-    expect(lineStrokeFor('missed')).toBe(dark['text-tertiary'])
+    for (const last of [178, baseProps.committed, baseProps.committed + 5]) {
+      const readings = [...shortOfIt, { weekIndex: 3, value: last }]
+      expect(lineStrokeFor('missed', readings)).toBe(dark['text-tertiary'])
+    }
   })
 
   it('names them in the accessible summary', () => {

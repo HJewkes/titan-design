@@ -28,12 +28,7 @@ export type {
   GoalTrajectoryStatus,
   GoalTrajectoryWeek,
 } from './GoalTrajectoryChartGeometry'
-export {
-  REACH_STATUS,
-  WALL_BREAKPOINT,
-  outcomeReach,
-  trajectoryReach,
-} from './goalTrajectoryChartModel'
+export { WALL_BREAKPOINT, outcomeReach, trajectoryReach } from './goalTrajectoryChartModel'
 
 export interface GoalTrajectoryChartProps extends ViewProps {
   /** Expected band per planned week. `low` is the committed edge, `high` the stretch edge. */
