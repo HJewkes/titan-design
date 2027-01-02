@@ -56,11 +56,7 @@ const positives: [string, string, RegExp, Story?][] = [
     'caps-label-looks',
     /^column header 14px is larger than body cell text 12px$/,
   ],
-  [
-    'tf-under',
-    'text-floor',
-    /^8\.5px text under the 10px floor \(error tier\)$/,
-  ],
+  ['tf-under', 'text-floor', /^8\.5px text under the 10px floor \(error tier\)$/],
   [
     'sz-five',
     'sizes-per-component',
@@ -95,11 +91,7 @@ const positives: [string, string, RegExp, Story?][] = [
     'line-style-budget',
     /^one line has 3 colours #111827, #6b7280, #2563eb \(limit 2\)$/,
   ],
-  [
-    'rm-long',
-    'readable-measure',
-    /^wrapped text averages 112 characters per line \(limit 90\)$/,
-  ],
+  ['rm-long', 'readable-measure', /^wrapped text averages 112 characters per line \(limit 90\)$/],
 ]
 
 for (const width of WIDTHS) {
