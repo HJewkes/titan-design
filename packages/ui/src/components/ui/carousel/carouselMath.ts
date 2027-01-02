@@ -12,7 +12,7 @@ export interface SlideGeometry {
   maxOffset: number
   /** Content inset at both ends, so a centred first and last slide can reach the middle. */
   padding: number
-  /** Extra room after the last slide, so a capped slide can still reach the leading edge. */
+  /** Extra room after the last slide, so it can still reach the leading edge. */
   trailing: number
   align: SlideAlign
 }
@@ -46,8 +46,8 @@ export function slideGeometry({
   const slideWidth = Math.max(0, Math.min(room, maxSlideWidth ?? Infinity))
   const step = slideWidth + gap
   const padding = align === 'center' ? Math.max(0, (viewport - slideWidth) / 2) : 0
-  // Several capped slides fit in one view; without this the last few could not be lined up at all.
-  const trailing = align === 'start' && slideWidth < room ? viewport - slideWidth : 0
+  // A slide is always narrower than the view, so without this the last slot stops short of the edge.
+  const trailing = align === 'start' && count > 1 ? viewport - slideWidth : 0
   const contentWidth = count * slideWidth + Math.max(0, count - 1) * gap + 2 * padding + trailing
   const maxOffset = Math.max(0, contentWidth - viewport)
   return { slideWidth, step, maxOffset, padding, trailing, align }
@@ -59,24 +59,14 @@ export function clampIndex(index: number, count: number): number {
   return Math.min(count - 1, Math.max(0, Math.round(index)))
 }
 
-/** The scroll offset that shows `index` at the leading edge, or the end of the content. */
+/** The scroll offset that rests `index` where `align` puts it. */
 export function offsetForIndex(index: number, count: number, geometry: SlideGeometry): number {
   return Math.min(clampIndex(index, count) * geometry.step, geometry.maxOffset)
 }
 
-/** Within this many px of the end, the last slide is the current one. */
-const END_TOLERANCE_PX = 1
-
-/**
- * The slide an offset shows: the nearest slide start, except that the end of
- * the content always means the last slide (it cannot reach the leading edge).
- */
+/** The slide an offset shows: the one whose resting offset is nearest. */
 export function indexAtOffset(offset: number, count: number, geometry: SlideGeometry): number {
   if (count <= 1 || geometry.step <= 0) return 0
-  const lastStart = (count - 1) * geometry.step
-  if (geometry.maxOffset < lastStart && offset >= geometry.maxOffset - END_TOLERANCE_PX) {
-    return count - 1
-  }
   return clampIndex(offset / geometry.step, count)
 }
 

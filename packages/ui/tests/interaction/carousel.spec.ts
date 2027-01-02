@@ -76,6 +76,53 @@ for (const args of ['align:start', 'align:start;maxSlideWidth:160']) {
   })
 }
 
+/** Track, frame by frame, how close the copy of a slide gets to the viewport's left edge. */
+async function watchCopyStart(page: Page, name: string): Promise<() => Promise<number>> {
+  await page.evaluate((value) => {
+    const w = window as unknown as { __copyStart: number }
+    w.__copyStart = Infinity
+    const left = (id: string) =>
+      document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().left ?? Infinity
+    const sample = () => {
+      const distance = Math.abs(left(`carousel-clone-${value}`) - left('carousel-viewport'))
+      w.__copyStart = Math.min(w.__copyStart, distance)
+      requestAnimationFrame(sample)
+    }
+    sample()
+  }, name)
+  return () => page.evaluate(() => (window as unknown as { __copyStart: number }).__copyStart)
+}
+
+for (const args of ['align:start', 'align:start;maxSlideWidth:160']) {
+  test(`${args} wraps forward onto the first card without a sideways jump`, async ({ page }) => {
+    await openDefault(page, args)
+    await page.getByRole('button', { name: 'Previous slide' }).click()
+    await expect.poll(() => slideStart(page, 'Cable chest press')).toBeLessThan(1)
+    await page.waitForTimeout(500)
+
+    const closestCopyStart = await watchCopyStart(page, 'Bench press')
+    await page.getByRole('button', { name: 'Next slide' }).click()
+    await expect.poll(() => slideStart(page, 'Bench press')).toBeLessThan(1)
+    await expect(page.getByTestId('carousel-position')).toHaveText('1 of 9')
+    expect(await closestCopyStart()).toBeLessThan(1)
+  })
+}
+
+for (const [args, count, last] of [
+  ['align:start;loop:!false;count:3', 3, 'Romanian deadlift'],
+  ['align:start;count:2', 2, 'Back squat'],
+] as const) {
+  test(`${args} rests the last card on the left edge with no copies`, async ({ page }) => {
+    await openDefault(page, args)
+    for (let index = 1; index < count; index += 1) {
+      await page.getByRole('button', { name: 'Next slide' }).click()
+      await page.waitForTimeout(600)
+    }
+    await expect(page.getByTestId('carousel-position')).toHaveText(`${count} of ${count}`)
+    await expect.poll(() => slideStart(page, last)).toBeLessThan(1)
+  })
+}
+
 const DRAG_STORY = 'components-molecules-carousel-interactions--drag-playground'
 const LOOP_STORY = 'components-molecules-carousel-interactions--drag-playground-looping'
 const CONTROLLED_STORY = 'components-molecules-carousel-interactions--controlled-ignoring-changes'

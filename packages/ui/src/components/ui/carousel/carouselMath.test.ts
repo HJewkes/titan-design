@@ -29,7 +29,7 @@ describe('slideGeometry', () => {
 
     expect(geometry.slideWidth).toBe(254)
     expect(geometry.step).toBe(266)
-    expect(geometry.maxOffset).toBe(9 * 254 + 8 * 12 - 290)
+    expect(geometry.maxOffset).toBe(8 * 266)
   })
 
   it('gives a single slide the whole viewport and no scroll range', () => {
@@ -69,7 +69,7 @@ describe('indexAtOffset and offsetForIndex', () => {
     expect(indexAtOffset(266 * 3 + 20, 9, nine)).toBe(3)
   })
 
-  it('treats the end of the content as the last slide, which cannot reach the leading edge', () => {
+  it('rests the last slide at the end of the content', () => {
     expect(offsetForIndex(8, 9, nine)).toBe(nine.maxOffset)
     expect(indexAtOffset(nine.maxOffset, 9, nine)).toBe(8)
   })
@@ -88,6 +88,23 @@ const phoneGeometry = fc.record({
 })
 
 describe('properties', () => {
+  it('every slide can reach its resting place, whatever the alignment or cap', () => {
+    const aligned = fc.record({
+      align: fc.constantFrom('start' as const, 'center' as const),
+      maxSlideWidth: fc.option(fc.integer({ min: 80, max: 900 }), { nil: undefined }),
+    })
+    fcAssert(
+      fc.property(phoneGeometry, aligned, (input, options) => {
+        const geometry = slideGeometry({ ...input, ...options })
+        for (let index = 0; index < input.count; index += 1) {
+          const offset = offsetForIndex(index, input.count, geometry)
+          expect(offset).toBeCloseTo(index * geometry.step, 6)
+          expect(indexAtOffset(offset, input.count, geometry)).toBe(index)
+        }
+      })
+    )
+  })
+
   it('an uncapped slide at its own offset reads back as itself', () => {
     fcAssert(
       fc.property(phoneGeometry, fc.nat(), (input, raw) => {
@@ -242,18 +259,13 @@ describe('a hint on both sides', () => {
 })
 
 describe('slides lined up with the left edge', () => {
-  it('lets every capped slide reach the edge, though several fit in one view', () => {
-    const wide = { viewportWidth: 780, peek: 12, gap: 12, maxSlideWidth: 240 }
-    const geometry = slideGeometry({ ...wide, count: 9, align: 'start' })
-    for (let index = 0; index < 9; index += 1) {
-      const offset = offsetForIndex(index, 9, geometry)
-      expect(offset).toBe(index * geometry.step)
-      expect(indexAtOffset(offset, 9, geometry)).toBe(index)
-    }
+  it('leaves the rest of the view free after the last slide', () => {
+    expect(slideGeometry({ ...PHONE, count: 9, align: 'start' }).trailing).toBe(290 - 254)
   })
 
-  it('adds no room after the last slide when one slide fills the view', () => {
-    expect(slideGeometry({ ...PHONE, count: 9, align: 'start' }).trailing).toBe(0)
+  it('adds no room after a single slide', () => {
+    const capped = { ...PHONE, count: 1, maxSlideWidth: 160 }
+    expect(slideGeometry({ ...capped, align: 'start' }).trailing).toBe(0)
   })
 })
 
