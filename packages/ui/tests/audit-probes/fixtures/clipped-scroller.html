@@ -2,19 +2,39 @@
 <html>
   <head>
     <style>
-      body { margin: 0; font: 14px/20px sans-serif; }
-      .box { width: 200px; height: 40px; white-space: nowrap; margin-bottom: 8px; }
-      .scroll { overflow-x: auto; overflow-y: hidden; }
-      .auto { overflow: scroll; }
-      .hidden { overflow: hidden; }
-      span { display: inline-block; }
-      .wide { width: 180px; }
+      body {
+        margin: 0;
+        font: 14px/20px sans-serif;
+      }
+      .box {
+        width: 200px;
+        height: 40px;
+        white-space: nowrap;
+        margin-bottom: 8px;
+      }
+      .scroll {
+        overflow-x: auto;
+        overflow-y: hidden;
+      }
+      .auto {
+        overflow: scroll;
+      }
+      .hidden {
+        overflow: hidden;
+      }
+      span {
+        display: inline-block;
+      }
+      .wide {
+        width: 180px;
+      }
     </style>
   </head>
   <body>
     <div id="storybook-root">
       <div class="box scroll" data-testid="scroller">
-        <span class="wide">First item</span><span class="wide">Second item</span><span class="wide">Third item</span>
+        <span class="wide">First item</span><span class="wide">Second item</span
+        ><span class="wide">Third item</span>
       </div>
       <div class="box auto" data-testid="scroller-both">
         <span class="wide">Fourth item</span><span class="wide">Fifth item</span>
