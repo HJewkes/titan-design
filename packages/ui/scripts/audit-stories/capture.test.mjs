@@ -108,6 +108,32 @@ describe('summarise under --sweep', () => {
       'BLOCKER page-overflow components-molecules-button--default [320-400,1200 dark] html :: by 12px',
     ])
   })
+
+  const sweptLine = (widthsByTheme) => {
+    const overflow = blocker('page-overflow', 'html')
+    const entries = [320, 360, 400, 440, 1200].flatMap((width) =>
+      Object.entries(widthsByTheme).map(([theme, widths]) =>
+        frame({ width, theme, blockers: widths.includes(width) ? [overflow] : [] })
+      )
+    )
+    return summarise(entries, 30, [], true).split('\n')[0]
+  }
+
+  it('prints each theme with its own width ranges when the themes differ', () => {
+    const line = sweptLine({ dark: [320, 360, 400], light: [1200] })
+
+    expect(line).toBe(
+      'BLOCKER page-overflow components-molecules-button--default [320-400 dark; 1200 light] html :: by 12px'
+    )
+  })
+
+  it('prints the ranges once when every theme shares them', () => {
+    const line = sweptLine({ dark: [320, 360, 1200], light: [320, 360, 1200] })
+
+    expect(line).toBe(
+      'BLOCKER page-overflow components-molecules-button--default [320-360,1200 dark light] html :: by 12px'
+    )
+  })
 })
 
 describe('summarise line cap', () => {
