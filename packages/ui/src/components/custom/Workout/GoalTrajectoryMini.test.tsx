@@ -9,6 +9,7 @@ import {
   deriveTrajectoryGeometry,
   trajectoryWeekScale,
   type GoalActualPoint,
+  type GoalTrajectoryStatus,
   trajectoryInsets,
 } from './GoalTrajectoryChartGeometry'
 import { weekSegments } from './GoalMilestoneWeekStrip'
@@ -46,12 +47,15 @@ const data: GoalTrajectoryMiniData = {
   nextTarget: { weekIndex: 5, value: 102.5, label: 'next week: 102.5 x 8' },
 }
 
-function renderMini(overrides: Partial<GoalTrajectoryMiniData> = {}) {
+function renderMini(
+  overrides: Partial<GoalTrajectoryMiniData> = {},
+  status: GoalTrajectoryStatus = 'on_track'
+) {
   return render(
     <GoalTrajectoryMini
       {...data}
       {...overrides}
-      status="on_track"
+      status={status}
       width={400}
       height={64}
       currentWeek={4}
@@ -147,6 +151,24 @@ describe('GoalTrajectoryMini', () => {
   it('has no accessibility violations', async () => {
     const { container } = renderMini()
     expect(await axe(container)).toHaveNoViolations()
+  })
+})
+
+describe('GoalTrajectoryMini outcome statuses', () => {
+  const lineStroke = () => screen.getByTestId('goal-trajectory-mini-line').getAttribute('stroke')
+
+  it.each([
+    ['short of', 100],
+    ['at', 102.5],
+    ['past', 105],
+  ])('mutes a missed goal with a reading %s the committed target', (_where, value) => {
+    renderMini({ actuals: [...actuals, { weekIndex: 5, value }] }, 'missed')
+    expect(lineStroke()).toBe(alpha(dark['text-tertiary'], WEEK_COLUMN.lineAlpha))
+  })
+
+  it('believes a met goal over readings short of the target', () => {
+    renderMini({}, 'goal_met')
+    expect(lineStroke()).toBe(alpha(dark['status-success'], WEEK_COLUMN.lineAlpha))
   })
 })
 

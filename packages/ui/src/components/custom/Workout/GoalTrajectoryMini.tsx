@@ -35,7 +35,7 @@ import {
   type LayerProps,
 } from './GoalTrajectoryPlot'
 import { PlotDefs, planeBox, useDefIds } from './GoalTrajectoryPlotDefs'
-import { REACH_STATUS, trajectoryReach } from './GoalTrajectoryChart'
+import { chartTone } from './goalTrajectoryChartModel'
 import {
   drawStyle,
   popStyle,
@@ -298,9 +298,8 @@ export function GoalTrajectoryMini({
   ...props
 }: GoalTrajectoryMiniProps) {
   const surface = useSurface()
-  const reach = trajectoryReach(committed, actuals, direction)
-  const tone = reach === 'short' ? status : REACH_STATUS[reach]
-  const palette = trajectoryPalette(surface.mode, surface.level, tone)
+  const { toneStatus } = chartTone(status, committed, actuals, direction)
+  const palette = trajectoryPalette(surface.mode, surface.level, toneStatus)
   const entrance = useTrajectoryEntrance(animate)
   const geometry = useMemo(() => {
     const data = { actuals, committed, goalWeek, ...(nextTarget ? { nextTarget } : {}) }

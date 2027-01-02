@@ -31,7 +31,7 @@ export const STATUS_LABEL: Record<GoalTrajectoryStatus, string> = {
  * `ahead` blue. Both tones and both words are shared with `GoalMilestoneTile`,
  * which derives the same verdict from the same helper.
  */
-export const REACH_STATUS = { met: 'on_track', beyond: 'ahead' } as const satisfies Record<
+const REACH_STATUS = { met: 'on_track', beyond: 'ahead' } as const satisfies Record<
   Exclude<GoalReach, 'short'>,
   GoalTrajectoryStatus
 >
