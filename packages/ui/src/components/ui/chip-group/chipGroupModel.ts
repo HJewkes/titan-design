@@ -21,7 +21,9 @@ export function indexForKey(key: string, enabled: readonly boolean[], from: numb
   if (key === 'Home') return enabled.indexOf(true)
   if (key === 'End') return enabled.lastIndexOf(true)
   const step = STEPS[key]
-  return step === undefined ? undefined : nextEnabledIndex(enabled, from, step)
+  if (step === undefined) return undefined
+  // With none selected yet, back goes to the last chip, as forward goes to the first.
+  return nextEnabledIndex(enabled, step === -1 ? Math.max(from, 0) : from, step)
 }
 
 /**

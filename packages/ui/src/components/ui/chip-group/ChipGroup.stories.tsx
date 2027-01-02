@@ -16,6 +16,7 @@ const meta: Meta<typeof ChipGroup> = {
     overflow: 'scroll',
     size: 'md',
     color: 'primary',
+    variant: 'subtle',
     isDisabled: false,
     isLoading: false,
   },
@@ -27,7 +28,8 @@ const meta: Meta<typeof ChipGroup> = {
     },
     items: { control: 'object' },
     overflow: { control: 'select', options: ['wrap', 'scroll'] },
-    size: { control: 'select', options: ['sm', 'md', 'lg'] },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'touch'] },
+    variant: { control: 'select', options: ['subtle', 'outline'] },
     color: {
       control: 'select',
       options: ['default', 'primary', 'secondary', 'success', 'error', 'warning', 'info'],
@@ -58,7 +60,8 @@ const meta: Meta<typeof ChipGroup> = {
           'view with the next one peeking; `wrap` flows onto more rows. Every chip carries a 44px hit ' +
           'box that stops at its neighbour (TD-10). `isLoading` shows Skeleton capsules. Empty items ' +
           'render nothing; the caller shows EmptyState. No error state: the caller passes loaded ' +
-          'items and renders its own failure. Use the `fixture` control for the degenerate cases.',
+          'items and renders its own failure. `value={null}` shows none chosen yet. On a phone at a rack use `size="touch"` with ' +
+          '`variant="outline"`. Use the `fixture` control for the degenerate cases.',
       },
     },
   },
