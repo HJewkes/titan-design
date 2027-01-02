@@ -142,6 +142,8 @@ export interface BodyMapProps extends ViewProps {
     mode?: 'simple' | 'detailed';
     onMusclePress?: (muscleGroup: MuscleGroup) => void;
     onViewChange?: (view: 'front' | 'back') => void;
+    showEmptyText?: boolean;
+    showViewToggle?: boolean;
     size?: BodyMapSize;
     view: 'front' | 'back';
 }

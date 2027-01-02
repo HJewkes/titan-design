@@ -6,7 +6,6 @@ import { cn } from '../../../utils/cn'
 import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semantic'
 import { useSurfaceMode } from '../../ui/surface/SurfaceContext'
-import { alpha } from '../../../utils/colors'
 import { getGlowShadow } from '../../../theme/elevation'
 import { useEasedValue } from './useEasedValue'
 import {
@@ -22,6 +21,7 @@ import {
   volumeStatusDotStyle,
   type VolumeStatus,
 } from './muscleTaxonomy'
+import { BodyMapViewToggle } from './BodyMapViewToggle'
 import { figurePress } from './bodyMapPress'
 import { Body, PressFreeBody, unlitBodyProps } from './bodyHighlighter'
 
@@ -69,6 +69,10 @@ export interface BodyMapProps extends ViewProps {
   mode?: 'simple' | 'detailed'
   /** Presentation size: 'phone' (default) or 'wall' for large-display dashboards. */
   size?: BodyMapSize
+  /** Draw the Front/Back buttons. Turn off where both faces show side by side. */
+  showViewToggle?: boolean
+  /** Write "No training data" when `data` is empty. Turn off where another face has the data. */
+  showEmptyText?: boolean
   className?: string
 }
 
@@ -166,6 +170,8 @@ export function BodyMap({
   highlightedMuscle,
   mode = 'detailed',
   size = 'phone',
+  showViewToggle = true,
+  showEmptyText = true,
   className,
   ...props
 }: BodyMapProps) {
@@ -194,7 +200,9 @@ export function BodyMap({
 
   return (
     <View className={cn(className)} testID="body-map" {...props}>
-      <ViewToggle view={view} onViewChange={onViewChange} ramp={ramp} />
+      {!!showViewToggle && (
+        <BodyMapViewToggle view={view} onViewChange={onViewChange} ramp={ramp} />
+      )}
 
       <Animated.View
         style={[
@@ -224,7 +232,7 @@ export function BodyMap({
         />
       </Animated.View>
 
-      {legend.length === 0 ? (
+      {legend.length === 0 && !!showEmptyText && (
         <Text
           className="text-text-secondary"
           style={{
@@ -237,7 +245,8 @@ export function BodyMap({
         >
           No training data
         </Text>
-      ) : (
+      )}
+      {legend.length > 0 && (
         <View
           className="flex-row flex-wrap"
           style={{ marginTop: 10 * ramp, gap: 6 * ramp, justifyContent: 'center' }}
@@ -254,58 +263,6 @@ export function BodyMap({
           ))}
         </View>
       )}
-    </View>
-  )
-}
-
-interface ViewToggleProps {
-  view: 'front' | 'back'
-  onViewChange?: (view: 'front' | 'back') => void
-  ramp: number
-}
-
-function ViewToggle({ view, onViewChange, ramp }: ViewToggleProps) {
-  const brandPrimary = getSemanticColors(useSurfaceMode())['brand-primary']
-  return (
-    <View
-      className="flex-row self-center"
-      style={{ gap: 4 * ramp, marginBottom: 8 * ramp }}
-      testID="body-map-view-toggle"
-    >
-      {(['front', 'back'] as const).map((side) => {
-        const active = view === side
-        return (
-          <Pressable
-            key={side}
-            onPress={() => onViewChange?.(side)}
-            accessibilityRole="button"
-            accessibilityLabel={`Show ${side} view`}
-            aria-pressed={active}
-            disabled={!onViewChange}
-            style={{
-              paddingHorizontal: 12 * ramp,
-              paddingVertical: 4 * ramp,
-              borderRadius: 9999,
-              backgroundColor: active ? alpha(brandPrimary, 0.16) : 'transparent',
-              borderWidth: 1,
-              borderColor: active ? brandPrimary : resolveColor('hairline-strong'),
-            }}
-            testID={`body-map-toggle-${side}`}
-          >
-            <Text
-              style={{
-                fontSize: 12 * ramp,
-                fontFamily: 'Inter, sans-serif',
-                fontWeight: active ? '700' : '500',
-                color: active ? brandPrimary : resolveColor('text-secondary'),
-                textTransform: 'capitalize',
-              }}
-            >
-              {side}
-            </Text>
-          </Pressable>
-        )
-      })}
     </View>
   )
 }
