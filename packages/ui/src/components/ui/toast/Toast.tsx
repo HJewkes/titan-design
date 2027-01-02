@@ -152,7 +152,7 @@ function ToastGlyph({ status }: { status: ToastStatus }) {
     )
   }
   return (
-    <Text aria-hidden className={cn('text-lg', iconColors[status])}>
+    <Text aria-hidden className={cn('font-body text-lg', iconColors[status])}>
       {textGlyphs[status]}
     </Text>
   )
@@ -196,8 +196,10 @@ function ToastItem({
 
         {/* Content */}
         <View className="flex-1 gap-stack-sm">
-          <Text className="text-sm font-semibold text-text-primary">{title}</Text>
-          {description && <Text className="text-sm text-text-secondary">{description}</Text>}
+          <Text className="font-body text-sm font-semibold text-text-primary">{title}</Text>
+          {description && (
+            <Text className="font-body text-sm text-text-secondary">{description}</Text>
+          )}
         </View>
 
         {/* Close button */}
@@ -208,7 +210,7 @@ function ToastItem({
             accessibilityRole="button"
             accessibilityLabel="Close toast"
           >
-            <Text aria-hidden className="text-text-tertiary text-lg">
+            <Text aria-hidden className="font-body text-text-tertiary text-lg">
               ×
             </Text>
           </Pressable>
@@ -275,8 +277,10 @@ export function Toast({
 
         {/* Content */}
         <View className="flex-1 gap-stack-sm">
-          <Text className="text-sm font-semibold text-text-primary">{title}</Text>
-          {description && <Text className="text-sm text-text-secondary">{description}</Text>}
+          <Text className="font-body text-sm font-semibold text-text-primary">{title}</Text>
+          {description && (
+            <Text className="font-body text-sm text-text-secondary">{description}</Text>
+          )}
         </View>
 
         {/* Close button */}
@@ -287,7 +291,7 @@ export function Toast({
             accessibilityRole="button"
             accessibilityLabel="Close toast"
           >
-            <Text aria-hidden className="text-text-tertiary text-lg">
+            <Text aria-hidden className="font-body text-text-tertiary text-lg">
               ×
             </Text>
           </Pressable>

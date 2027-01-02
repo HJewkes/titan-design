@@ -87,7 +87,7 @@ export function GroupChip<T extends string>({
       accessibilityLabel={accessibleName(item)}
       rightElement={
         Number.isFinite(item.count) ? (
-          <Text className="text-xs text-inherit tabular-nums">
+          <Text className="font-body text-xs text-inherit tabular-nums">
             {formatCount(item.count as number)}
           </Text>
         ) : undefined

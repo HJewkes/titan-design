@@ -50,7 +50,7 @@ export function Breadcrumbs({
         <View key={index} className="flex-row items-center">
           {child}
           {index < displayItems.length - 1 && (
-            <Text className="mx-2 text-text-tertiary text-sm">{separator}</Text>
+            <Text className="font-body mx-2 text-text-tertiary text-sm">{separator}</Text>
           )}
         </View>
       ))}
@@ -85,7 +85,7 @@ export function BreadcrumbItem({
       <Text
         accessibilityRole="text"
         aria-current="page"
-        className={cn('text-sm font-medium text-text-primary', className)}
+        className={cn('font-body text-sm font-medium text-text-primary', className)}
       >
         {children}
       </Text>
@@ -100,7 +100,7 @@ export function BreadcrumbItem({
     >
       <Text
         className={cn(
-          'text-sm text-text-secondary',
+          'font-body text-sm text-text-secondary',
           'web:hover:text-text-primary web:hover:underline',
           'active:opacity-70',
           className
@@ -116,5 +116,5 @@ export function BreadcrumbItem({
  * Ellipsis for collapsed breadcrumbs.
  */
 function BreadcrumbEllipsis() {
-  return <Text className="text-sm text-text-tertiary">...</Text>
+  return <Text className="font-body text-sm text-text-tertiary">...</Text>
 }

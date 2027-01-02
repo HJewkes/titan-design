@@ -138,7 +138,7 @@ function SortableHeaderCell({
           {/* Idle glyphs stay in layout but invisible, so the header reads quiet and nothing shifts on hover. */}
           <Text
             className={cn(
-              'ml-1 text-xs',
+              'font-body ml-1 text-xs',
               sort.isSorted ? 'text-text-primary' : 'text-text-tertiary'
             )}
             style={{ opacity: sort.isSorted || hovered ? 1 : 0 }}

@@ -44,12 +44,14 @@ export function DataRow({
       {...props}
     >
       {typeof label === 'string' ? (
-        <Text className={cn('text-sm text-text-secondary', labelClassName)}>{label}</Text>
+        <Text className={cn('font-body text-sm text-text-secondary', labelClassName)}>{label}</Text>
       ) : (
         <View className={cn(labelClassName)}>{label}</View>
       )}
       {typeof value === 'string' ? (
-        <Text className={cn('text-sm font-medium text-text-primary', valueClassName)}>{value}</Text>
+        <Text className={cn('font-body text-sm font-medium text-text-primary', valueClassName)}>
+          {value}
+        </Text>
       ) : (
         <View className={cn(valueClassName)}>{value}</View>
       )}

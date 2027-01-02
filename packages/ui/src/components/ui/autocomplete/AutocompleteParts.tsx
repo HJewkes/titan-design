@@ -17,7 +17,7 @@ export function AutocompleteLabel({ label, isRequired }: { label: string; isRequ
 export function AutocompleteClearButton({ onClear }: { onClear: () => void }) {
   return (
     <Pressable onPress={onClear} className="p-2" accessibilityLabel="Clear selection">
-      <Text className="text-text-tertiary">×</Text>
+      <Text className="font-body text-text-tertiary">×</Text>
     </Pressable>
   )
 }
@@ -25,7 +25,7 @@ export function AutocompleteClearButton({ onClear }: { onClear: () => void }) {
 export function AutocompleteSpinner() {
   return (
     <View className="p-2">
-      <Text className="text-text-tertiary animate-spin">⟳</Text>
+      <Text className="font-body text-text-tertiary animate-spin">⟳</Text>
     </View>
   )
 }
@@ -46,7 +46,7 @@ export function AutocompleteDropdown({ children }: { children: React.ReactNode }
 }
 
 export function AutocompleteMessage({ children }: { children: React.ReactNode }) {
-  return <Text className="px-3 py-2 text-sm text-text-secondary">{children}</Text>
+  return <Text className="font-body px-3 py-2 text-sm text-text-secondary">{children}</Text>
 }
 
 interface AutocompleteOptionRowProps<T> {
@@ -85,12 +85,15 @@ export function AutocompleteOptionRow<T>({
       )}
     >
       <Text
-        className={cn('text-sm', isSelected ? 'text-text-brand font-medium' : 'text-text-primary')}
+        className={cn(
+          'font-body text-sm',
+          isSelected ? 'text-text-brand font-medium' : 'text-text-primary'
+        )}
       >
         {option.label}
       </Text>
       {option.description && (
-        <Text className="text-xs text-text-secondary mt-0.5">{option.description}</Text>
+        <Text className="font-body text-xs text-text-secondary mt-0.5">{option.description}</Text>
       )}
     </Pressable>
   )
@@ -108,7 +111,10 @@ export function AutocompleteHelper({
   return (
     <Text
       id={id}
-      className={cn('text-xs mt-1', isInvalid ? 'text-text-error' : 'text-text-secondary')}
+      className={cn(
+        'font-body text-xs mt-1',
+        isInvalid ? 'text-text-error' : 'text-text-secondary'
+      )}
     >
       {text}
     </Text>

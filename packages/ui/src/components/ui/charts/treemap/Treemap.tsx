@@ -214,7 +214,7 @@ export function Treemap({
               <Text
                 testID={`treemap-label-${r.datum.id}`}
                 numberOfLines={2}
-                className="text-[10px] font-semibold"
+                className="font-body text-[10px] font-semibold"
                 style={{ color: labelInk(r.datum.color, colors['on-data-strong']) }}
               >
                 {r.datum.label ?? r.datum.id}

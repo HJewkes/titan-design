@@ -105,7 +105,7 @@ function DeleteButton({
         'rounded-full p-0.5 web:hover:bg-hairline-subtle active:bg-hairline-strong'
       )}
     >
-      <Text className="text-xs leading-none text-inherit">×</Text>
+      <Text className="font-body text-xs leading-none text-inherit">×</Text>
     </Pressable>
   )
 }

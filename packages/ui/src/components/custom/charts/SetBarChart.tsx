@@ -506,7 +506,7 @@ export function SetBarChart({
                   pointerEvents="none"
                 >
                   <Text
-                    className="text-text-secondary"
+                    className="font-body text-text-secondary"
                     style={[{ fontSize: valueLabelFontSize(height), fontWeight: '700' }, flipStyle]}
                     testID={`${testIDPrefix}-label-${repIndex}`}
                   >
@@ -658,7 +658,7 @@ export function ChartSideRail({
               }}
             >
               <Text
-                className="text-text-secondary"
+                className="font-body text-text-secondary"
                 style={textStyle}
                 numberOfLines={1}
                 testID={s.testID}

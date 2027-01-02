@@ -123,7 +123,9 @@ export const Checkbox = forwardRef<View, CheckboxProps>(function Checkbox(
               {label}
             </Text>
           )}
-          {!!helperText && <Text className="text-xs text-text-secondary mt-0.5">{helperText}</Text>}
+          {!!helperText && (
+            <Text className="font-body text-xs text-text-secondary mt-0.5">{helperText}</Text>
+          )}
         </View>
       )}
     </Pressable>

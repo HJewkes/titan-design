@@ -228,7 +228,7 @@ export function ModalCloseButton({ className }: ModalCloseButtonProps) {
         className
       )}
     >
-      <Text className="text-text-secondary text-xl leading-none">×</Text>
+      <Text className="font-body text-text-secondary text-xl leading-none">×</Text>
     </Pressable>
   )
 }

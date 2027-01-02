@@ -120,7 +120,7 @@ export function RailStep({ connectorClass, label, isReached, ...part }: RailStep
       {label != null && (
         <Text
           className={cn(
-            'px-1 text-xs text-center',
+            'font-body px-1 text-xs text-center',
             isReached ? 'text-text-primary font-medium' : 'text-text-secondary'
           )}
         >

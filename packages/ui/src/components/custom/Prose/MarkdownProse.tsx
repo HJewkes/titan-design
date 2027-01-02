@@ -2,6 +2,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { Text, View } from 'react-native'
 import { cn } from '../../../utils/cn'
+import { inheritedFace } from '../../../utils/inherited-face'
 import { Alert, AlertTitle, type AlertStatus } from '../../ui/alert'
 import { Typography } from '../../ui/typography'
 import { joinProseLines, parseProseBlocks } from './parseProseBlocks'
@@ -98,7 +99,7 @@ function ListItem({ block, ctx }: BlockProps) {
   const body = BODY_TEXT[ctx.size]
   return (
     <View role="listitem" className="flex-row gap-2 pl-1">
-      <Text className={cn(body, 'text-text-brand')} aria-hidden={!block.ordered}>
+      <Text className={cn('font-body', body, 'text-text-brand')} aria-hidden={!block.ordered}>
         {block.ordered ? `${block.n}.` : '•'}
       </Text>
       <View className="flex-1 gap-1">
@@ -212,7 +213,7 @@ export function MarkdownProse({
   const inline = (text: string) => renderInline(text, { ...matchers, renderLink })
   if (isInline) {
     return (
-      <Text className={className} testID={testID}>
+      <Text className={cn(inheritedFace, className)} testID={testID}>
         {inline(joinProseLines(body))}
       </Text>
     )

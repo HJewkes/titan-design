@@ -175,7 +175,7 @@ export function Drawer({
                 <Text
                   id={titleId}
                   role="heading"
-                  className="text-lg font-semibold text-text-primary"
+                  className="font-heading text-lg font-semibold text-text-primary"
                 >
                   {title}
                 </Text>
@@ -187,7 +187,7 @@ export function Drawer({
                   role="button"
                   accessibilityLabel="Close drawer"
                 >
-                  <Text className="text-text-secondary text-xl">×</Text>
+                  <Text className="font-body text-text-secondary text-xl">×</Text>
                 </Pressable>
               )}
             </View>

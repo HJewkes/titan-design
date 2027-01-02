@@ -116,7 +116,7 @@ export function FormField({
           {helpContent && (
             <View className="ml-1">
               {/* Inline help indicator - could use Tooltip here */}
-              <Text className="text-text-tertiary text-xs">ℹ</Text>
+              <Text className="font-body text-text-tertiary text-xs">ℹ</Text>
             </View>
           )}
         </View>
@@ -147,7 +147,10 @@ export function FormField({
         {(helperText || errorMessage) && (
           <Text
             id={isInvalid ? errorId : helperId}
-            className={cn('text-xs', isInvalid ? 'text-text-error' : 'text-text-secondary')}
+            className={cn(
+              'font-body text-xs',
+              isInvalid ? 'text-text-error' : 'text-text-secondary'
+            )}
           >
             {errorMessage || helperText}
           </Text>
@@ -196,8 +199,12 @@ export function FormSection({
     >
       {(title || description) && (
         <View className="gap-stack-sm">
-          {title && <Text className="text-lg font-semibold text-text-primary">{title}</Text>}
-          {description && <Text className="text-sm text-text-secondary">{description}</Text>}
+          {title && (
+            <Text className="font-heading text-lg font-semibold text-text-primary">{title}</Text>
+          )}
+          {description && (
+            <Text className="font-body text-sm text-text-secondary">{description}</Text>
+          )}
         </View>
       )}
 

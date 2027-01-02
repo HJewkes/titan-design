@@ -11,6 +11,7 @@ import { roundWeight } from '../../../utils/workout-format'
 // Line/border color for the dashed projection, used where a className cannot
 // apply (passed as a prop into an inline style, and a per-edge borderTopColor).
 const PROJECTION_LINE_COLOR = resolveColor('text-tertiary')
+const LEGEND_TEXT = { fontSize: 10, fontFamily: 'Inter, sans-serif' }
 
 /** The chart's brand and status colours in the given theme. */
 function chartColors(mode: ThemeMode) {
@@ -423,6 +424,7 @@ export function StrengthTrendChart({
           {geometry.actual.map((c) =>
             c.point.isPR ? (
               <Text
+                className="font-body"
                 key={`star-${c.index}`}
                 accessibilityElementsHidden
                 testID="strength-trend-chart-pr-star"
@@ -601,10 +603,7 @@ export function StrengthTrendChart({
               backgroundColor: colors.brandPrimary,
             }}
           />
-          <Text
-            className="text-text-secondary"
-            style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}
-          >
+          <Text className="text-text-secondary" style={LEGEND_TEXT}>
             Actual
           </Text>
         </View>
@@ -618,19 +617,15 @@ export function StrengthTrendChart({
               borderTopColor: PROJECTION_LINE_COLOR,
             }}
           />
-          <Text
-            className="text-text-secondary"
-            style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}
-          >
+          <Text className="text-text-secondary" style={LEGEND_TEXT}>
             Projected
           </Text>
         </View>
         <View className="flex-row items-center gap-inline-sm">
-          <Text style={{ fontSize: 12, color: colors.warning }}>★</Text>
-          <Text
-            className="text-text-secondary"
-            style={{ fontSize: 10, fontFamily: 'Inter, sans-serif' }}
-          >
+          <Text className="font-body" style={{ fontSize: 12, color: colors.warning }}>
+            ★
+          </Text>
+          <Text className="text-text-secondary" style={LEGEND_TEXT}>
             PR
           </Text>
         </View>

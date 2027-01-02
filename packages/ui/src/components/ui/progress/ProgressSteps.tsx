@@ -62,7 +62,7 @@ function StepLabels({ labels, reached }: { labels?: string[]; reached: number })
         <Text
           key={index}
           className={cn(
-            'flex-1 text-xs text-center',
+            'font-body flex-1 text-xs text-center',
             index <= reached ? 'text-text-primary font-medium' : 'text-text-secondary'
           )}
         >

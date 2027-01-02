@@ -69,7 +69,9 @@ export function ProseTable({ block, inline }: ProseTableProps) {
           <TableRow key={r} isHoverable={false}>
             {row.map((cell, c) => (
               <TableCell key={c} align={align[c]}>
-                <Text className="text-xs leading-5 text-text-primary">{inline(cell)}</Text>
+                <Text className="font-body text-xs leading-5 text-text-primary">
+                  {inline(cell)}
+                </Text>
               </TableCell>
             ))}
           </TableRow>

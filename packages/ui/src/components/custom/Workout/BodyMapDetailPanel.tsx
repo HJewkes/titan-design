@@ -18,7 +18,7 @@ import {
 } from 'react-native'
 import { Badge, type BadgeColor } from '../../ui/badge'
 import { Sparkline } from './Sparkline'
-import { PlanSection, PrSection, StrengthSection } from './BodyMapDetailSections'
+import { CLOSE_GLYPH, PlanSection, PrSection, StrengthSection } from './BodyMapDetailSections'
 import type { MusclePlanSection, MuscleStrengthSection } from './muscleReadModels'
 import {
   MuscleGroup,
@@ -411,7 +411,7 @@ export function BodyMapDetailPanel({
               className="p-1 -m-1"
               testID="body-map-detail-panel-close"
             >
-              <Text className="text-text-secondary" style={{ fontSize: 22, lineHeight: 22 }}>
+              <Text className="font-body text-text-secondary" style={CLOSE_GLYPH}>
                 {'×'}
               </Text>
             </Pressable>

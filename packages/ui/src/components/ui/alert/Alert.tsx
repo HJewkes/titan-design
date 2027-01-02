@@ -130,7 +130,13 @@ function DefaultGlyph({ status, isCompact, className }: DefaultGlyphProps) {
     )
   }
   return (
-    <Text className={cn('font-bold', isCompact ? 'text-base' : 'text-xl leading-5', className)}>
+    <Text
+      className={cn(
+        'font-body font-bold',
+        isCompact ? 'text-base' : 'text-xl leading-5',
+        className
+      )}
+    >
       {defaultGlyphs[status]}
     </Text>
   )
@@ -219,7 +225,7 @@ export function Alert({
       <AlertSolidContext.Provider value={onSolid}>
         <View className="flex-1 gap-stack-sm">
           {message != null && (
-            <Text className={cn('text-sm font-semibold', label)} testID="alert-message">
+            <Text className={cn('font-body text-sm font-semibold', label)} testID="alert-message">
               {message}
             </Text>
           )}
@@ -235,7 +241,10 @@ export function Alert({
           className="ml-2 p-1 rounded web:hover:bg-scrim-press active:bg-scrim-press-strong"
         >
           <Text
-            className={cn('text-lg', onSolid ? cn(onSolid, 'opacity-70') : 'text-text-secondary')}
+            className={cn(
+              'font-body text-lg',
+              onSolid ? cn(onSolid, 'opacity-70') : 'text-text-secondary'
+            )}
           >
             ×
           </Text>
@@ -256,7 +265,9 @@ export interface AlertTitleProps {
 export function AlertTitle({ children, className }: AlertTitleProps) {
   const onSolid = useContext(AlertSolidContext)
   return (
-    <Text className={cn('font-semibold leading-5', onSolid ?? 'text-text-primary', className)}>
+    <Text
+      className={cn('font-body font-semibold leading-5', onSolid ?? 'text-text-primary', className)}
+    >
       {children}
     </Text>
   )
@@ -273,6 +284,8 @@ export interface AlertDescriptionProps {
 export function AlertDescription({ children, className }: AlertDescriptionProps) {
   const onSolid = useContext(AlertSolidContext)
   return (
-    <Text className={cn('text-sm', onSolid ?? 'text-text-secondary', className)}>{children}</Text>
+    <Text className={cn('font-body text-sm', onSolid ?? 'text-text-secondary', className)}>
+      {children}
+    </Text>
   )
 }

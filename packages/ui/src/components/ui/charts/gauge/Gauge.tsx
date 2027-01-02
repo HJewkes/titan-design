@@ -146,12 +146,12 @@ function GaugeReadout({ value, color, unit, emptyState, count }: ReadoutProps) {
     <View className="flex-row items-baseline gap-0.5">
       <Text
         testID="gauge-value"
-        className={cn('text-3xl font-bold', count && 'tabular-nums')}
+        className={cn('font-body text-3xl font-bold', count && 'tabular-nums')}
         style={count ? [TABULAR_STYLE, { color }] : { color }}
       >
         {progress === undefined ? finalText : countText(finalText, progress, count?.from)}
       </Text>
-      {unit && <Text className="text-sm text-text-tertiary">{unit}</Text>}
+      {unit && <Text className="font-body text-sm text-text-tertiary">{unit}</Text>}
     </View>
   )
 }
@@ -233,7 +233,7 @@ export function Gauge({
           count={progress === undefined ? undefined : { from: min, progress: motion }}
         />
         {label && (
-          <Text testID="gauge-label" className="text-xs text-text-secondary mt-1">
+          <Text testID="gauge-label" className="font-body text-xs text-text-secondary mt-1">
             {label}
           </Text>
         )}

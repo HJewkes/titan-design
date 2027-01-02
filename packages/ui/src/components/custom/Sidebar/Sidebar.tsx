@@ -151,7 +151,7 @@ export function SidebarSection({ title, children, className }: SidebarSectionPro
   return (
     <View role="group" aria-label={title} className={cn('px-2 py-2', className)}>
       {title && !isCollapsed && (
-        <Text className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-tertiary">
+        <Text className="font-body px-3 py-2 text-xs font-semibold uppercase tracking-wider text-text-tertiary">
           {title}
         </Text>
       )}
@@ -249,7 +249,7 @@ export function SidebarItem({
           <Text
             numberOfLines={1}
             className={cn(
-              'flex-1 text-sm font-medium',
+              'font-body flex-1 text-sm font-medium',
               isActive ? 'text-brand-primary' : 'text-text-primary'
             )}
           >
@@ -257,7 +257,7 @@ export function SidebarItem({
           </Text>
           <SidebarItemBadge badge={badge} isActive={isActive} />
           {hasChildren && (
-            <Text aria-hidden className="text-text-tertiary ml-1">
+            <Text aria-hidden className="font-body text-text-tertiary ml-1">
               {isExpanded ? '▼' : '▶'}
             </Text>
           )}

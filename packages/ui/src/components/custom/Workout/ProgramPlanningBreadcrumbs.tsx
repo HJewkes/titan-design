@@ -29,7 +29,7 @@ export function Breadcrumbs({ crumbs, onNavigate }: BreadcrumbsProps) {
         return (
           <View key={crumb.key} className="flex-row items-center gap-inline-sm">
             {index > 0 && (
-              <Text className="text-text-tertiary" style={{ fontSize: 12 }}>
+              <Text className="font-body text-text-tertiary" style={{ fontSize: 12 }}>
                 {'›'}
               </Text>
             )}

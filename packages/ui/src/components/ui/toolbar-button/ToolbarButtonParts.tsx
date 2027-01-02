@@ -73,7 +73,7 @@ export function useTooltipDescriptionId(tooltip: string | undefined): string | u
 export function ToolbarButtonDescription({ id, text }: { id?: string; text?: string }) {
   if (!id) return null
   return (
-    <Text nativeID={id} className="hidden">
+    <Text nativeID={id} className="font-body hidden">
       {text}
     </Text>
   )

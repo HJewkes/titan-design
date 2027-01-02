@@ -50,7 +50,7 @@ export function TablePagination({
       )}
     >
       <View className="flex-row items-center gap-2">
-        <Text className="text-sm text-text-secondary">Rows per page:</Text>
+        <Text className="font-body text-sm text-text-secondary">Rows per page:</Text>
         <View className="flex-row gap-1">
           {pageSizeOptions.map((size) => (
             <PageSizeOption
@@ -64,7 +64,7 @@ export function TablePagination({
       </View>
 
       <View className="flex-row items-center gap-4">
-        <Text className="text-sm text-text-secondary">
+        <Text className="font-body text-sm text-text-secondary">
           {startItem}-{endItem} of {totalItems}
         </Text>
 
@@ -106,7 +106,7 @@ function PageSizeOption({ size, isSelected, onPress }: PageSizeOptionProps) {
     >
       <Text
         className={cn(
-          'text-sm font-medium',
+          'font-body text-sm font-medium',
           isSelected ? 'text-text-brand' : 'text-text-secondary'
         )}
       >
@@ -134,7 +134,7 @@ function PageStepButton({ label, glyph, isEnabled, onPress }: PageStepButtonProp
         isEnabled ? 'web:hover:bg-interactive-hover active:bg-interactive-active' : 'opacity-50'
       )}
     >
-      <Text className="text-text-secondary">{glyph}</Text>
+      <Text className="font-body text-text-secondary">{glyph}</Text>
     </Pressable>
   )
 }

@@ -106,9 +106,11 @@ export function Progress({
       {/* Label and Value Row */}
       {(label || showValue) && (
         <View className="flex-row justify-between items-center">
-          {label && <Text className="text-sm text-text-secondary">{label}</Text>}
+          {label && <Text className="font-body text-sm text-text-secondary">{label}</Text>}
           {showValue && !isIndeterminate && (
-            <Text className="text-sm font-medium text-text-primary">{formatValue(value, max)}</Text>
+            <Text className="font-body text-sm font-medium text-text-primary">
+              {formatValue(value, max)}
+            </Text>
           )}
         </View>
       )}
@@ -276,7 +278,7 @@ export function CircularProgress({
         showValue &&
         !isIndeterminate && (
           <Text
-            className="text-xs font-semibold text-text-primary absolute"
+            className="font-body text-xs font-semibold text-text-primary absolute"
             style={{ fontSize: Math.max(size * 0.22, 10) }}
           >
             {formatValue(value, max)}
