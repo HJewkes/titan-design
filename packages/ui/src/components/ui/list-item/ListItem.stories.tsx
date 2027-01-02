@@ -156,3 +156,23 @@ export const FullWidthDivider: Story = {
     </View>
   ),
 }
+
+/** Rows inside a card, each opening something; one is open beside the list. */
+export const OpensSomething: Story = {
+  render: () => (
+    <View style={{ width: 340 }}>
+      {['Bench press', 'Cable row', 'Squat'].map((name, index) => (
+        <ListItem
+          key={name}
+          variant="flush"
+          hasChevron
+          hasDivider={index < 2}
+          isSelected={index === 1}
+          onPress={() => {}}
+        >
+          <ListItemContent title={name} subtitle="3 sets of 8" />
+        </ListItem>
+      ))}
+    </View>
+  ),
+}

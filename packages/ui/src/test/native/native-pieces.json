@@ -5,6 +5,7 @@
     "components/ui/carousel/Carousel.tsx",
     "components/ui/charts/line-chart/LineChart.tsx",
     "components/ui/chip-group/index.ts",
+    "components/ui/list-item/index.ts",
     "components/ui/number-stepper/index.ts",
     "components/ui/tooltip/index.ts",
     "components/custom/Fatigue/index.ts",

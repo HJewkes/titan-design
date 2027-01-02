@@ -7,6 +7,7 @@ export {
 } from './ListItem'
 export type {
   ListItemProps,
+  ListItemVariant,
   ListItemIconProps,
   ListItemContentProps,
   ListItemTrailingProps,
