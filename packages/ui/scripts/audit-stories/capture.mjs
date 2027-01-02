@@ -328,13 +328,18 @@ function findingLines(entries, sweep = false) {
   }
 }
 
+// `320-400 dark light` when every theme shares its widths, else `320-400 dark; 1200 light`.
 function sweptWhere(at, audited) {
-  const frames = [...at].map((f) => f.split('-'))
-  const themes = [...new Set(frames.map(([, theme]) => theme))]
-  return `${mergeWidthRanges(
-    frames.map(([w]) => Number(w)),
-    audited
-  )} ${themes.join(' ')}`
+  const widths = new Map()
+  for (const [width, theme] of [...at].map((f) => f.split('-'))) {
+    if (!widths.has(theme)) widths.set(theme, [])
+    widths.get(theme).push(Number(width))
+  }
+  const ranges = [...widths].map(([theme, w]) => [theme, mergeWidthRanges(w, audited)])
+  if (new Set(ranges.map(([, r]) => r)).size === 1) {
+    return `${ranges[0][1]} ${[...widths.keys()].join(' ')}`
+  }
+  return ranges.map(([theme, r]) => `${r} ${theme}`).join('; ')
 }
 
 const total = (entries, count) => entries.reduce((n, e) => n + count(e), 0)
