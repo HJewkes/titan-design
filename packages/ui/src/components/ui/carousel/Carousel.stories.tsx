@@ -9,6 +9,8 @@ interface StoryArgs {
   count: number
   unequal: boolean
   loop: boolean
+  align: 'start' | 'center'
+  maxSlideWidth?: number
 }
 
 const NAMES = [
@@ -76,11 +78,14 @@ const meta: Meta<StoryArgs> = {
     count: 9,
     unequal: false,
     loop: true,
+    align: 'center',
   },
   argTypes: {
     count: { control: { type: 'range', min: 0, max: 50, step: 1 } },
     unequal: { control: 'boolean' },
     loop: { control: 'boolean' },
+    align: { control: 'inline-radio', options: ['center', 'start'] },
+    maxSlideWidth: { control: { type: 'number' } },
   },
   decorators: [
     (Story) => (
@@ -91,8 +96,8 @@ const meta: Meta<StoryArgs> = {
       </Surface>
     ),
   ],
-  render: ({ count, unequal, loop }) => (
-    <Carousel label="Per-lift" loop={loop}>
+  render: ({ count, unequal, loop, align, maxSlideWidth }) => (
+    <Carousel label="Per-lift" loop={loop} align={align} maxSlideWidth={maxSlideWidth}>
       {namesFor(count).map((name, index) => (
         <CarouselSlide key={name} value={name} label={name}>
           <ExampleCard name={name} lines={extraLines(index, unequal)} />

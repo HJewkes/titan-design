@@ -12,6 +12,8 @@ export interface SlideGeometry {
   maxOffset: number
   /** Content inset at both ends, so a centred first and last slide can reach the middle. */
   padding: number
+  /** Extra room after the last slide, so a capped slide can still reach the leading edge. */
+  trailing: number
   align: SlideAlign
 }
 
@@ -44,8 +46,11 @@ export function slideGeometry({
   const slideWidth = Math.max(0, Math.min(room, maxSlideWidth ?? Infinity))
   const step = slideWidth + gap
   const padding = align === 'center' ? Math.max(0, (viewport - slideWidth) / 2) : 0
-  const contentWidth = count * slideWidth + Math.max(0, count - 1) * gap + 2 * padding
-  return { slideWidth, step, maxOffset: Math.max(0, contentWidth - viewport), padding, align }
+  // Several capped slides fit in one view; without this the last few could not be lined up at all.
+  const trailing = align === 'start' && slideWidth < room ? viewport - slideWidth : 0
+  const contentWidth = count * slideWidth + Math.max(0, count - 1) * gap + 2 * padding + trailing
+  const maxOffset = Math.max(0, contentWidth - viewport)
+  return { slideWidth, step, maxOffset, padding, trailing, align }
 }
 
 /** Keep an index inside `[0, count - 1]`; an empty set has only index 0. */

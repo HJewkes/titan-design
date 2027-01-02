@@ -38,6 +38,7 @@ describe('slideGeometry', () => {
       step: 302,
       maxOffset: 0,
       padding: 0,
+      trailing: 0,
       align: 'start',
     })
   })
@@ -71,19 +72,6 @@ describe('indexAtOffset and offsetForIndex', () => {
   it('treats the end of the content as the last slide, which cannot reach the leading edge', () => {
     expect(offsetForIndex(8, 9, nine)).toBe(nine.maxOffset)
     expect(indexAtOffset(nine.maxOffset, 9, nine)).toBe(8)
-  })
-
-  it('collapses slides that cannot reach the leading edge onto the last one when capped', () => {
-    const wide = slideGeometry({
-      viewportWidth: 780,
-      peek: 24,
-      gap: 12,
-      count: 3,
-      maxSlideWidth: 300,
-    })
-
-    expect(offsetForIndex(1, 3, wide)).toBe(wide.maxOffset)
-    expect(indexAtOffset(wide.maxOffset, 3, wide)).toBe(2)
   })
 
   it('always reads the first slide with one or no slides', () => {
@@ -250,6 +238,22 @@ describe('a hint on both sides', () => {
     }
     expect(offsetForIndex(0, 9, centred)).toBe(0)
     expect(offsetForIndex(8, 9, centred)).toBe(centred.maxOffset)
+  })
+})
+
+describe('slides lined up with the left edge', () => {
+  it('lets every capped slide reach the edge, though several fit in one view', () => {
+    const wide = { viewportWidth: 780, peek: 12, gap: 12, maxSlideWidth: 240 }
+    const geometry = slideGeometry({ ...wide, count: 9, align: 'start' })
+    for (let index = 0; index < 9; index += 1) {
+      const offset = offsetForIndex(index, 9, geometry)
+      expect(offset).toBe(index * geometry.step)
+      expect(indexAtOffset(offset, 9, geometry)).toBe(index)
+    }
+  })
+
+  it('adds no room after the last slide when one slide fills the view', () => {
+    expect(slideGeometry({ ...PHONE, count: 9, align: 'start' }).trailing).toBe(0)
   })
 })
 

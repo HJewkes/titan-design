@@ -2,8 +2,8 @@ import { test, expect, type Page } from '@playwright/test'
 
 const DEFAULT_STORY = 'components-molecules-carousel--default'
 
-async function openDefault(page: Page) {
-  await page.goto(`/iframe.html?id=${DEFAULT_STORY}&viewMode=story`)
+async function openDefault(page: Page, args = '') {
+  await page.goto(`/iframe.html?id=${DEFAULT_STORY}&viewMode=story&args=${args}`)
   await page.waitForLoadState('networkidle')
   await expect(page.getByTestId('carousel-position')).toBeVisible()
   await page.waitForTimeout(500)
@@ -56,6 +56,25 @@ test('a real horizontal swipe snaps to a card and commits it', async ({ page }) 
   await expect(page.getByTestId('carousel-position')).toHaveText('3 of 9')
   await expect.poll(() => slideCentre(page, 'Romanian deadlift')).toBeLessThan(1)
 })
+
+/** Distance from the viewport's left edge to a slide's, in px. */
+async function slideStart(page: Page, name: string): Promise<number> {
+  const scroller = await page.getByTestId('carousel-viewport').first().boundingBox()
+  const slide = await page.getByTestId(`carousel-slide-${name}`).boundingBox()
+  return Math.abs((slide?.x ?? 0) - (scroller?.x ?? 0))
+}
+
+for (const args of ['align:start', 'align:start;maxSlideWidth:160']) {
+  test(`${args} rests the first and the last card on the left edge`, async ({ page }) => {
+    await openDefault(page, args)
+    expect(await slideStart(page, 'Bench press')).toBeLessThan(1)
+    await page.getByRole('button', { name: 'Previous slide' }).click()
+    await expect.poll(() => slideStart(page, 'Cable chest press')).toBeLessThan(1)
+    await page.waitForTimeout(500)
+    await expect(page.getByTestId('carousel-position')).toHaveText('9 of 9')
+    expect(await slideStart(page, 'Cable chest press')).toBeLessThan(1)
+  })
+}
 
 const DRAG_STORY = 'components-molecules-carousel-interactions--drag-playground'
 const LOOP_STORY = 'components-molecules-carousel-interactions--drag-playground-looping'
