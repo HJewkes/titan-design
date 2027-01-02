@@ -95,6 +95,7 @@ export function Metric({
   const labelNode = (
     <Text
       className={cn(
+        'font-body',
         styles.label,
         'text-text-secondary',
         isLabelAbove ? 'mb-1' : 'mt-1',
@@ -111,13 +112,21 @@ export function Metric({
       {isLabelAbove ? labelNode : null}
       <View className="flex-row items-baseline gap-1">
         <Text
-          className={cn(styles.value, toneClasses[tone], counts && 'tabular-nums', valueClassName)}
+          className={cn(
+            'font-heading',
+            styles.value,
+            toneClasses[tone],
+            counts && 'tabular-nums',
+            valueClassName
+          )}
           style={counts ? [TABULAR_STYLE, valueStyle] : valueStyle}
           accessibilityLabel={counts ? value : undefined}
         >
           {shownValue}
         </Text>
-        {!!unit && <Text className={cn(styles.unit, 'text-text-tertiary')}>{unit}</Text>}
+        {!!unit && (
+          <Text className={cn('font-body', styles.unit, 'text-text-tertiary')}>{unit}</Text>
+        )}
         {!!trend && (
           <Text className={cn(styles.unit, trendColors[trend])}>{trendArrows[trend]}</Text>
         )}

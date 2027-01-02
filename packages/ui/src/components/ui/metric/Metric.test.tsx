@@ -69,6 +69,25 @@ describe('Metric', () => {
     expect(screen.getByText('10')).toBeInTheDocument()
   })
 
+  // Without a font class a Text draws in the system font, whatever is around it.
+  it.each(['sm', 'md', 'lg'] as const)(
+    'sets the value in the heading font and the label and unit in the body font at %s',
+    (size) => {
+      render(<Metric value="42" label="Reps" unit="lb" size={size} />)
+      expect(classesOf(screen.getByText('42'))).toContain('font-heading')
+      expect(classesOf(screen.getByText('Reps'))).toContain('font-body')
+      expect(classesOf(screen.getByText('lb'))).toContain('font-body')
+    }
+  )
+
+  it('lets a caller replace both fonts', () => {
+    render(<Metric value="42" label="Reps" valueClassName="font-mono" labelClassName="font-sans" />)
+    const fontsOf = (text: string) =>
+      classesOf(screen.getByText(text)).filter((c) => /^font-(heading|body|mono|sans)$/.test(c))
+    expect(fontsOf('42')).toEqual(['font-mono'])
+    expect(fontsOf('Reps')).toEqual(['font-sans'])
+  })
+
   it.each([
     ['start', 'items-start'],
     ['center', 'items-center'],
