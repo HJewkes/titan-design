@@ -4213,6 +4213,20 @@
           "type": "((view: \"front\" | \"back\") => void)"
         },
         {
+          "default": "true",
+          "description": "Write \"No training data\" when `data` is empty.",
+          "name": "showEmptyText",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "true",
+          "description": "Draw the Front/Back buttons.",
+          "name": "showViewToggle",
+          "required": false,
+          "type": "boolean"
+        },
+        {
           "default": "phone",
           "description": "Presentation size: 'phone' (default) or 'wall' for large-display dashboards.",
           "name": "size",

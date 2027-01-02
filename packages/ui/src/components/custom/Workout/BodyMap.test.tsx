@@ -53,6 +53,21 @@ describe('BodyMap', () => {
       expect(screen.getByTestId('body-map-view-toggle')).toBeInTheDocument()
     })
 
+    it('draws the figure and legend without the view buttons when they are turned off', () => {
+      render(<BodyMap data={data} view="front" showViewToggle={false} />)
+      expect(screen.queryByTestId('body-map-view-toggle')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /show (front|back) view/i })).toBeNull()
+      expect(screen.getByTestId('body-map-svg')).toBeInTheDocument()
+      expect(screen.getByTestId('body-map-legend')).toBeInTheDocument()
+    })
+
+    it('draws only the figure for an empty face when its text is turned off', () => {
+      render(<BodyMap data={[]} view="back" showEmptyText={false} />)
+      expect(screen.getByTestId('body-map-svg')).toBeInTheDocument()
+      expect(screen.queryByText('No training data')).not.toBeInTheDocument()
+      expect(screen.queryByTestId('body-map-legend')).not.toBeInTheDocument()
+    })
+
     it('renders the SVG body for both front and back views', () => {
       const { rerender, container } = render(<BodyMap data={data} view="front" />)
       expect(container.querySelector('svg')).toBeInTheDocument()
