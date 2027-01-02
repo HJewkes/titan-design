@@ -312,7 +312,7 @@ Every entry is built self-contained (`splitting: false`). The `exports` map in `
 - `react-native` >=0.72.0 (native; optional peer)
 - `react-native-web` >=0.19.0 (web; optional peer)
 - `nativewind` ^4.2.1 (optional peer)
-- `react-native-body-highlighter` >=3.0.0 and `react-native-svg` >=15.0.0 (optional peers, only for the `bodymap` subpath)
+- `react-native-body-highlighter` >=3.0.0 and `react-native-svg` >=15.0.0 (optional peers: on web only the `bodymap` subpath needs them; a native app needs `react-native-svg` for icons and charts)
 
 Icons are the package's own (`src/components/icons`), so no icon library is a peer dependency.
 

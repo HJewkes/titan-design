@@ -1,5 +1,6 @@
 import { resolveColor } from '../../../../theme/resolve-color'
 import type { ThemeMode } from '../../../../theme/tokens/semantic'
+import { Line } from '../../../../utils/svg'
 import type { LineGeometry } from './types'
 
 export const RULE_DASH = '4 4'
@@ -14,8 +15,7 @@ export function Rules({ geometry, mode }: { geometry: LineGeometry; mode: ThemeM
   return (
     <>
       {geometry.yTicks.map((tick) => (
-        // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-        <line
+        <Line
           key={tick.value}
           data-testid="line-chart-gridline"
           {...across}
@@ -25,8 +25,7 @@ export function Rules({ geometry, mode }: { geometry: LineGeometry; mode: ThemeM
         />
       ))}
       {geometry.referenceLines.map((line, i) => (
-        // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-        <line
+        <Line
           key={i}
           data-testid="line-chart-reference"
           {...across}
@@ -37,8 +36,7 @@ export function Rules({ geometry, mode }: { geometry: LineGeometry; mode: ThemeM
         />
       ))}
       {geometry.boundaries.map((b, i) => (
-        // eslint-disable-next-line titan/no-html-element -- DOM svg, web and React Native Web only (API-NOTE A1)
-        <line
+        <Line
           key={i}
           data-testid="line-chart-boundary"
           {...down}

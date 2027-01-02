@@ -13,9 +13,9 @@ built-in facets of at most six. 34.3 the interactive readout ships in v1.
 
 Each amendment records where `main` differs from the Round 0 text, and the rule that now holds.
 
-- **A1. Render target.** Status: confirmed. Round 0 lists `react-native-svg`, but no file in `src/`
-  imports it and every chart on `main` paints one DOM `<svg aria-hidden>`. LineChart does the same:
-  web and React Native Web only. A native port is a later kit task.
+- **A1. Render target.** Status: amended (VW-1302). LineChart paints one `<Svg aria-hidden>` from
+  `src/utils/svg`: a DOM `<svg>` on web, react-native-svg on native. On native `LinePoints.native.tsx`
+  takes touches and screen-reader steps, and the entrance shows its final state.
 - **A2. Kit placement.** Status: confirmed. Scales, ticks, label thinning, decimation and entrance
   motion live in `ui/charts/kit/` (TD-180), shared with later charts. Line-specific logic stays here.
   The kit holds `.ts` only, so the anatomy check never treats it as a component.

@@ -15,7 +15,7 @@ if (Platform.OS === 'web') {
 
 export const canPortal = Platform.OS === 'web' && !!createPortal
 
-interface TooltipPortalProps {
+export interface TooltipPortalProps {
   isVisible: boolean
   position: PortalPosition | null
   className?: string

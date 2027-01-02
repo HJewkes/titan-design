@@ -1,3 +1,4 @@
+import { Svg, Title } from '../../utils/svg'
 import type { ReactNode } from 'react'
 
 export interface IconProps {
@@ -18,10 +19,11 @@ export interface SvgIconProps extends IconProps {
 }
 
 /**
- * Base SVG wrapper for the titan icon set — a 24×24 web-`<svg>` with the shared
+ * Base SVG wrapper for the titan icon set — a 24×24 svg with the shared
  * accessibility contract (titled → `role="img"` + `<title>`; untitled →
  * `aria-hidden`) and `currentColor` inheritance. Icons pass their paths as
- * children plus their stroke/fill defaults.
+ * children plus their stroke/fill defaults. Native text does not pass its colour down, so an
+ * icon there takes the primary text colour unless given `color`.
  */
 /** Every icon is drawn in this box; a chart scaling an icon's path reads it from here. */
 export const ICON_VIEWBOX = 24
@@ -35,7 +37,7 @@ export function SvgIcon({
   children,
 }: SvgIconProps) {
   return (
-    <svg
+    <Svg
       width={size}
       height={size}
       viewBox={`0 0 ${String(ICON_VIEWBOX)} ${String(ICON_VIEWBOX)}`}
@@ -46,8 +48,8 @@ export function SvgIcon({
       strokeLinejoin="round"
       {...(title ? { role: 'img', 'aria-label': title } : { 'aria-hidden': true })}
     >
-      {title ? <title>{title}</title> : null}
+      {title ? <Title>{title}</Title> : null}
       {children}
-    </svg>
+    </Svg>
   )
 }

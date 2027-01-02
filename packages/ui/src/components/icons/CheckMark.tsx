@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { Mask, Path, Polygon } from '../../utils/svg'
 import { SvgIcon, type IconProps } from './SvgIcon'
 import { CHECK_MARK_MASK_WIDTH, CHECK_MARK_SPINE, checkMarkOutline } from './checkMarkGeometry'
 
@@ -29,9 +30,8 @@ export function CheckMark(props: CheckMarkProps) {
     .join(' ')
   return (
     <SvgIcon {...rest} color={color} strokeWidth={strokeWidth}>
-      {/* eslint-disable-next-line titan/no-html-element -- web SVG like the rest of the SvgIcon set until it moves to react-native-svg */}
-      <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={24} height={24}>
-        <path
+      <Mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={24} height={24}>
+        <Path
           d={CHECK_MARK_SPINE}
           pathLength={1}
           fill="none"
@@ -41,9 +41,8 @@ export function CheckMark(props: CheckMarkProps) {
           strokeLinecap="butt"
           {...dash}
         />
-      </mask>
-      {/* eslint-disable-next-line titan/no-html-element -- web SVG like the rest of the SvgIcon set until it moves to react-native-svg */}
-      <polygon points={points} fill={color} stroke="none" mask={`url(#${maskId})`} />
+      </Mask>
+      <Polygon points={points} fill={color} stroke="none" mask={`url(#${maskId})`} />
     </SvgIcon>
   )
 }

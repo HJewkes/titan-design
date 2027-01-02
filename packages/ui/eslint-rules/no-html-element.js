@@ -10,7 +10,7 @@
  * intrinsic. Three messages, so the fix named is the right one:
  *   - `html`: a DOM element, with the react-native primitive it maps to;
  *   - `anchor`: an `<a>`, which titan already wraps as the exported `Link` (TD-690);
- *   - `svg`: an SVG element, with the react-native-svg component of the same name.
+ *   - `svg`: an SVG element, with the `src/utils/svg` component of the same role.
  * `<Foo.bar>` is a member expression, not an intrinsic, and is left alone.
  *
  * RATCHET, same shape as no-unstyled-text: today's sites are recorded in
@@ -72,7 +72,7 @@ const HTML_PRIMITIVE = {
   picture: 'Image',
 }
 
-/** SVG element -> the react-native-svg component of the same role. */
+/** SVG element -> the `src/utils/svg` (or react-native-svg) component of the same role. */
 const SVG_COMPONENT = {
   svg: 'Svg',
   path: 'Path',
@@ -104,9 +104,9 @@ const SVG_COMPONENT = {
   feOffset: 'FeOffset',
   feMerge: 'FeMerge',
   feMergeNode: 'FeMergeNode',
-  // react-native-svg has no Title; the accessible name goes on Svg.
-  title: 'an accessibilityLabel on Svg',
-  desc: 'an accessibilityLabel on Svg',
+  title: 'Title',
+  // react-native-svg has no Desc; the accessible name goes on Svg.
+  desc: 'an aria-label on Svg',
 }
 
 /** The element name when the opening element is a lowercase intrinsic, else null. */
@@ -152,9 +152,9 @@ module.exports = {
         'A web-only site that must stay keeps `// eslint-disable-next-line titan/no-html-element -- <why>`.',
       svg:
         'Lowercase <{{element}}> is a web SVG element, so it mounts on web only and never on native. ' +
-        'SVG in components goes through react-native-svg, a peer dependency that renders on both platforms, ' +
+        'SVG in components goes through `src/utils/svg`, which mounts the DOM element on web and react-native-svg on native, ' +
         'the same way View, Text, Pressable, TextInput, Image and ScrollView stand in for HTML. ' +
-        'Use {{component}} from react-native-svg here, or compose `SvgIcon`. ' +
+        'Use {{component}} from `utils/svg` here (add it to both halves if it is missing), or compose `SvgIcon`. ' +
         'A web-only site that must stay keeps `// eslint-disable-next-line titan/no-html-element -- <why>`.',
       stale: `${BASELINE_FILE} still allows {{count}} lowercase element(s) this file no longer has. Use \`scripts/update-no-html-element-baseline.mjs\` to shrink the baseline so the site can't come back unnoticed.`,
     },

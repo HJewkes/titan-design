@@ -19,6 +19,10 @@ const STORYBOOK_CONFIG_DIR = fileURLToPath(new URL('./.storybook', import.meta.u
 
 const TEST_GLOB = ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.{mjs,ts}']
 // Axe on every story is the slowest suite, so CI runs this project in a step of its own.
+const NATIVE_GLOB = ['src/**/*.native.test.tsx']
+const NATIVE_STUB = fileURLToPath(
+  new URL('./src/test/native/react-native-stub.tsx', import.meta.url)
+)
 const STORIES_AXE_GLOB = ['src/test/stories-axe.test.tsx', 'src/test/stories-axe.*.test.tsx']
 const TEST_EXCLUDE = ['src/**/*.visual.test.{ts,tsx}', 'node_modules']
 
@@ -43,7 +47,7 @@ export default defineConfig({
         test: {
           name: 'threads',
           include: TEST_GLOB,
-          exclude: [...TEST_EXCLUDE, ...LOCAL_TIME_TEST_PATHS, ...STORIES_AXE_GLOB],
+          exclude: [...TEST_EXCLUDE, ...LOCAL_TIME_TEST_PATHS, ...STORIES_AXE_GLOB, ...NATIVE_GLOB],
         },
       },
       {
@@ -69,6 +73,26 @@ export default defineConfig({
           name: 'types',
           include: [],
           typecheck: { enabled: true, include: ['src/**/*.test-d.ts'], only: true },
+        },
+      },
+      // Resolves as Metro does for a phone: `.native` files first, and react-native-svg's native
+      // build. It extends nothing, because every shared alias and plugin points at the web builds.
+      {
+        extends: false,
+        plugins: [react()],
+        resolve: {
+          alias: [
+            ...svgWebAliases,
+            { find: /^react-native(\/Libraries\/.*)?$/, replacement: NATIVE_STUB },
+          ],
+          extensions: ['.native.tsx', '.native.ts', '.tsx', '.ts', '.mjs', '.js', '.json'],
+        },
+        test: {
+          name: 'native',
+          globals: true,
+          environment: 'jsdom',
+          include: NATIVE_GLOB,
+          server: { deps: { inline: ['react-native-svg'] } },
         },
       },
       // A real browser, so none of the jsdom aliases above apply; `.storybook/main.ts`
