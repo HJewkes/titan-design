@@ -3,7 +3,11 @@
 // props each host received, because the DOM these tests mount into cannot show them.
 import { forwardRef, type ComponentType, type ReactNode } from 'react'
 
-type HostProps = Record<string, unknown> & { children?: ReactNode; testID?: string }
+interface HostProps {
+  children?: ReactNode
+  testID?: string
+  [prop: string]: unknown
+}
 
 /** Props each host element received, in render order, under its element name and its testID. */
 export const hostProps = new Map<string, HostProps[]>()
@@ -14,7 +18,7 @@ function record(key: string, props: HostProps) {
 
 /** The props last given to a host element, by testID or element name. */
 export function propsOf(key: string): HostProps {
-  const props = hostProps.get(key)?.at(-1)
+  const props = hostProps.get(key)?.slice(-1)[0]
   if (!props) throw new Error(`No native element rendered as "${key}"`)
   return props
 }
@@ -25,7 +29,8 @@ export function host(name: string) {
     children?: ReactNode
     'data-testid'?: string
   }>
-  return forwardRef<unknown, HostProps>(function Host({ children, ...props }, _ref) {
+  return forwardRef<unknown, object>(function Host(input, _ref) {
+    const { children, ...props } = input as HostProps
     const { testID } = props
     record(name, props)
     if (testID) record(testID, props)
