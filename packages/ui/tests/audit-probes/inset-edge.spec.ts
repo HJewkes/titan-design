@@ -17,6 +17,7 @@ const positives: [string, string, string][] = [
   ['edge-pushed', 'edge-clearance', '[data-testid="edge-pushed"] > div'],
   ['edge-unpadded', 'edge-clearance', '[data-testid="edge-unpadded"] > div'],
   ['asym-short', 'inset-asymmetry', '[data-testid="asym-short"]'],
+  ['pill-tight', 'edge-clearance', '[data-testid="pill-tight"]'],
 ]
 
 for (const [id, kind, selector] of positives) {

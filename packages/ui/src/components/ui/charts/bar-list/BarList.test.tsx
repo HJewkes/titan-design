@@ -110,6 +110,15 @@ describe('BarList', () => {
     expect(fills[1]).toHaveStyle({ width: '82%' })
   })
 
+  it('DR-CH-06: paints each bar at its value over the maximum, measured from zero', () => {
+    const rows = [5, 10, 20].map((value) => ({ id: `v${value}`, label: `V${value}`, value }))
+    render(<BarList accessibilityLabel="Shares" rows={rows} />)
+    const widthOf = (label: string) =>
+      within(screen.getByLabelText(new RegExp(`^${label}:`))).getByTestId('bar-list-fill').style
+        .width
+    expect(rows.map((row) => widthOf(row.label))).toEqual(['25%', '50%', '100%'])
+  })
+
   it('grows the bars at t=0.5 s the same played up to it as seeked cold', () => {
     const { rows } = fixture('Funnel')
     const widths = () => screen.getAllByTestId('bar-list-fill').map((fill) => fill.style.width)

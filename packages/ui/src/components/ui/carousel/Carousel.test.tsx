@@ -221,6 +221,26 @@ describe('Carousel', () => {
     })
   })
 
+  describe('align', () => {
+    afterEach(() => {
+      layout.width = null
+    })
+
+    it.each([
+      [undefined, '24px'],
+      ['center', '24px'],
+      ['start', '0px'],
+    ] as const)('insets the slides for align %s by %s', (align, inset) => {
+      layout.width = 360
+      renderCarousel(LIFTS, align ? { align } : {})
+      const content = screen.getByTestId('carousel-viewport').firstElementChild
+      expect(content).toHaveStyle({ paddingLeft: inset })
+      expect(screen.getByTestId('carousel-slide-Bench press')).toHaveStyle({
+        scrollSnapAlign: align ?? 'center',
+      })
+    })
+  })
+
   describe('bad children', () => {
     afterEach(() => vi.restoreAllMocks())
 

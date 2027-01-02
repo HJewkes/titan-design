@@ -115,7 +115,9 @@ describe('SchemaCard', () => {
   it('renders the same frame at t whether swept there or rendered cold', () => {
     // Catches: any state carried between frames, such as a latch on the furthest t seen.
     const { container: sweptRoot, rerender } = render(cardAt(0))
-    for (let t = 0; t <= 4; t += 1 / 60) rerender(cardAt(t))
+    // Quarter seconds, not every 60 fps frame (TD-1223): 241 renders passed 5 s on CI, and carried
+    // state shows as long as the sweep passes through the reveal and beyond 2.4 s.
+    for (let t = 0; t <= 4; t += 0.25) rerender(cardAt(t))
     rerender(cardAt(2.4))
     const { container: coldRoot } = render(cardAt(2.4))
     expect(sweptRoot.innerHTML).toBe(coldRoot.innerHTML)

@@ -4213,6 +4213,27 @@
           "type": "((view: \"front\" | \"back\") => void)"
         },
         {
+          "default": "true",
+          "description": "Write \"No training data\" when `data` is empty.",
+          "name": "showEmptyText",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "true",
+          "description": "Draw the muscle buttons under the figure, its only screen-reader control.",
+          "name": "showLegend",
+          "required": false,
+          "type": "boolean"
+        },
+        {
+          "default": "true",
+          "description": "Draw the Front/Back buttons.",
+          "name": "showViewToggle",
+          "required": false,
+          "type": "boolean"
+        },
+        {
           "default": "phone",
           "description": "Presentation size: 'phone' (default) or 'wall' for large-display dashboards.",
           "name": "size",
@@ -12569,6 +12590,13 @@
       "file": "packages/ui/src/components/ui/carousel/Carousel.tsx",
       "name": "Carousel",
       "props": [
+        {
+          "default": "center",
+          "description": "Where the current slide rests: `center` (default) hints at both neighbours; `start` puts it on the left edge, in line with the content above and below, and hints at the next one only.",
+          "name": "align",
+          "required": false,
+          "type": "\"start\" | \"center\""
+        },
         {
           "default": null,
           "description": "`CarouselSlide` elements, directly or through an array.",
