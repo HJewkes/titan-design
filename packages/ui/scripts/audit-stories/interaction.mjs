@@ -169,26 +169,27 @@ function whyNoBackdrop(backdrop) {
   return `backdrop ${backdrop} ${state}`
 }
 
-// What the ring replaces (`base`) and what a translucent ring shows through to (`under`). A border
-// ring replaces the rest border; a translucent one shows the backdrop, so the two composite.
-function ringBase(ring, backdrop) {
-  const isBorder = ring.via === 'border'
-  const restBorder = isBorder ? parseColour(ring.before) : null
-  if (restBorder?.a === 1) return { base: restBorder, under: restBorder }
-  if (isBorder && !restBorder) return { why: `rest border ${ring.before} cannot be read` }
-  const behind = parseColour(backdrop)
-  if (behind?.a !== 1) return { why: whyNoBackdrop(backdrop) }
-  const base = restBorder ? parseColour(compositeOver(restBorder, behind)) : behind
-  return { base, under: behind }
+// The opaque colour `colour` shows as. A translucent one shows `behind`, so it is null without one.
+function flatten(colour, behind) {
+  if (colour.a === 1) return colour
+  return behind ? parseColour(compositeOver(colour, behind)) : null
 }
 
 // The ring's change ratio, or why it has none; null when the ring colour itself does not parse.
+// The rest colour (`base`) and the ring (`shown`) each flatten over the backdrop, never over each
+// other: on focus the ring replaces the rest border, which is then no longer painted.
 function ringContrast(ring, backdrop) {
-  const { base, under, why } = ringBase(ring, backdrop)
-  if (why) return { why }
+  const parsed = parseColour(backdrop)
+  const behind = parsed?.a === 1 ? parsed : null
+  const isBorder = ring.via === 'border'
+  const rest = isBorder ? parseColour(ring.before) : behind
+  if (isBorder && !rest) return { why: `rest border ${ring.before} cannot be read` }
+  const base = rest && flatten(rest, behind)
+  if (!base) return { why: whyNoBackdrop(backdrop) }
   const colour = typeof ring.colour === 'string' ? parseColour(ring.colour) : ring.colour
   if (!colour) return null
-  const shown = colour.a < 1 ? parseColour(compositeOver(colour, under)) : colour
+  const shown = flatten(colour, behind)
+  if (!shown) return { why: whyNoBackdrop(backdrop) }
   return { ratio: contrastRatio(shown, base), shown: toHex(shown), base: toHex(base) }
 }
 
