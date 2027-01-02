@@ -161,6 +161,16 @@ describe('pr-visual run outcome for the seat (TP-6766)', () => {
     expect(seatFailure(manifest, selection)).toBeUndefined()
   })
 
+  it('passes a broad selection that rendered pairs, keeping the broad reason', () => {
+    const selection = { ...broad, storyIds: ['pill--default', 'pill--tone'] }
+    const files = ['pill--default@1280.png', 'pill--tone@1280.png']
+    const manifest = buildManifest({ ...run, selection, before: files, after: files })
+    expect(manifest.rendered).toBe(true)
+    expect(manifest.broad).toEqual({ reason: broad.reason })
+    expect(manifest.shots.map((shot) => shot.story)).toEqual(['pill--default', 'pill--tone'])
+    expect(seatFailure(manifest, selection)).toBeUndefined()
+  })
+
   it('passes a run that rendered pairs', () => {
     const selection = { ...selected, changesStories: true }
     const files = ['pill--default@1280.png']
