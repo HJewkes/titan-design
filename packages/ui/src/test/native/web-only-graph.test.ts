@@ -44,13 +44,6 @@ describe('web-only code under the workout pieces', () => {
     // list: it is converted, so delete it.
     expect(Object.fromEntries(found)).toEqual(Object.fromEntries(known))
   })
-
-  it('is absent from everything the icons and LineChart load, guarded code aside', () => {
-    const converted = ['components/icons/index.ts', 'components/ui/charts/line-chart/LineChart.tsx']
-    const files = [...webOnlyUsesFrom(converted.map((piece) => path.join(src, piece))).keys()]
-    const blocked = Object.keys(manifest.blocked).map((file) => path.join(src, file))
-    expect(files.filter((file) => blocked.includes(file))).toEqual([])
-  })
 })
 
 describe('readFacts', () => {

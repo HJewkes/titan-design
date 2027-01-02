@@ -1,8 +1,4 @@
 {
-  "src/components/ui/progress/Progress.tsx": {
-    "circle": 2,
-    "svg": 1
-  },
   "src/components/ui/tooltip/TooltipParts.tsx": {
     "div": 1
   }

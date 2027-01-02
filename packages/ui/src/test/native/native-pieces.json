@@ -35,14 +35,13 @@
     "components/custom/Workout/goalTrajectoryTargets.ts": ["window"],
     "components/ui/carousel/Carousel.tsx": ["querySelectorAll"],
     "components/ui/charts/kit/chartEntrance.ts": ["css transformBox", "css transition"],
+    "components/ui/progress/CircularProgressRing.tsx": ["css transition"],
     "components/ui/tooltip/TipTrigger.tsx": ["document"],
     "components/ui/tooltip/useHoverFocusState.ts": ["document"],
     "components/ui/tooltip/usePortalPosition.ts": ["getBoundingClientRect"],
     "hooks/usePrefersReducedMotion.ts": ["window"]
   },
-  "blocked": {
-    "components/ui/progress/Progress.tsx": ["<circle>", "<svg>", "css transition"]
-  },
+  "blocked": {},
   "otherExports": {
     "components/ui/charts/network-graph/NetworkGraphGroups.tsx": ["<circle>", "<rect>", "<svg>"],
     "components/ui/charts/network-graph/NetworkGraphHitLayer.tsx": ["<path>", "<svg>"],
