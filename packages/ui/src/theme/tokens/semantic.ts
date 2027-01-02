@@ -76,7 +76,9 @@ export const semanticColorsLight = {
   'brand-secondary-dark': ramp.cyan[700],
   'brand-secondary-subtle': ramp.cyan[100],
   'brand-secondary-muted': ramp.cyan[200],
-  'brand-secondary-strong': 'rgba(48, 123, 155, 0.50)',
+  // TD-1206: a solid step two rungs past muted. The old wash of the cyan[600] base was
+  // greyer than the vivid cyan[200] muted, so muted read as the stronger shade.
+  'brand-secondary-strong': ramp.cyan[400],
   'brand-secondary-hover': ramp.cyan[700],
   'brand-secondary-active': ramp.cyan[800],
 
