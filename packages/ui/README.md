@@ -24,7 +24,7 @@ pnpm add @titan-design/react-ui
 pnpm add react react-dom react-native-web
 
 # For React Native
-pnpm add react react-native
+pnpm add react react-native react-native-svg
 ```
 
 ## Setup
@@ -138,6 +138,20 @@ function App() {
 | **Sidebar**        | Navigation sidebar with collapsible support                                                             |
 | **GoalLiftCard**   | One lift's goal state — next milestone, status pill, committed/stretch progress (`workout` subpath)     |
 | **GoalMuscleCard** | A muscle priority's rollup card, built on `MuscleGlyph` (`bodymap` subpath — see [Subpaths](#subpaths)) |
+
+## In a React Native app
+
+A native app loads titan's `src/` rather than `dist/`, so NativeWind must compile those classes. Install
+`react-native-svg` as well: icons and `LineChart` draw with it there.
+
+**Give every icon its own colour on native.** On web an icon takes the text colour around it. Native text does
+not pass its colour down, so an icon with no `color` takes the primary text colour, whatever its wrapper's class:
+
+```tsx
+import { CheckMark, resolveColor } from '@titan-design/react-ui'
+
+export const Done = () => <CheckMark color={resolveColor('status-success')} />
+```
 
 ## Subpaths
 
