@@ -22,19 +22,31 @@ function nativeExports(): string[] {
   })
 }
 
+// Parsing every file under the exports takes seconds on a busy CI runner.
+const PARSE_TIMEOUT = 60_000
+
 describe('web-only code under the workout pieces', () => {
-  it('is only what native-pieces.json lists', () => {
-    const found = [...webOnlyUsesFrom(entries)]
-      .filter(([, uses]) => uses.length > 0)
-      .map(([file, uses]) => [relative(file), uses])
-    // Extra in `found`: draw it with react-native or `utils/svg`, or add a `.native` file. Use
-    // `guarded` only for code behind a Platform or feature check. Extra in the list: delete it.
-    expect(Object.fromEntries(found)).toEqual({ ...manifest.guarded, ...manifest.blocked })
-  })
+  let underExports: ReturnType<typeof webOnlyUsesFrom>
+  beforeAll(() => {
+    underExports = webOnlyUsesFrom(nativeExports())
+  }, PARSE_TIMEOUT)
+
+  it(
+    'is only what native-pieces.json lists',
+    () => {
+      const found = [...webOnlyUsesFrom(entries)]
+        .filter(([, uses]) => uses.length > 0)
+        .map(([file, uses]) => [relative(file), uses])
+      // Extra in `found`: draw it with react-native or `utils/svg`, or add a `.native` file. Use
+      // `guarded` only for code behind a Platform or feature check. Extra in the list: delete it.
+      expect(Object.fromEntries(found)).toEqual({ ...manifest.guarded, ...manifest.blocked })
+    },
+    PARSE_TIMEOUT
+  )
 
   it('draws no web element under any native export beyond the ones listed', () => {
     const isElement = (use: string) => use.startsWith('<')
-    const found = [...webOnlyUsesFrom(nativeExports())]
+    const found = [...underExports]
       .map(([file, uses]) => [relative(file), uses.filter(isElement)] as const)
       .filter(([, uses]) => uses.length > 0)
     const known = Object.entries({ ...manifest.blocked, ...manifest.otherExports }).map(
@@ -46,7 +58,7 @@ describe('web-only code under the workout pieces', () => {
   })
 
   it('names a font inline only through inlineFont, under any native export', () => {
-    const found = [...webOnlyUsesFrom(nativeExports())]
+    const found = [...underExports]
       .filter(([, uses]) => uses.includes(FONT_LIST_USE))
       .map(([file]) => relative(file))
     // Listed: the helper, and the values of CSS variables. Extra in `found`: use `inlineFont` from theme/inline-font, or a `font-*` class.
