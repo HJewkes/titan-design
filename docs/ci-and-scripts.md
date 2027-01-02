@@ -197,3 +197,15 @@ A tag filter matches the whole tag name, so `v*` never matches `review-schema-v0
 `review-schema-v*` never matches `v1.2.3`: one tag publishes one package. Release a new
 review-schema version by bumping `packages/review-schema/package.json` on `main`, then
 `git tag review-schema-v<version> <sha> && git push origin review-schema-v<version>`.
+
+### A react-ui version is on npm but has no GitHub release
+
+`publish.yml` creates the GitHub release only after the `publish` job passes. If the
+`Verify npm serves the version` step fails after a real publish, the release is skipped. Do not
+rerun the `publish` job: npm rejects a version it already has. Create the release by hand.
+
+1. Confirm npm serves the version: `npm view @titan-design/react-ui@<version> version`. If it
+   prints nothing or errors, stop: the version may not be published.
+2. Create the release from the existing tag:
+   `gh release create v<version> --repo hjewkes/titan-design --verify-tag --generate-notes`.
+   Add `--prerelease` when the version contains `-alpha`, `-beta` or `-rc`.
