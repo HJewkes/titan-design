@@ -7,6 +7,12 @@ private and unversioned, so every entry sits under `[Unreleased]`.
 
 ## [Unreleased]
 
+### Fixed
+
+- `probeClip` scrolls its target to the centre of the viewport before measuring and puts every
+  scroll position back afterwards, so a clip below the fold now fires (TD-1190). Its module doc
+  states that only the target's own clip is lifted, not an ancestor's (TD-1191).
+
 ### Added
 
 - Static frames now come with an element map (TD-1098): `frames/<key>.targets.json`
