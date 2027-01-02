@@ -4,7 +4,7 @@
  * consumers need no extra package. Metro picks `svg.native.tsx` instead, which draws the same
  * names with react-native-svg.
  *
- * Add an element here only together with its native half; `svg.test.tsx` compares the two.
+ * Add an element here only together with its native half; `web-only-graph.test.ts` compares the two.
  */
 export const Svg = 'svg'
 export const G = 'g'

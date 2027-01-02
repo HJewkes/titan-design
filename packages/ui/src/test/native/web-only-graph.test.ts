@@ -1,5 +1,6 @@
 // A native app loads titan's source, so web-only code anywhere under a workout piece breaks it
 // there while every web test stays green. This follows each piece's imports as Metro would.
+import fs from 'node:fs'
 import path from 'node:path'
 import { uiRoot } from '../tailwind-compile'
 import manifest from './native-pieces.json'
@@ -58,4 +59,13 @@ describe('readFacts', () => {
 it('resolves the native half of a split file', () => {
   const importer = path.join(src, 'utils/svg/index.ts')
   expect(path.basename(resolveNative(importer, './svg'))).toBe('svg.native.tsx')
+})
+
+it('gives every web svg element a native half', () => {
+  const exported = (file: string) => {
+    const code = fs.readFileSync(path.join(src, 'utils/svg', file), 'utf8')
+    return [...code.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]).sort()
+  }
+  expect(exported('svg.tsx')).toContain('Path')
+  expect(exported('svg.native.tsx')).toEqual(exported('svg.tsx'))
 })

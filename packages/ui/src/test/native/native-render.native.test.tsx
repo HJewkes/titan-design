@@ -5,12 +5,10 @@ import type { ComponentType } from 'react'
 import * as icons from '../../components/icons'
 import { LineChart } from '../../components/ui/charts/line-chart'
 import { resolveColor } from '../../theme/resolve-color'
-import * as nativeSvg from '../../utils/svg/svg'
-import * as webSvg from '../../utils/svg/svg.tsx'
 import { hostProps, propsOf } from './react-native-stub'
 
 const { SvgIcon: _base, ...rest } = icons
-const glyphs = Object.entries(rest).filter(
+const glyphs = Object.entries<unknown>(rest).filter(
   (entry): entry is [string, ComponentType<icons.IconProps>] => typeof entry[1] === 'function'
 )
 
@@ -103,8 +101,4 @@ describe('icon props on native', () => {
       importantForAccessibility: 'no-hide-descendants',
     })
   })
-})
-
-it('has a native half for every web svg element', () => {
-  expect(Object.keys(nativeSvg).sort()).toEqual(Object.keys(webSvg).sort())
 })
