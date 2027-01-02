@@ -10,7 +10,13 @@ export const MANIFEST_SCHEMA_ID = 'titan-review/round@2'
 export const LEGACY_MANIFEST_SCHEMA_ID = 'titan-review/round@1'
 export const FEEDBACK_SCHEMA_ID = 'titan-review/feedback@1'
 
+/** A name inside one round: a variant key, a question, a section, a part. */
 const id = z.string().regex(/^[A-Za-z0-9_-]{1,32}$/, 'letters, digits, _ and - only')
+/** A whole round's id, which is its directory name, so it runs longer than a name inside one. */
+const roundId = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]{1,64}$/, 'a round id is 1 to 64 letters, digits, _ and -')
+const MAX_SUPERSEDES = 50
 const argValue = z.union([z.string(), z.number(), z.boolean()])
 const scope = z.enum(['variant', 'round'])
 
@@ -781,6 +787,8 @@ const ManifestObject = z
     stackedOn: StackedOnSchema.optional(),
     /** The PR groups, in any order; a section in none is not about a PR or is grouped by `page`. */
     prGroups: z.array(PrGroupSchema).min(1).optional(),
+    /** The ids of earlier rounds this one replaces; a host withdraws those still open. */
+    supersedes: z.array(roundId).min(1).max(MAX_SUPERSEDES).optional(),
   })
   .strict()
 
