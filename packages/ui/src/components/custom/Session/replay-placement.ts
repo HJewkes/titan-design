@@ -16,16 +16,23 @@ function isCompactionOpener(entry: SourceEntry): entry is MessageEntry {
   )
 }
 
+function isSidechainCall(entry: SourceEntry): boolean {
+  return entry.payload.type === 'tool' && entry.payload.call.sidechain
+}
+
 function firstAfter(entries: readonly SourceEntry[], mark: CompactionMark): number {
   return entries.findIndex(
     (e) =>
-      e.byteOffset > mark.byteOffset || (e.byteOffset === mark.byteOffset && isCompactionOpener(e))
+      !isSidechainCall(e) &&
+      (e.byteOffset > mark.byteOffset ||
+        (e.byteOffset === mark.byteOffset && isCompactionOpener(e)))
   )
 }
 
 /**
  * Puts each mark before the first entry whose byte offset is greater than its own, or last when none
  * is. A compaction opener directly after the mark merges into it, so one compaction is one slot.
+ * Sidechain calls never decide the place: their offsets are not known to share the marks' file.
  */
 export function placeCompactions(
   entries: readonly SourceEntry[],
