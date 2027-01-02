@@ -482,7 +482,7 @@ ones that nest.
 
 ```
 Shell/SessionRail                       (organism — SessionRail.tsx)
-├─ SessionHeader                        (NEW · real — title, stat tiles, chunked pace bar, ⏱ readout)
+├─ SessionHeader                        (NEW · real — title, stat tiles, chunked pace bar, elapsed readout)
 └─ ExerciseCardHeading × N              (Workout/ · linked, NOT re-homed)
 
 Shell/SessionRail/ExpandedDrawer        (NEW · 🚧 WIP — opens when an exercise expands)
@@ -493,7 +493,7 @@ Shell/SessionRail/ExpandedDrawer        (NEW · 🚧 WIP — opens when an exerc
 
 - `SessionHeader` is the rail's session glance: the title over a stat row (Volume/Load/
   Fatigue live, Date/Time/Until upcoming) and a per-exercise chunked pace bar with a
-  mono sets label + ⏱ readout. It composes the merged primitives (`MetricTiles` /
+  mono sets label + elapsed readout. It composes the merged primitives (`MetricTiles` /
   `ScheduleTiles` + `SegmentedProgressBar` + `TimerReadout`); the old footer pace tile is
   gone — the header carries the glance. It is the REAL (non-WIP) new component.
 - `SetTableHeader` (story leaf `.../ExpandedDrawer/TableHeader`) is the expanded-set

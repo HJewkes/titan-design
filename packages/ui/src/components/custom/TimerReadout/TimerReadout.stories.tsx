@@ -3,7 +3,7 @@ import { TimerReadout } from './TimerReadout'
 import { Surface } from '../../ui/surface'
 
 /**
- * `TimerReadout` — a small textual timer (⏱ + mono, right-justified) built on the
+ * `TimerReadout` — a small textual timer (stopwatch icon + mono, right-justified) built on the
  * `useTimer` hook. Only the live/current value goes green (status-live-muted) while
  * `running`; the ` / total` suffix stays dim tertiary.
  */
