@@ -775,12 +775,21 @@ read somewhere no Storybook is running (the console's rounds view). They land be
 
 ```
 <round-dir>/frames/<width>-<key>-<story-name>.png   one per story variant per width
-<round-dir>/frames/<width>-<key>-<story-name>.targets.json   that frame's element map
+<round-dir>/frames/<key>-<arg>-<candidate>.png      one per candidate of a `scale` variant
+<round-dir>/frames/<frame key>.targets.json         that frame's element map
 <round-dir>/frames/frames.json                      the index (titan-review/frames@1)
 ```
 
-The file name is the same one the post-submit capture writes, so a frame has one name in both
-places. `frames.json` lists `unit`, `round`, `storybookUrl`, the `manifestSha256` of the
+A per-width file name is the same one the post-submit capture writes, so that frame has one name
+in both places. Its PNG is the story's root box at 2x. A variant with a `scale` (TD-1007) also gets
+one frame per candidate, rendered with the candidate set as `scale.arg`. That PNG is the whole
+viewport at 1x, exactly `scale.frame` px, because the console draws it at true size beside the ladder
+and reports any other size as an error. Its key is `<key>-<arg>-<candidate>`, with each
+run of characters outside `A-Za-z0-9_-` in the candidate written as `_` (`1.5` becomes `1_5`). The
+console looks a candidate up by that key, so it has no width or story name, unlike the capture's
+name for the same shot. Two frames that would share a key are refused before a browser opens.
+
+`frames.json` lists `unit`, `round`, `storybookUrl`, the `manifestSha256` of the
 `round.json` the frames were rendered for, and one record per frame: `key` (the file stem),
 `variant`, `storyId`, `theme` (`light` or `dark`, as it applied on `<html>`), `viewport`
 (`{width, height}`), `file` (relative to the round directory) and `sha256` of the PNG. A variant
@@ -795,9 +804,9 @@ were, and a successful one leaves no file an earlier render wrote.
 Each element map (TD-1098) is a `titan-review/frame-targets@1` file:
 `{schema, boxes: [{x, y, width, height, target: {testId?, role?, text?}}]}`, one box per
 `[data-testid]` or `[role]` element under `#storybook-root`, in viewport CSS px relative to the
-root's top left. `text` is the element's text content with whitespace collapsed. The frame's record
-names the map as `targets: {file, sha256}`; its `viewport.width` is the width those px were
-measured at. A map over 256 KiB is not written, and that record carries no `targets`.
+PNG's top left (the root's, or the viewport's for a scale candidate). `text` is the element's text
+content with whitespace collapsed. The frame's record names the map as `targets: {file, sha256}`;
+its `viewport.width` is the width those px were measured at. A map over 256 KiB is not written, and that record carries no `targets`.
 
 The renderer is the harness's package-local subpath export (the harness is `private`, so the
 export resolves inside this workspace, not from npm):
@@ -814,12 +823,13 @@ const index = await renderFrames(manifest, 'http://127.0.0.1:6100', {
 
 `manifest` is a parsed `round@2` (`RoundSchema` or `ManifestSchema` from
 `@titan-design/review-schema`). No server is started: the renderer needs only a Storybook on a
-loopback host (any other host is refused before anything is read) and headless Chromium at 2x,
+loopback host (any other host is refused before anything is read) and headless Chromium,
 the same shooter as the post-submit capture. The contrast gate shares its story loading
 (`renderStory`, `STORY_ROOT`) but opens its own 1x page. It refuses a story the Storybook does
 not serve before a browser opens, naming each missing id. `frameKey(variant, width)` gives a
-frame's stem, `framesDir(roundsDir, roundId)` its directory, and `readFramesIndex(dir)` reads
-an index back. The `open` and `storyIds` options inject the browser and the story list for
+frame's stem, `scaleCandidateKey(variantKey, arg, candidate)` a scale candidate's,
+`framesDir(roundsDir, roundId)` the frames directory, and `readFramesIndex(dir)` reads an index
+back. The `open` and `storyIds` options inject the browser and the story list for
 tests. Errors are `FrameRenderError`, which the CLI reports as a usage error (exit 2).
 
 ## Calibration

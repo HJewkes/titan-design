@@ -11,9 +11,10 @@ import {
   framesDir,
   readFramesIndex,
   renderFrames,
+  scaleCandidateKey,
   type RenderFramesOptions,
 } from '@titan-design/review-harness/frames'
-import type { FrameShooter, TargetBox, Viewport } from '../src/shooter.ts'
+import type { FrameShooter, ShotArea, TargetBox, Viewport } from '../src/shooter.ts'
 import { ManifestSchema, type Manifest, type ThemeMode } from '@titan-design/review-schema'
 import { exampleManifest } from '../src/example.ts'
 import { ConsoleFrameTargetsSchema, ConsoleFramesIndexSchema } from './console-frames-schema.ts'
@@ -25,6 +26,7 @@ interface Shot {
   url: string
   viewport: Viewport
   file: string
+  area?: ShotArea
 }
 
 const BOXES: TargetBox[] = [
@@ -43,8 +45,8 @@ function stubShooter(
   const shots: Shot[] = []
   let closed = false
   const open = async (): Promise<FrameShooter> => ({
-    shoot: async (url, viewport, file) => {
-      shots.push({ url, viewport, file })
+    shoot: async (url, viewport, file, area) => {
+      shots.push({ url, viewport, file, area })
       await writeFile(file, `png:${url}`)
       return { theme: applied(url), boxes: boxes(viewport) }
     },
@@ -224,6 +226,68 @@ describe('renderFrames', () => {
     expect(index.frames).toEqual([])
     expect(shooter.shots).toEqual([])
     expect(await readdir(dir)).toEqual(['frames.json'])
+  })
+})
+
+/** The example round at one width, its first variant sizing `candidates` of `arg` in a small frame. */
+function scaleRound(arg: string, candidates: (string | number | boolean)[]): Manifest {
+  const example = exampleManifest(STORYBOOK)
+  const [first] = example.variants
+  const scale = { arg, candidates, frame: { width: 800, height: 450 } }
+  return ManifestSchema.parse({ ...example, widths: [1280], variants: [{ ...first, scale }] })
+}
+
+describe('renderFrames scale candidates', () => {
+  it('adds one record and PNG per candidate, keyed as the console looks it up, beside the per-width ones', async () => {
+    const manifest = scaleRound('ratio', [1, 1.5])
+    const { options, dir } = await setup(manifest)
+    const { frames } = await renderFrames(manifest, STORYBOOK, options)
+    const keys = [frameKey(manifest.variants[0] as never, 1280), 'A-ratio-1', 'A-ratio-1_5']
+    expect(frames.map((f) => f.key)).toEqual(keys)
+    expect(frames[2]).toMatchObject({
+      variant: 'A',
+      storyId: manifest.variants[0].storyId,
+      viewport: { width: 800, height: 450 },
+      file: 'frames/A-ratio-1_5.png',
+    })
+    expect((await readdir(dir)).sort()).toEqual(frameFiles(keys))
+    expect(ConsoleFramesIndexSchema.parse(await readFramesIndex(dir)).frames).toHaveLength(3)
+  })
+
+  it('shoots each candidate as the whole scale frame with its arg in the URL', async () => {
+    const manifest = scaleRound('weight', ['bold', 'extra bold'])
+    const { shooter, options } = await setup(manifest)
+    await renderFrames(manifest, STORYBOOK, options)
+    expect(shooter.shots[0].area).toBe('root')
+    const shot = shooter.shots.slice(1).map(({ url, viewport, area }) => ({
+      weight: new URL(url).searchParams.get('args')?.split(';').at(-1),
+      viewport,
+      area,
+    }))
+    const viewport = { width: 800, height: 450 }
+    expect(shot).toEqual([
+      { weight: 'weight:bold', viewport, area: 'frame' },
+      { weight: 'weight:extra bold', viewport, area: 'frame' },
+    ])
+  })
+
+  it.each([
+    [1.5, 'A-size-1_5'],
+    ['extra bold', 'A-size-extra_bold'],
+    [true, 'A-size-true'],
+    ['semi-bold_2', 'A-size-semi-bold_2'],
+  ])('keys candidate %s as %s', (candidate, key) => {
+    expect(scaleCandidateKey('A', 'size', candidate)).toBe(key)
+  })
+
+  it('refuses two candidates that share a key, before any browser opens', async () => {
+    const manifest = scaleRound('weight', ['extra bold', 'extra_bold'])
+    const { shooter, options, dir } = await setup(manifest)
+    await expect(renderFrames(manifest, STORYBOOK, options)).rejects.toThrow(
+      new FrameRenderError('more than one frame would be written as: A-weight-extra_bold')
+    )
+    expect(shooter.shots).toEqual([])
+    await expect(stat(dir)).rejects.toThrow()
   })
 })
 
