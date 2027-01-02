@@ -14,7 +14,7 @@ SupersetWrapper · InputBar · SetsRepsLoad · ExerciseIndicator · SetBar
 
 **Molecules** — compose atoms, own a little local state:
 VelocityStrip · DualVelocityStrip · SetRow · TempoDisplay · RestTimer · MesoProgressBar ·
-WeekRow · WorkoutCard · SetStrip · ExerciseHeading · ExerciseCardHeading
+WeekRow · DayStrip · WorkoutCard · SetStrip · ExerciseHeading · ExerciseCardHeading
 
 **Organisms** — full features, often with their own data contract:
 ExerciseCard · SessionRail · MesoCard · MesoStatusCard · GoalCard (GoalLiftCard · PrimaryGoalCard) · GoalMuscleCard · PrHistoryModal ·

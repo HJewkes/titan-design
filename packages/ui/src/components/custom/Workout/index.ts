@@ -110,6 +110,8 @@ export {
   type Meso,
   type MesoStatus,
 } from './MesoProgressBar'
+export { DayStrip } from './DayStrip'
+export type { DayStripDay, DayStripProps, DayStripStatus } from './DayStrip'
 export { WeekRow, type WeekRowProps, type WeekRowWorkout } from './WeekRow'
 export {
   WorkoutCard,

@@ -10,6 +10,7 @@
     "components/custom/Fatigue/index.ts",
     "components/custom/Workout/BodyMap.tsx",
     "components/custom/Workout/BodyweightGoalCard.tsx",
+    "components/custom/Workout/DayStrip.tsx",
     "components/custom/Workout/ExerciseCard.tsx",
     "components/custom/Workout/GoalCard.tsx",
     "components/custom/Workout/GoalLiftCard.tsx",
