@@ -9,14 +9,40 @@ import { readFacts, resolveNative, webOnlyUsesFrom } from './web-only-graph'
 const src = path.join(uiRoot, 'src')
 const entries = manifest.pieces.map((piece) => path.join(src, piece))
 
+const relative = (file: string) => path.relative(src, file).split(path.sep).join('/')
+
+/** The source file behind each `react-native` condition in package.json. */
+function nativeExports(): string[] {
+  const { exports } = JSON.parse(fs.readFileSync(path.join(uiRoot, 'package.json'), 'utf8')) as {
+    exports: Record<string, string | { 'react-native'?: string }>
+  }
+  return Object.values(exports).flatMap((entry) => {
+    const source = typeof entry === 'string' ? undefined : entry['react-native']
+    return source ? [path.join(uiRoot, source)] : []
+  })
+}
+
 describe('web-only code under the workout pieces', () => {
   it('is only what native-pieces.json lists', () => {
     const found = [...webOnlyUsesFrom(entries)]
       .filter(([, uses]) => uses.length > 0)
-      .map(([file, uses]) => [path.relative(src, file).split(path.sep).join('/'), uses])
+      .map(([file, uses]) => [relative(file), uses])
     // Extra in `found`: draw it with react-native or `utils/svg`, or add a `.native` file. Use
     // `guarded` only for code behind a Platform or feature check. Extra in the list: delete it.
     expect(Object.fromEntries(found)).toEqual({ ...manifest.guarded, ...manifest.blocked })
+  })
+
+  it('draws no web element under any native export beyond the ones listed', () => {
+    const isElement = (use: string) => use.startsWith('<')
+    const found = [...webOnlyUsesFrom(nativeExports())]
+      .map(([file, uses]) => [relative(file), uses.filter(isElement)] as const)
+      .filter(([, uses]) => uses.length > 0)
+    const known = Object.entries({ ...manifest.blocked, ...manifest.otherExports }).map(
+      ([file, uses]) => [file, uses.filter(isElement)]
+    )
+    // Extra in `found`: an app that mounts this crashes. Draw it with `utils/svg`. Extra in the
+    // list: it is converted, so delete it.
+    expect(Object.fromEntries(found)).toEqual(Object.fromEntries(known))
   })
 
   it('is absent from everything the icons and LineChart load, guarded code aside', () => {

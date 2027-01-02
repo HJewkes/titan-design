@@ -4,6 +4,7 @@
     "components/ui/carousel/Carousel.tsx",
     "components/ui/charts/line-chart/LineChart.tsx",
     "components/ui/tooltip/index.ts",
+    "components/custom/Fatigue/index.ts",
     "components/custom/Workout/BodyMap.tsx",
     "components/custom/Workout/BodyweightGoalCard.tsx",
     "components/custom/Workout/ExerciseCard.tsx",
@@ -41,5 +42,18 @@
   },
   "blocked": {
     "components/ui/progress/Progress.tsx": ["<circle>", "<svg>", "css transition"]
+  },
+  "otherExports": {
+    "components/ui/charts/network-graph/NetworkGraphGroups.tsx": ["<circle>", "<rect>", "<svg>"],
+    "components/ui/charts/network-graph/NetworkGraphHitLayer.tsx": ["<path>", "<svg>"],
+    "components/ui/charts/network-graph/NetworkGraphNodeMarks.tsx": ["<circle>", "<g>", "<rect>"],
+    "components/ui/charts/network-graph/NetworkGraphPlot.tsx": [
+      "<defs>",
+      "<marker>",
+      "<path>",
+      "<svg>"
+    ],
+    "components/ui/charts/schema-card/SchemaConnectors.tsx": ["<g>", "<path>", "<svg>"],
+    "components/ui/motion/annotate/AnnotationMark.tsx": ["<path>", "<svg>"]
   }
 }

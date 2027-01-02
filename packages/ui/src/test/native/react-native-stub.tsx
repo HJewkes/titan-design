@@ -30,6 +30,26 @@ export function webElements(root: HTMLElement): string[] {
     .filter((name) => !/^(rct|rnsvg)/.test(name))
 }
 
+const allProps = () => [...hostProps.values()].flat()
+
+/** Ids the drawing points at, by fill, clip or filter. */
+export function referencedIds(): string[] {
+  const refs = allProps().flatMap(({ fill, clipPath, filter }) => [
+    (fill as { brushRef?: string } | null | undefined)?.brushRef,
+    clipPath as string | undefined,
+    filter as string | undefined,
+  ])
+  return [...new Set(refs.filter((ref) => ref !== undefined))].sort()
+}
+
+/** Ids the drawing defines. */
+export function definedIds(): string[] {
+  const names = ['LinearGradient', 'ClipPath', 'Pattern', 'Filter'].flatMap(
+    (element) => hostProps.get(`RNSVG${element}`) ?? []
+  )
+  return [...new Set(names.map(({ name }) => name as string))].sort()
+}
+
 export function host(name: string) {
   // Lowercase, or react-dom warns that the element is a miscased component.
   const Tag = name.toLowerCase() as unknown as ComponentType<{

@@ -54,7 +54,9 @@ function webOnlyUse(node: ts.Node): string | null {
 }
 
 export function readFacts(file: string, code: string): SourceFacts {
-  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX)
+  // `<T>value` is a cast in a `.ts` file and an element in a `.tsx` one.
+  const kind = file.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, false, kind)
   const imports = new Set<string>()
   const webOnly = new Set<string>()
   const visit = (node: ts.Node): void => {

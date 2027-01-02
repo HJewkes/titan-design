@@ -21,7 +21,8 @@ on native. An element it lacks is added to both `svg.tsx` and `svg.native.tsx`.
 Where the two platforms need different code, put the native half beside the web file with a `.native.tsx` ending;
 Metro picks it and the web build never sees it. The workout pieces a native app mounts are listed in
 `src/test/native/native-pieces.json`. A test follows their imports and fails on a new DOM element, DOM call,
-`react-dom` import or CSS transition. Once a piece draws natively, remove its files from `blocked` there and mount it in
+`react-dom` import or CSS transition. A second test follows every `react-native` export in `package.json` and fails
+on a web element missing from that file's `blocked` or `otherExports`. Once a piece draws natively, remove its files from `blocked` there and mount it in
 a `*.native.test.tsx` file in `src/test/native/`.
 
 ### Styling: NativeWind v4 + Tailwind CSS
