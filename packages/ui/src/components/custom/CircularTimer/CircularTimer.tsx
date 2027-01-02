@@ -4,6 +4,7 @@ import { View, Text } from 'react-native'
 import { CircularProgress, progressColor, type ProgressColor } from '../../ui/progress/Progress'
 import { useSurfaceMode } from '../../ui/surface'
 import { useTimer, type TimerMode } from '../../../hooks/useTimer'
+import { inlineFont } from '../../../theme/inline-font'
 
 export interface CircularTimerProps {
   /** Total duration (ms). `down`: the countdown length; `up`: the target for progress. */
@@ -97,7 +98,7 @@ export function CircularTimer({
           className={showDone ? undefined : 'text-text-primary'}
           style={{
             fontSize: Math.round(size * (showDone ? 0.28 : 0.24)),
-            fontFamily: '"Space Grotesk", sans-serif',
+            fontFamily: inlineFont('heading'),
             fontWeight: '800',
             fontVariant: ['tabular-nums'],
             letterSpacing: showDone ? 1 : -1,

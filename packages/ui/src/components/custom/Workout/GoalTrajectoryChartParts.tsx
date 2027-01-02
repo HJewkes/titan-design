@@ -7,6 +7,7 @@ import { GoalTrajectoryWeekTips } from './GoalTrajectoryWeekTips'
 import { STATUS_LABEL } from './goalTrajectoryChartModel'
 import type { GoalTrajectoryStatus } from './GoalTrajectoryChartGeometry'
 import type { TrajectoryChartPlot } from './useGoalTrajectoryChart'
+import { inlineFont } from '../../../theme/inline-font'
 
 interface PartProps {
   width: number
@@ -34,7 +35,7 @@ export function GoalTrajectoryChartEmpty({
       testID="goal-trajectory-chart-empty"
       {...viewProps}
     >
-      <Text style={{ color: axisColor, fontSize: 14, fontFamily: 'Inter, sans-serif' }}>
+      <Text style={{ color: axisColor, fontSize: 14, fontFamily: inlineFont('sans') }}>
         {statusLabel} — no band yet
       </Text>
     </View>

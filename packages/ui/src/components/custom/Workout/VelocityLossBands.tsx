@@ -1,6 +1,7 @@
 import { View, Text, type ViewStyle } from 'react-native'
 import { greyRamp } from '../../../theme/tokens/primitives'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 import { alpha } from '../../../utils/colors'
 import type { SetBarGeometry } from '../charts/SetBarChart'
@@ -54,7 +55,7 @@ export function DashedReferenceLine({
   )
 }
 
-const BAND_LABEL_FONT = 'monospace'
+const BAND_LABEL_FONT = inlineFont('mono', 'monospace')
 /**
  * Below this plot height (px) the VL20/VL30 labels are DROPPED entirely (the dashed lines + washes
  * stay) rather than shrunk into an overlapping smear. Tuned so a 120px dual (≈41px plot/wing) and the

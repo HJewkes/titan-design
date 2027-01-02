@@ -38,9 +38,11 @@
     "components/ui/progress/CircularProgressRing.tsx": ["css transition"],
     "components/ui/tooltip/useHoverFocusState.ts": ["document"],
     "components/ui/tooltip/usePortalPosition.ts": ["getBoundingClientRect"],
-    "hooks/usePrefersReducedMotion.ts": ["window"]
+    "hooks/usePrefersReducedMotion.ts": ["window"],
+    "theme/inline-font.ts": ["css font list"]
   },
   "blocked": {},
+  "fontLists": ["theme/config.ts", "theme/inline-font.ts", "theme/presets/audiobook.ts"],
   "otherExports": {
     "components/ui/charts/network-graph/NetworkGraphGroups.tsx": ["<circle>", "<rect>", "<svg>"],
     "components/ui/charts/network-graph/NetworkGraphHitLayer.tsx": ["<path>", "<svg>"],

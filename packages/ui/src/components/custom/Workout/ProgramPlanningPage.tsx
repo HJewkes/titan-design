@@ -13,6 +13,7 @@ import {
   type ProgramNavLevel,
 } from './ProgramPlanningBreadcrumbs'
 import { cn } from '../../../utils/cn'
+import { inlineFont } from '../../../theme/inline-font'
 
 /** A single workout within a planned week, plus its exercise breakdown. */
 export interface PlanWorkout {
@@ -346,7 +347,7 @@ export function ProgramPlanningPage({
           className="text-text-primary"
           style={{
             fontSize: 20,
-            fontFamily: '"Space Grotesk", sans-serif',
+            fontFamily: inlineFont('heading'),
             fontWeight: '700',
           }}
           testID="program-planning-page-title"

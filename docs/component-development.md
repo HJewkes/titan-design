@@ -25,6 +25,9 @@ Metro picks it and the web build never sees it. The workout pieces a native app 
 on a web element missing from that file's `blocked` or `otherExports`. Once a piece draws natively, remove its files from `blocked` there and mount it in
 a `*.native.test.tsx` file in `src/test/native/`.
 
+An inline `fontFamily`, or an svg label's, goes through `inlineFont` from `src/theme/inline-font`: a CSS list on web, one
+plain name on native. Prefer a `font-*` class where one can apply.
+
 ### Styling: NativeWind v4 + Tailwind CSS
 
 - Style with Tailwind classes via `className` prop (compiled by NativeWind)

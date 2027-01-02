@@ -15,6 +15,7 @@ import {
   type MuscleStrengthSection,
   type StrengthExerciseRow,
 } from './muscleReadModels'
+import { inlineFont } from '../../../theme/inline-font'
 
 /** testID prefix, shared with the panel that hosts these sections. */
 const ID = 'body-map-detail-panel'
@@ -30,9 +31,9 @@ const MINI_CHART_WIDTH = 150
 const MINI_CHART_HEIGHT = 60
 
 /** Section caption: the 10px uppercase label the sheet titles every block with. */
-const CAPTION: TextStyle = { fontSize: 10, fontFamily: 'Inter, sans-serif', fontWeight: '600' }
-const ROW_NAME: TextStyle = { fontSize: 13, fontFamily: 'Inter, sans-serif', fontWeight: '600' }
-const ROW_DETAIL: TextStyle = { fontSize: 12, fontFamily: 'Inter, sans-serif' }
+const CAPTION: TextStyle = { fontSize: 10, fontFamily: inlineFont('sans'), fontWeight: '600' }
+const ROW_NAME: TextStyle = { fontSize: 13, fontFamily: inlineFont('sans'), fontWeight: '600' }
+const ROW_DETAIL: TextStyle = { fontSize: 12, fontFamily: inlineFont('sans') }
 
 /** A row's two-column header line: flex lives in the style object, spacing in classes. */
 const SPLIT_ROW = {

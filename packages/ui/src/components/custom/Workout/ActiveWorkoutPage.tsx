@@ -8,6 +8,7 @@ import { SupersetWrapper } from './SupersetWrapper'
 import { type SetRowProps } from './SetRow'
 import { resolveColor } from '../../../theme/resolve-color'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 
 /** Where an exercise sits in the during-workout flow. */
@@ -244,7 +245,7 @@ function WorkoutHeader({
             className="text-text-primary"
             style={{
               fontSize: 20,
-              fontFamily: '"Space Grotesk", sans-serif',
+              fontFamily: inlineFont('heading'),
               fontWeight: '700',
             }}
             testID="active-workout-page-title"
@@ -256,7 +257,7 @@ function WorkoutHeader({
               className="text-text-secondary mt-0.5"
               style={{
                 fontSize: 12,
-                fontFamily: 'Inter, sans-serif',
+                fontFamily: inlineFont('sans'),
               }}
               testID="active-workout-page-subtitle"
             >
@@ -268,7 +269,7 @@ function WorkoutHeader({
           <Text
             style={{
               fontSize: 15,
-              fontFamily: '"Space Grotesk", sans-serif',
+              fontFamily: inlineFont('heading'),
               fontWeight: '700',
               color: brandPrimary,
               fontVariant: ['tabular-nums'],
@@ -280,7 +281,7 @@ function WorkoutHeader({
             className="text-text-tertiary"
             style={{
               fontSize: 10,
-              fontFamily: 'Inter, sans-serif',
+              fontFamily: inlineFont('sans'),
               fontWeight: '600',
               letterSpacing: 0.4,
               textTransform: 'uppercase',

@@ -31,6 +31,7 @@ import { useSurfaceMode } from '../../ui/surface'
 import { surfaceGradient } from '../../../theme/gradients'
 import { primitiveColors } from '../../../theme/tokens/primitives'
 import { liftStyle } from '../../../theme/lift'
+import { inlineFont } from '../../../theme/inline-font'
 import { alpha } from '../../../utils/colors'
 import { cn } from '../../../utils/cn'
 
@@ -387,7 +388,7 @@ export function BodyMapDetailPanel({
                 className="text-text-primary"
                 style={{
                   fontSize: 16,
-                  fontFamily: '"Space Grotesk", sans-serif',
+                  fontFamily: inlineFont('heading'),
                   fontWeight: '700',
                 }}
                 testID="body-map-detail-panel-title"
@@ -420,7 +421,7 @@ export function BodyMapDetailPanel({
           {lastTrained != null && (
             <Text
               className="text-text-secondary"
-              style={{ fontSize: 12, fontFamily: 'Inter, sans-serif' }}
+              style={{ fontSize: 12, fontFamily: inlineFont('sans') }}
               testID="body-map-detail-panel-last-trained"
             >
               {`Last trained ${lastTrained}`}
@@ -435,13 +436,13 @@ export function BodyMapDetailPanel({
             >
               <Text
                 className="text-text-tertiary"
-                style={{ fontSize: 10, fontFamily: 'Inter, sans-serif', fontWeight: '600' }}
+                style={{ fontSize: 10, fontFamily: inlineFont('sans'), fontWeight: '600' }}
               >
                 {`MEV ${landmarks.mev}`}
               </Text>
               <Text
                 className="text-text-tertiary"
-                style={{ fontSize: 10, fontFamily: 'Inter, sans-serif', fontWeight: '600' }}
+                style={{ fontSize: 10, fontFamily: inlineFont('sans'), fontWeight: '600' }}
               >
                 {`MRV ${landmarks.mrv}`}
               </Text>
@@ -489,7 +490,7 @@ export function BodyMapDetailPanel({
               className="text-text-primary"
               style={{
                 fontSize: 24,
-                fontFamily: '"Space Grotesk", sans-serif',
+                fontFamily: inlineFont('heading'),
                 fontWeight: '700',
               }}
               testID="body-map-detail-panel-set-count"
@@ -498,7 +499,7 @@ export function BodyMapDetailPanel({
             </Text>
             <Text
               className="text-text-secondary"
-              style={{ fontSize: 12, fontFamily: 'Inter, sans-serif' }}
+              style={{ fontSize: 12, fontFamily: inlineFont('sans') }}
               testID="body-map-detail-panel-mrv-suffix"
             >
               {`/ ${landmarks.mrv} MRV`}
@@ -511,7 +512,7 @@ export function BodyMapDetailPanel({
                 className="mb-1.5 text-text-tertiary"
                 style={{
                   fontSize: 10,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: inlineFont('sans'),
                   fontWeight: '600',
                 }}
                 accessibilityElementsHidden
@@ -532,7 +533,7 @@ export function BodyMapDetailPanel({
                 className="mb-stack-md text-text-tertiary"
                 style={{
                   fontSize: 10,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: inlineFont('sans'),
                   fontWeight: '600',
                 }}
                 testID="body-map-detail-panel-contributing-caption"
@@ -551,7 +552,7 @@ export function BodyMapDetailPanel({
                     style={{
                       flex: 1,
                       fontSize: 13,
-                      fontFamily: 'Inter, sans-serif',
+                      fontFamily: inlineFont('sans'),
                       fontWeight: '600',
                     }}
                     testID={`body-map-detail-panel-contributing-${index}-name`}
@@ -560,7 +561,7 @@ export function BodyMapDetailPanel({
                   </Text>
                   <Text
                     className="text-text-secondary"
-                    style={{ fontSize: 12, fontFamily: 'Inter, sans-serif' }}
+                    style={{ fontSize: 12, fontFamily: inlineFont('sans') }}
                     testID={`body-map-detail-panel-contributing-${index}-detail`}
                   >
                     {`${exercise.sets} sets · ${Math.round(exercise.contributionWeight * 100)}%`}
@@ -576,7 +577,7 @@ export function BodyMapDetailPanel({
                 className="mb-stack-md text-text-tertiary"
                 style={{
                   fontSize: 10,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: inlineFont('sans'),
                   fontWeight: '600',
                 }}
               >
@@ -593,7 +594,7 @@ export function BodyMapDetailPanel({
                     style={{
                       flex: 1,
                       fontSize: 13,
-                      fontFamily: 'Inter, sans-serif',
+                      fontFamily: inlineFont('sans'),
                       fontWeight: '600',
                     }}
                     testID={`body-map-detail-panel-upcoming-${index}-name`}
@@ -602,7 +603,7 @@ export function BodyMapDetailPanel({
                   </Text>
                   <Text
                     className="text-text-tertiary"
-                    style={{ fontSize: 12, fontFamily: 'Inter, sans-serif' }}
+                    style={{ fontSize: 12, fontFamily: inlineFont('sans') }}
                     testID={`body-map-detail-panel-upcoming-${index}-detail`}
                   >
                     {`${exercise.workoutName} · ${exercise.sets} sets`}
@@ -630,7 +631,7 @@ export function BodyMapDetailPanel({
               <Text
                 style={{
                   fontSize: 13,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: inlineFont('sans'),
                   fontWeight: '700',
                   color: brandPrimary,
                 }}

@@ -10,6 +10,7 @@ import {
 import { getSemanticColors, type ThemeMode } from '../../../theme/tokens/semantic'
 import { getGlowShadow } from '../../../theme/elevation'
 import { WORKOUT_TOKENS } from '../../../theme/workout-tokens'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 import { alpha } from '../../../utils/colors'
 import { useEasedValue } from './useEasedValue'
@@ -198,7 +199,7 @@ export function IntensityBar({
         style={{
           fontSize: 8,
           color: colors.labelColor,
-          fontFamily: '"Nunito Sans", sans-serif',
+          fontFamily: inlineFont('body'),
         }}
         accessibilityElementsHidden
         testID="intensity-label"
@@ -213,7 +214,7 @@ export function IntensityBar({
             fontSize: 8,
             fontWeight: '500',
             color: colors.labelColor,
-            fontFamily: 'Inter, sans-serif',
+            fontFamily: inlineFont('sans'),
           }}
           accessibilityElementsHidden
           testID="intensity-threshold-label"

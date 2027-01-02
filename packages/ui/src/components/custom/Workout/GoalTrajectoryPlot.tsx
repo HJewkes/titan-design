@@ -36,9 +36,10 @@ export {
   type ReferenceLabelSide,
   type TrajectoryPalette,
 } from './goalTrajectoryPlotTokens'
+import { inlineFont } from '../../../theme/inline-font'
 
 export const DEFAULT_LEFT_SHADOW_SPREAD = 0.04
-const FONT_FAMILY = 'Inter, sans-serif'
+const FONT_FAMILY = inlineFont('sans')
 const LABEL_GAP = 8
 export const DOT_RADIUS = 4
 export const DOT_RING = 2

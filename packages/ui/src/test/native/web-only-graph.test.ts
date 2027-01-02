@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { uiRoot } from '../tailwind-compile'
 import manifest from './native-pieces.json'
-import { readFacts, resolveNative, webOnlyUsesFrom } from './web-only-graph'
+import { FONT_LIST_USE, readFacts, resolveNative, webOnlyUsesFrom } from './web-only-graph'
 
 const src = path.join(uiRoot, 'src')
 const entries = manifest.pieces.map((piece) => path.join(src, piece))
@@ -44,6 +44,14 @@ describe('web-only code under the workout pieces', () => {
     // list: it is converted, so delete it.
     expect(Object.fromEntries(found)).toEqual(Object.fromEntries(known))
   })
+
+  it('names a font inline only through inlineFont, under any native export', () => {
+    const found = [...webOnlyUsesFrom(nativeExports())]
+      .filter(([, uses]) => uses.includes(FONT_LIST_USE))
+      .map(([file]) => relative(file))
+    // Listed: the helper, and the values of CSS variables. Extra in `found`: use `inlineFont` from theme/inline-font, or a `font-*` class.
+    expect(found.sort()).toEqual(manifest.fontLists)
+  })
 })
 
 describe('readFacts', () => {
@@ -55,9 +63,14 @@ describe('readFacts', () => {
     ['a portal require', "const p = require('react-dom')", 'react-dom'],
     ['a document call', "document.addEventListener('keydown', f)", 'document'],
     ['a DOM measurement', 'node.getBoundingClientRect()', 'getBoundingClientRect'],
+    ['a font list', "const s = { fontFamily: 'Inter, sans-serif' }", 'css font list'],
     ['a CSS transition', "const s = { transition: 'opacity 1s' }", 'css transition'],
   ])('finds %s', (_name, code, use) => {
     expect(webOnly(code)).toEqual([use])
+  })
+
+  it('passes a list given to inlineFont for the web', () => {
+    expect(webOnly("const f = inlineFont('mono', 'Menlo, monospace')")).toEqual([])
   })
 
   it('passes components, types and a typeof check', () => {

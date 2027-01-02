@@ -1,5 +1,6 @@
 import { View, Text, Pressable } from 'react-native'
 import { getSemanticColors } from '../../../theme/tokens/semantic'
+import { inlineFont } from '../../../theme/inline-font'
 import { useSurfaceMode } from '../../ui/surface'
 
 /** Current depth of the meso -> week -> workout drill-down. */
@@ -43,7 +44,7 @@ export function Breadcrumbs({ crumbs, onNavigate }: BreadcrumbsProps) {
                 className={isLast ? 'text-text-primary' : undefined}
                 style={{
                   fontSize: 12,
-                  fontFamily: 'Inter, sans-serif',
+                  fontFamily: inlineFont('sans'),
                   fontWeight: isLast ? '700' : '500',
                   color: isLast ? undefined : brandPrimary,
                 }}
