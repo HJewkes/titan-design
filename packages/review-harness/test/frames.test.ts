@@ -14,7 +14,7 @@ import {
   scaleCandidateKey,
   type RenderFramesOptions,
 } from '@titan-design/review-harness/frames'
-import type { FrameShooter, TargetBox, Viewport } from '../src/shooter.ts'
+import type { FrameShooter, ShotArea, TargetBox, Viewport } from '../src/shooter.ts'
 import { ManifestSchema, type Manifest, type ThemeMode } from '@titan-design/review-schema'
 import { exampleManifest } from '../src/example.ts'
 import { ConsoleFrameTargetsSchema, ConsoleFramesIndexSchema } from './console-frames-schema.ts'
@@ -26,6 +26,7 @@ interface Shot {
   url: string
   viewport: Viewport
   file: string
+  area?: ShotArea
 }
 
 const BOXES: TargetBox[] = [
@@ -44,8 +45,8 @@ function stubShooter(
   const shots: Shot[] = []
   let closed = false
   const open = async (): Promise<FrameShooter> => ({
-    shoot: async (url, viewport, file) => {
-      shots.push({ url, viewport, file })
+    shoot: async (url, viewport, file, area) => {
+      shots.push({ url, viewport, file, area })
       await writeFile(file, `png:${url}`)
       return { theme: applied(url), boxes: boxes(viewport) }
     },
@@ -253,18 +254,20 @@ describe('renderFrames scale candidates', () => {
     expect(ConsoleFramesIndexSchema.parse(await readFramesIndex(dir)).frames).toHaveLength(3)
   })
 
-  it('shoots each candidate at the scale frame size with its arg in the URL', async () => {
+  it('shoots each candidate as the whole scale frame with its arg in the URL', async () => {
     const manifest = scaleRound('weight', ['bold', 'extra bold'])
     const { shooter, options } = await setup(manifest)
     await renderFrames(manifest, STORYBOOK, options)
-    const shot = shooter.shots.slice(1).map(({ url, viewport }) => ({
+    expect(shooter.shots[0].area).toBe('root')
+    const shot = shooter.shots.slice(1).map(({ url, viewport, area }) => ({
       weight: new URL(url).searchParams.get('args')?.split(';').at(-1),
       viewport,
+      area,
     }))
     const viewport = { width: 800, height: 450 }
     expect(shot).toEqual([
-      { weight: 'weight:bold', viewport },
-      { weight: 'weight:extra bold', viewport },
+      { weight: 'weight:bold', viewport, area: 'frame' },
+      { weight: 'weight:extra bold', viewport, area: 'frame' },
     ])
   })
 

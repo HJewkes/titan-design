@@ -16,6 +16,7 @@ import {
   openChromiumShooter,
   type FrameShooter,
   type OpenShooter,
+  type ShotArea,
   type TargetBox,
   type Viewport,
 } from './shooter.ts'
@@ -65,7 +66,7 @@ export interface RenderFramesOptions {
   roundsDir: string
   roundId: string
   manifestSha256?: string
-  /** Opens the browser; the default is headless Chromium at 2x. */
+  /** Opens the browser; the default is headless Chromium. */
   open?: OpenShooter
   /** The story ids the Storybook serves; the default reads its index.json. */
   storyIds?: (storybookUrl: string) => Promise<Set<string>>
@@ -75,6 +76,7 @@ interface Shot {
   variant: StoryVariant
   key: string
   viewport: Viewport
+  area: ShotArea
   file: string
 }
 
@@ -95,7 +97,7 @@ export function scaleCandidateKey(
   return `${variantKey}-${arg}-${String(candidate).replace(/[^A-Za-z0-9_-]+/g, '_')}`
 }
 
-/** The canvas a story is rendered on; the shot itself is cropped to `#storybook-root`. */
+/** The canvas a story is rendered on; a per-width shot is cropped to `#storybook-root`. */
 export function captureViewportHeight(manifest: Manifest, variant: Variant): number {
   const height = frameHeight(manifest, variant)
   return isAuto(height) ? AUTO_FALLBACK_HEIGHT : height
@@ -129,10 +131,11 @@ function widthShots(manifest: Manifest, variant: StoryVariant): Omit<Shot, 'file
     variant,
     key: frameKey(variant, width),
     viewport: frameViewport(manifest, variant, width),
+    area: 'root',
   }))
 }
 
-/** One shot per scale candidate, at the scale's frame size with the candidate's arg set. */
+/** One whole-frame shot per scale candidate: the console refuses a PNG that is not `scale.frame` px. */
 function scaleShots(variant: StoryVariant): Omit<Shot, 'file'>[] {
   if (!variant.scale) return []
   const { arg, frame, candidates } = variant.scale
@@ -140,6 +143,7 @@ function scaleShots(variant: StoryVariant): Omit<Shot, 'file'>[] {
     variant: withArg(variant, arg, candidate),
     key: scaleCandidateKey(variant.key, arg, candidate),
     viewport: frame,
+    area: 'frame',
   }))
 }
 
@@ -210,7 +214,7 @@ async function shootFrame(
   storybookUrl: string
 ): Promise<FrameRecord> {
   const url = storyUrl(storybookUrl, shot.variant)
-  const { theme, boxes } = await shooter.shoot(url, shot.viewport, shot.file)
+  const { theme, boxes } = await shooter.shoot(url, shot.viewport, shot.file, shot.area)
   const applied = assertDeclaredTheme(shot, theme)
   const targets = await writeTargets(shot, boxes)
   return {
