@@ -2,11 +2,14 @@ import { Text, View, type ViewProps } from 'react-native'
 import { cn } from '../../../utils/cn'
 import { Button, ButtonText } from '../button'
 
+/** How close the number of a {@link NumberStepper} sits to its buttons. */
 export type NumberStepperSize = 'sm' | 'md'
 
+/** Props of {@link NumberStepper}. */
 export interface NumberStepperProps extends Omit<ViewProps, 'children'> {
   /** What the number counts. Drawn above it, and names both buttons. */
   label: string
+  /** The number shown. The parent owns it. */
   value: number
   /** Fires with the next number on a press. */
   onValueChange: (value: number) => void
@@ -20,7 +23,9 @@ export interface NumberStepperProps extends Omit<ViewProps, 'children'> {
   max?: number
   /** `sm` sets the number closer to its buttons. The buttons stay 52 px. */
   size?: NumberStepperSize
+  /** Disables both buttons. */
   isDisabled?: boolean
+  /** Additional className on the whole part. */
   className?: string
 }
 
