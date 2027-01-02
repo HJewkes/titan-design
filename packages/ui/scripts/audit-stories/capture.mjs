@@ -185,7 +185,7 @@ async function captureTheme(page, ctx, job, theme, errors) {
     const failure = rendered ? {} : { error: errors[0].slice(0, 500) }
     const entry = { ...base, rendered, ...failure, shot: null, ...audit, blockers }
     entry.shot = await shoot(job, entry, (path) => screenshotContent(page, path))
-    if (job.textSpacing) entry.warnings.push(...(await spacedLosses(page, runAudit, audit)))
+    if (job.textSpacing) await addSpacedLosses(page, entry, runAudit, audit)
     if (job.interact && rendered) await addInteraction(page, entry)
     return entry
   } catch (err) {
@@ -194,10 +194,21 @@ async function captureTheme(page, ctx, job, theme, errors) {
   }
 }
 
-// Last on the frame: the injected stylesheet stays until the next theme navigates.
-function spacedLosses(page, audit, base) {
+// Last on the frame: the injected stylesheet stays until the next theme navigates. A failure here
+// is a warning on the frame, since its unspaced audit already succeeded.
+async function addSpacedLosses(page, entry, audit, base) {
   const settle = () => page.waitForTimeout(SETTLE_MS)
-  return textSpacingPass(page, { audit, baseBlockers: base.blockers, settle })
+  try {
+    const losses = await textSpacingPass(page, { audit, baseBlockers: base.blockers, settle })
+    entry.warnings.push(...losses)
+  } catch (err) {
+    entry.warnings.push({
+      kind: TEXT_SPACING_LOSS,
+      selector: '#storybook-root',
+      lost: 'audit-error',
+      detail: `spaced re-audit failed: ${err.message.split('\n')[0].slice(0, 300)}`,
+    })
+  }
 }
 
 // Runs after the shot, since it leaves the page hovered, pressed and with transitions frozen. A
